@@ -1,0 +1,173 @@
+ 
+ 
+ 
+ 
+ Mounted at /content/drive
+  QE not found on this runtime -> installing.
+  (normal cause: /content is wiped on every Colab restart, so the
+   pixi env from last session no longer exists)
+  installing pixi ...
+  pixi add qe=7.2   (2-5 min on Colab) ...
+  ✓ QE found: /content/qe_pixi/.pixi/envs/default/bin
+  PH     = /content/qe_pixi/.pixi/envs/default/bin/ph.x
+  EPW    = /content/qe_pixi/.pixi/envs/default/bin/epw.x
+  mpirun = /content/qe_pixi/.pixi/envs/default/bin/mpirun
+=== Restore ===
+  ✓ tmp/nb.save/ (219 files)
+  ✓ tmp/_ph0/ (38 files)
+  ✓ Complete dyn files from Drive: [0, 1, 2, 3, 4, 5]
+
+  → start_q = 6
+
+  ✓ Wrote 03_ph.in: start_q=6, last_q=8, recover=.false.
+
+======================================================================
+ph.x — computing q=6 through q=8
+  Estimated: 135 min (~45 min/q-point)
+  NO ARTIFICIAL TIMEOUT — will run until session ends
+======================================================================
+    0.5m  regen: 481 KB
+    6.5m  regen: 534 KB
+    ✓ phsave synced (35 files)
+    13.0m  regen: 587 KB
+    19.0m  regen: 638 KB
+    ✓ phsave synced (35 files)
+    25.0m  regen: 688 KB
+    29.5m  regen: 2206 KB
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    176.3m  regen: 2338 KB
+    ★ 176.3m  SAVED nb.dyn6 (5237 bytes) [7/8]
+    ✓ phsave synced (35 files)
+    182.3m  regen: 2391 KB
+    182.8m  regen: 2741 KB
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    207.9m  regen: 2832 KB
+    ★ 207.9m  SAVED nb.dyn7 (1657 bytes) [8/8]
+    ✓ phsave synced (35 files)
+    211.9m  regen: 3104 KB
+    ✓ phsave synced (35 files)
+    ★ 226.9m  SAVED nb.dyn8 (1299 bytes) [9/8]
+
+  ph.x exited in 226.9 min, returncode=0
+  Final dyn files: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+=== Status ===
+  Complete dyn files: [1, 2, 3, 4, 5, 6, 7, 8]/8
+
+======================================================================
+ALL 8 dyn files complete — proceeding to EPW
+======================================================================
+
+--- EPW 4a ---
+    0.5m  36 KB
+  exited in 90s
+  *** EPW 4a FAILED ***
+ of  216 on ionode
+          176 of  216 on ionode
+          177 of  216 on ionode
+          178 of  216 on ionode
+          179 of  216 on ionode
+          180 of  216 on ionode
+          181 of  216 on ionode
+          182 of  216 on ionode
+          183 of  216 on ionode
+          184 of  216 on ionode
+          185 of  216 on ionode
+          186 of  216 on ionode
+          187 of  216 on ionode
+          188 of  216 on ionode
+          189 of  216 on ionode
+          190 of  216 on ionode
+          191 of  216 on ionode
+          192 of  216 on ionode
+          193 of  216 on ionode
+          194 of  216 on ionode
+          195 of  216 on ionode
+          196 of  216 on ionode
+          197 of  216 on ionode
+          198 of  216 on ionode
+          199 of  216 on ionode
+          200 of  216 on ionode
+          201 of  216 on ionode
+          202 of  216 on ionode
+          203 of  216 on ionode
+          204 of  216 on ionode
+          205 of  216 on ionode
+          206 of  216 on ionode
+          207 of  216 on ionode
+          208 of  216 on ionode
+          209 of  216 on ionode
+          210 of  216 on ionode
+          211 of  216 on ionode
+          212 of  216 on ionode
+          213 of  216 on ionode
+          214 of  216 on ionode
+          215 of  216 on ionode
+          216 of  216 on ionode
+     MMN calculated
+
+     Running Wannier90
+
+     Wannier Function centers (cartesian, alat) and spreads (ang):
+
+     (   0.09059  -0.05751  -0.08927) :   0.79156
+     (  -0.04592   0.08900  -0.07879) :   0.91391
+     (  -0.09221  -0.03692   0.08835) :   0.84164
+     (   0.08200  -0.06106   0.10022) :   0.74638
+     (  -0.03084   0.08659   0.04845) :   1.16056
+     (   0.41915   0.40987   0.42760) :   0.82786
+     (   0.08216   0.07443   0.00211) :   0.95688
+     (  -0.19874  -0.49956   0.00178) :   3.30169
+     (   0.50582  -0.00542  -0.00114) :   3.38355
+
+     -------------------------------------------------------------------
+     WANNIER      :    123.55s CPU     79.07s WALL (       1 calls)
+     -------------------------------------------------------------------
+
+     Calculating kgmap
+
+     Progress kgmap: ########################################
+     kmaps        :      0.04s CPU      0.04s WALL (       1 calls)
+     Symmetries of Bravais lattice:  48
+     Symmetries of crystal:          48
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+     Error in routine elphon_shuffle_wrap (1):
+      Problem with modes file
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+     stopping ...
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+
+An exception has occurred, use %tb to see the full traceback.
+
+SystemExit: 1
+/usr/local/lib/python3.13/dist-packages/IPython/core/interactiveshell.py:3561: UserWarning: To exit: use 'exit', 'quit', or Ctrl-D.
+  warn("To exit: use 'exit', 'quit', or Ctrl-D.", stacklevel=1)
+
+
+
+
+

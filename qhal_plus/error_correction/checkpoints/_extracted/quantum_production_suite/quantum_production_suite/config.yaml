@@ -1,0 +1,10 @@
+qec:
+  distance: 5
+  p_error: 0.01
+  hotspot_noise_scale: 3.5
+
+qml:
+  batch_size: 32
+  learning_rate: 0.03
+  epochs: 40
+  n_qubits: 4

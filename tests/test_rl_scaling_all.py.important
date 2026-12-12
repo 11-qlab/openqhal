@@ -1,0 +1,186 @@
+"""
+Scale the RL compiler across grid sizes: 3x3, 5x5, 7x7, 9x9, 13x13.
+
+Each size has its own config. Training continues to the next size only
+if the current one passes a success threshold. This is a curriculum
+across sizes, not just within a size.
+"""
+import sys, time, argparse
+sys.path.insert(0, "python")
+
+import numpy as np
+import torch
+
+from qhal.rl import (
+    AtomArrangementEnv, PolicyValueNet,
+    PPOTrainer, PPOConfig,
+)
+
+# ─────────────────────────────────────────────────────────────────
+#  Per-size configuration
+# ─────────────────────────────────────────────────────────────────
+
+SIZE_CONFIGS = {
+    3:  dict(n_atoms=3,  max_steps=12,   scramble=(1, 2, 3),
+             steps_per_stage=(100_000, 150_000, 200_000), # Drastically increased steps
+             hidden=256, lr=5e-4, entropy=0.05,
+             threshold=0.98), # Require near perfection to proceed
+    5:  dict(n_atoms=5,  max_steps=18,  scramble=(1, 2, 3),
+             steps_per_stage=(150_000, 200_000, 250_000),
+             hidden=256, lr=3e-4, entropy=0.04,
+             threshold=0.85),
+    7:  dict(n_atoms=8,  max_steps=25,  scramble=(1, 2, 3),
+             steps_per_stage=(200_000, 250_000, 300_000),
+             hidden=384, lr=2e-4, entropy=0.03,
+             threshold=0.70),
+    9:  dict(n_atoms=12, max_steps=35,  scramble=(1, 2, 3),
+             steps_per_stage=(300_000, 300_000, 300_000),
+             hidden=384, lr=1e-4, entropy=0.02,
+             threshold=0.50),
+    13: dict(n_atoms=20, max_steps=50,  scramble=(1, 2, 3),
+             steps_per_stage=(400_000, 400_000, 400_000),
+             hidden=512, lr=1e-4, entropy=0.01,
+             threshold=0.40),
+}
+
+
+def quick_eval(model, H, W, n_atoms, scramble, max_steps,
+               episodes=100, seed=1234):
+    env = AtomArrangementEnv(grid_size=H, n_atoms=n_atoms,
+                             max_steps=max_steps,
+                             target_scramble=scramble, seed=seed)
+    model.eval()
+    wins = 0
+    with torch.no_grad():
+        for _ in range(episodes):
+            state = env.reset()
+            done = False
+            info = None
+            while not done:
+                logits, _ = model(state)
+                mask = env.action_mask()
+                if mask.shape[0] == logits.shape[0]:
+                    logits = logits.masked_fill(~mask, -1e9)
+                action = int(logits.argmax().item())
+                r = env.step(action)
+                state = r.state
+                done = r.done
+                info = r.info
+            if info and info["success"]:
+                wins += 1
+    return wins / episodes
+
+
+def train_one_size(H, W, cfg, seed=42):
+    print("\n" + "=" * 68)
+    print(f"  Training: {H}x{W}  ({cfg['n_atoms']} atoms)")
+    print("=" * 68)
+
+    env = AtomArrangementEnv(
+        grid_size=H, n_atoms=cfg["n_atoms"],
+        max_steps=cfg["max_steps"],
+        target_scramble=cfg["scramble"][0],
+        seed=seed,
+    )
+    env.reset()
+
+    model = PolicyValueNet(env.state_dim, env.n_actions,
+                            hidden=cfg["hidden"])
+
+    n_params = sum(p.numel() for p in model.parameters())
+    print(f"  Model: {n_params:,} params, hidden={cfg['hidden']}")
+    print(f"  Actions: {env.n_actions}  State: {env.state_dim}")
+
+    ppo_cfg = PPOConfig(
+        total_steps=sum(cfg["steps_per_stage"]),
+        rollout_len=2048,           # Increased rollout for stable advantage estimation
+        epochs_per_rollout=4,
+        mini_batch=256,
+        entropy_coef=cfg["entropy"],
+        value_coef=0.5,             # <--- CRITICAL FIX: Was 2.0. Must be 0.5.
+        lr=cfg["lr"],
+        gamma=0.99,
+        log_every=20_000,
+        seed=seed,
+    )
+    trainer = PPOTrainer(env, model, ppo_cfg)
+
+    t0 = time.time()
+    best = 0.0
+    for stage, (scramble, steps) in enumerate(
+            zip(cfg["scramble"], cfg["steps_per_stage"]), 1):
+        env.target_scramble = scramble
+        print(f"\n  --- stage {stage}: scramble={scramble}, "
+              f"steps={steps:,} ---")
+        trainer.train(total_steps=steps)
+
+        # Eval at all scramble levels
+        print(f"  Eval after stage {stage}:")
+        for s in cfg["scramble"]:
+            acc = quick_eval(model, H, W, cfg["n_atoms"], s,
+                             cfg["max_steps"], episodes=50,
+                             seed=1000 + s)
+            print(f"    scramble={s}: {acc:.1%}")
+        # Track the hardest eval
+        hardest = quick_eval(model, H, W, cfg["n_atoms"],
+                             cfg["scramble"][-1], cfg["max_steps"],
+                             episodes=100, seed=9999)
+        best = max(best, hardest)
+        print(f"    [hardest eval, 100 episodes]: {hardest:.1%}")
+
+    dt = time.time() - t0
+    print(f"\n  Training time: {dt:.1f}s  Best hardest-eval: {best:.1%}")
+    return model, best
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--sizes", type=str, default="3,5,7,9,13",
+                        help="Comma-separated grid sizes")
+    args = parser.parse_args()
+
+    sizes = [int(s) for s in args.sizes.split(",")]
+
+    print("=" * 68)
+    print(f"  RL compiler scaling: {sizes}")
+    print(f"  Hardware: CPU  (13x13 requires days of training)")
+    print("=" * 68)
+
+    results = {}
+    for size in sizes:
+        if size not in SIZE_CONFIGS:
+            print(f"\n  Skipping {size}x{size}: no config")
+            continue
+        cfg = SIZE_CONFIGS[size]
+        model, best = train_one_size(size, size, cfg)
+        results[size] = best
+
+        # Save
+        torch.save({"state_dict": model.state_dict(),
+                    "size": size},
+                   f"/tmp/rl_compiler_{size}x{size}.pt")
+
+        # Gate: stop if below threshold
+        if best < cfg["threshold"]:
+            print(f"\n  !! {size}x{size} below threshold "
+                  f"({best:.1%} < {cfg['threshold']:.0%})")
+            print(f"  Stopping before larger sizes.")
+            break
+        else:
+            print(f"\n  ++ {size}x{size} passed threshold "
+                  f"({best:.1%} >= {cfg['threshold']:.0%})")
+            print(f"  Proceeding to next size.")
+
+    print("\n" + "=" * 68)
+    print("  SUMMARY")
+    print("=" * 68)
+    for size in sizes:
+        if size in results:
+            status = "PASS" if results[size] >= SIZE_CONFIGS[size]["threshold"] else "FAIL"
+            print(f"  {size:3d}x{size:<3d}  {results[size]:5.1%}  [{status}]")
+        else:
+            print(f"  {size:3d}x{size:<3d}  (not attempted)")
+
+
+if __name__ == "__main__":
+    main()

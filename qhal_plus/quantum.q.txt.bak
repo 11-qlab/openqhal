@@ -1,0 +1,4 @@
+cd /root/projects/openqhal
+python scripts/ibm_blind_prediction.py --dry-run
+
+

@@ -107,6 +107,14 @@ std::vector<Complex> envelope_shape(Envelope envelope,
     throw std::invalid_argument("envelope: unknown shape");
 }
 
+// Pulse area via RECTANGLE rule: sum(|samples|) * dt.
+// NOTE: This differs from trapezoid integration by
+//   0.5 * (|samples[0]| + |samples[N-1]|) * dt
+// which for a truncated Gaussian normalized to pi is ~0.2% of pi.
+// The Python bridge (qhal_plus.amplitude_resolver.area_of) uses the
+// SAME rectangle convention so that pi-scale == 1.0 exactly when the
+// compiler's normalize_for_angle() has already made the area pi.
+// Do not change to trapezoid without updating the bridge.
 double pulse_area(const std::vector<Complex>& samples, const SampleRate& rate) {
     if (samples.empty()) return 0.0;
     double dt = 1.0 / rate.samples_per_ns;

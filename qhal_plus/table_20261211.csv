@@ -1,0 +1,10 @@
+Phase,Evidence,Honest scope
+1A,"P1 = 0.9998, pi_scale = 1.0",single-qubit X gate
+2,0.16 pp vs IBM 98.24%,two-qubit Bell
+3,+0.013 pp (null),CMA-ES DRAG
+4A,p²(3−2p) exact,repetition encoding
+4B.2,p* = 2.7%,"noisy syndrome, d=3"
+4B.3,no distance scaling,honest finding
+4C,"(n=9, k=1, d=3), p* ≈ 12%","Shor, noiseless syndrome"
+4C.2a,p* ≈ 0.0047%,"Shor, FT-realistic single-round"
+4C.2b,"3r loses above 5e-3, never beats uncoded","Shor, multi-round difference"

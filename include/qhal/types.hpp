@@ -63,6 +63,7 @@ struct Pulse {
     Envelope envelope      = Envelope::Square;
     double   drag_beta     = 0.0;
     double   envelope_param = 0.2;   // σ fraction for Gaussian
+    double   angle_rad      = 0.0;   // target rotation; render() pi-normalizes if > 0
 
     // C++-only metadata (not part of the C ABI):
     int32_t  qubit   = -1;   // which qubit this pulse acts on

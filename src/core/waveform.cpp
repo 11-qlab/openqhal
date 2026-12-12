@@ -72,6 +72,12 @@ Waveform render(const Program& prog,
         if (env.size() < n) env.resize(n, Complex(0.0, 0.0));
         if (env.size() > n) env.resize(n);
 
+        // qhal_plus: normalize envelope to target rotation angle
+        // (fixes under-driving for Gaussian/DRAG envelopes)
+        if (p.angle_rad > 1e-15) {
+            normalize_for_angle(env, sr, p.angle_rad);
+        }
+
         // Modulate by the carrier phase.
         // If baseband, the DUC in hardware applies the carrier — we only
         // write the envelope. Otherwise we sample the carrier directly,

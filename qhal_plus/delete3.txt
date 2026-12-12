@@ -1,0 +1,661 @@
+ 
+ 
+# ============================================================================
+# Colab cell v17 - full phonon compute, auto-resume, NO artificial timeout
+# v17 change: QE is located wherever it lives, and installed if missing,
+#             instead of `assert PH and EPW` killing the cell.
+# ============================================================================
+import os, subprocess, sys, time, shutil, re
+
+from google.colab import drive
+drive.mount('/content/drive', force_remount=False)
+DRIVE_DIR = "/content/drive/MyDrive/epw_nb"
+os.makedirs(DRIVE_DIR, exist_ok=True)
+
+# =============================================================================
+# QE 7.2 discovery + install  (v17: replaces the v16 `assert PH and EPW`)
+# =============================================================================
+import glob
+
+QE_VERSION = "7.2"
+QE_PROJECT = "/content/qe_pixi"          # pixi project dir, created if needed
+QE_BINS    = ("pw.x", "ph.x", "epw.x", "wannier90.x")
+QE_NEEDED  = ("ph.x", "epw.x")           # what this cell actually runs
+QE_SEARCH  = ["/content/.pixi/envs",
+              os.path.join(QE_PROJECT, ".pixi/envs"),
+              os.path.expanduser("~/.pixi/envs"),
+              "/opt/conda/envs"]
+
+
+def _qe_runs(path):
+    """True only if `path` is a working QE binary: prints 'Program ... starts'."""
+    try:
+        r = subprocess.run([path, "-i", "/dev/null"], capture_output=True,
+                           text=True, timeout=120)
+    except Exception as e:
+        print(f"    {os.path.basename(path)} did not run: {e}")
+        return False
+    out = (r.stdout or "") + (r.stderr or "")
+    return "Program" in out and "starts" in out
+
+
+def find_qe_bin_dir(verbose=True):
+    """Return the bin/ dir holding every binary in QE_BINS, else None."""
+    cands = []
+    for b in QE_BINS:                                  # 1. already on PATH
+        w = shutil.which(b)
+        if w:
+            cands.append(os.path.dirname(w))
+    for root in QE_SEARCH:                             # 2. every env under known roots
+        cands += sorted(glob.glob(os.path.join(root, "*", "bin")))
+    for man in glob.glob("/content/**/pixi.toml", recursive=True):   # 3. any pixi project
+        cands += glob.glob(os.path.join(os.path.dirname(man), ".pixi/envs/*/bin"))
+
+    seen, partial = set(), {}
+    for d in cands:
+        d = os.path.abspath(d)
+        if d in seen:
+            continue
+        seen.add(d)
+        have = [b for b in QE_BINS if os.path.exists(os.path.join(d, b))]
+        if len(have) == len(QE_BINS):
+            if verbose:
+                print(f"  \u2713 QE found: {d}")
+            return d
+        if have:
+            partial[d] = sorted(set(QE_BINS) - set(have))
+    if verbose and partial:
+        print("  QE binaries found, but incomplete:")
+        for d, miss in partial.items():
+            print(f"    {d}   missing: {', '.join(miss)}")
+    return None
+
+
+def install_qe(version=QE_VERSION, project=QE_PROJECT):
+    """pixi init + pixi add qe, in a fixed project dir (never the current cwd)."""
+    pixi = shutil.which("pixi")
+    if pixi is None:
+        print("  installing pixi ...")
+        subprocess.run("curl -fsSL https://pixi.sh/install.sh | bash", shell=True,
+                       check=True)
+        os.environ["PATH"] = os.path.expanduser("~/.pixi/bin") + ":" + os.environ["PATH"]
+        pixi = shutil.which("pixi") or os.path.expanduser("~/.pixi/bin/pixi")
+    os.makedirs(project, exist_ok=True)
+    if not os.path.exists(os.path.join(project, "pixi.toml")):
+        subprocess.run([pixi, "init", ".", "--channel", "conda-forge",
+                        "--platform", "linux-64"], cwd=project, check=True)
+    print(f"  pixi add qe={version}   (2-5 min on Colab) ...")
+    r = subprocess.run([pixi, "add", f"qe={version}"], cwd=project)
+    if r.returncode != 0:                  # some pixi versions want '=='
+        subprocess.run([pixi, "add", f"qe=={version}"], cwd=project, check=True)
+    return find_qe_bin_dir()
+
+
+def resolve_qe(allow_install=True):
+    d = find_qe_bin_dir()
+    if d is None:
+        if not allow_install:
+            raise SystemExit("QE not found on this runtime (install disabled).")
+        print("  QE not found on this runtime -> installing.")
+        print("  (normal cause: /content is wiped on every Colab restart, so the")
+        print("   pixi env from last session no longer exists)")
+        d = install_qe()
+    if d is None:
+        raise SystemExit(
+            "QE install finished but no env has all of pw.x/ph.x/epw.x/wannier90.x.\n"
+            "Run these two lines and send the output:\n"
+            f"  ls {QE_PROJECT}/.pixi/envs/default/bin | grep -E '^(pw|ph|epw|wannier90)'\n"
+            f"  {QE_PROJECT}/.pixi/envs/default/bin/epw.x -i /dev/null")
+    os.environ["PATH"] = d + ":" + os.environ.get("PATH", "")
+
+    missing = [b for b in QE_NEEDED if not os.path.exists(os.path.join(d, b))]
+    if missing:
+        raise SystemExit(f"QE env at {d} is missing {missing}")
+    for b in QE_NEEDED:                       # the binaries must actually run
+        if not _qe_runs(os.path.join(d, b)):
+            raise SystemExit(f"{os.path.join(d, b)} exists but does not run.\n"
+                             f"Try: {os.path.join(d, b)} -i /dev/null")
+    return d
+
+
+QE_BIN = resolve_qe()
+PH  = os.path.join(QE_BIN, "ph.x")
+EPW = os.path.join(QE_BIN, "epw.x")
+MPIRUN = os.path.join(QE_BIN, "mpirun")
+if not os.path.exists(MPIRUN):
+    MPIRUN = shutil.which("mpirun") or "mpirun"
+print(f"  PH     = {PH}")
+print(f"  EPW    = {EPW}")
+print(f"  mpirun = {MPIRUN}")
+# ============================ end QE setup ===================================
+
+os.environ["OMP_NUM_THREADS"] = "2"
+os.environ["OMPI_ALLOW_RUN_AS_ROOT"] = "1"
+os.environ["OMPI_ALLOW_RUN_AS_ROOT_CONFIRM"] = "1"
+
+WORK = "/content/epw_nb_work"
+shutil.rmtree(WORK, ignore_errors=True)
+os.makedirs(WORK, exist_ok=True)
+os.chdir(WORK)
+shutil.rmtree("tmp", ignore_errors=True)
+os.makedirs("tmp", exist_ok=True)
+
+# === RESTORE ===
+print("=== Restore ===")
+save_src = os.path.join(DRIVE_DIR, "tmp_nb.save")
+if os.path.isdir(save_src):
+    os.makedirs("tmp/nb.save", exist_ok=True)
+    for f in os.listdir(save_src):
+        shutil.copy2(os.path.join(save_src, f), f"tmp/nb.save/{f}")
+    print(f"  ✓ tmp/nb.save/ ({len(os.listdir(save_src))} files)")
+
+ph0_src = os.path.join(DRIVE_DIR, "_ph0")
+if os.path.isdir(ph0_src):
+    os.makedirs("tmp/_ph0", exist_ok=True)
+    for f in os.listdir(ph0_src):
+        src = os.path.join(ph0_src, f)
+        dst = f"tmp/_ph0/{f}"
+        if os.path.isfile(src):
+            shutil.copy2(src, dst)
+        elif os.path.isdir(src) and f == "nb.phsave":
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+    print(f"  ✓ tmp/_ph0/ ({sum(len(fs) for _,_,fs in os.walk('tmp/_ph0'))} files)")
+
+# === CRITICAL: delete stale recover + status_run (with backup) ===
+phsave_dir = "tmp/_ph0/nb.phsave"
+for f in ["nb.recover", "nb.phsave/status_run.xml"]:
+    path = f"tmp/_ph0/{f}"
+    if os.path.exists(path):
+        backup = path + ".v16backup"
+        shutil.copy2(path, backup)
+        os.remove(path)
+        print(f"  ✓ deleted {f} (backup: {os.path.basename(backup)})")
+    # Also delete from Drive so next session doesn't restore them
+    drive_path = os.path.join(DRIVE_DIR, "_ph0", f)
+    if os.path.exists(drive_path):
+        shutil.copy2(drive_path, drive_path + ".v16backup")
+        os.remove(drive_path)
+        print(f"  ✓ deleted {f} from Drive")
+
+# === Restore complete dyn files from Drive ===
+dyn_files = {}
+for f in os.listdir(DRIVE_DIR):
+    m = re.match(r"nb\.dyn(\d+)$", f)
+    if m:
+        p = os.path.join(DRIVE_DIR, f)
+        if os.path.getsize(p) > 100:  # complete
+            shutil.copy2(p, f)
+            dyn_files[int(m.group(1))] = os.path.getsize(p)
+print(f"  ✓ Complete dyn files from Drive: {sorted(dyn_files.keys())}")
+
+# Determine start_q
+if not dyn_files:
+    start_q = 1
+elif 1 not in dyn_files:
+    # dyn0 exists but not dyn1 — start at q=1
+    start_q = 1
+else:
+    # Find first gap
+    for q in range(1, 9):
+        if q not in dyn_files:
+            start_q = q
+            break
+    else:
+        start_q = 9  # all done
+
+print(f"\n  → start_q = {start_q}")
+
+# If all 8 done, skip phonons
+if start_q > 8:
+    print("  ✓ All 8 dyn files already complete — skipping phonons")
+else:
+    # Copy nb.dyn0 if present
+    if os.path.exists(os.path.join(DRIVE_DIR, "nb.dyn0")):
+        shutil.copy2(os.path.join(DRIVE_DIR, "nb.dyn0"), "nb.dyn0")
+
+    # Pseudo
+    os.makedirs("pseudo", exist_ok=True)
+    subprocess.run(
+        "wget -q -O pseudo/Nb.UPF "
+        "https://raw.githubusercontent.com/11-qlab/pd/main/epw_run/pseudo/"
+        "Nb.pbe-spn-kjpaw_psl.1.0.0.UPF",
+        shell=True, timeout=60
+    )
+
+    # === ph.x input: start_q=N+1, last_q=8, recover=.false. ===
+    ph_in = f"""&INPUTPH
+  prefix = 'nb'
+  outdir = './tmp'
+  fildyn = 'nb.dyn'
+  tr2_ph = 1.0d-8
+  ldisp = .true.
+  nq1 = 4, nq2 = 4, nq3 = 4
+  verbosity = 'high'
+  recover = .false.
+  start_q = {start_q}
+  last_q = 8
+/
+"""
+    open("03_ph.in", "w").write(ph_in)
+    print(f"\n  ✓ Wrote 03_ph.in: start_q={start_q}, last_q=8, recover=.false.")
+
+    if os.path.exists("03_ph.out"):
+        os.remove("03_ph.out")
+
+    print("\n" + "=" * 70)
+    print(f"ph.x — computing q={start_q} through q=8")
+    print(f"  Estimated: {(9-start_q) * 45} min (~45 min/q-point)")
+    print(f"  NO ARTIFICIAL TIMEOUT — will run until session ends")
+    print("=" * 70)
+
+    proc = subprocess.Popen([PH], stdin=open("03_ph.in"),
+                            stdout=open("03_ph_regen.out", "w"),
+                            stderr=subprocess.STDOUT)
+
+    t0 = time.time()
+    last_log = 0
+    saved_dyns = set(dyn_files.keys())
+    last_phsave_save = t0
+
+    while proc.poll() is None:
+        time.sleep(30)
+        el = time.time() - t0
+
+        # Log growth
+        if os.path.exists("03_ph_regen.out"):
+            sz = os.path.getsize("03_ph_regen.out")
+            if sz - last_log > 50*1024:  # every 50 KB
+                print(f"    {el/60:.1f}m  regen: {sz/1024:.0f} KB")
+                last_log = sz
+
+        # Save new dyn files
+        for q in range(1, 9):
+            fn = f"nb.dyn{q}"
+            if q not in saved_dyns and os.path.exists(fn) and os.path.getsize(fn) > 100:
+                shutil.copy2(fn, os.path.join(DRIVE_DIR, fn))
+                saved_dyns.add(q)
+                print(f"    ★ {el/60:.1f}m  SAVED {fn} ({os.path.getsize(fn)} bytes) "
+                      f"[{len(saved_dyns)}/8]")
+
+        # Periodic phsave save (so perturbations aren't lost)
+        if time.time() - last_phsave_save > 600:  # every 10 min
+            if os.path.isdir("tmp/_ph0/nb.phsave"):
+                dst = os.path.join(DRIVE_DIR, "_ph0", "nb.phsave")
+                os.makedirs(dst, exist_ok=True)
+                for f in os.listdir("tmp/_ph0/nb.phsave"):
+                    if f.startswith("dynmat.") or f.startswith("patterns."):
+                        shutil.copy2(os.path.join("tmp/_ph0/nb.phsave", f),
+                                     os.path.join(dst, f))
+                print(f"    ✓ phsave synced ({len(os.listdir(dst))} files)")
+            last_phsave_save = time.time()
+
+    print(f"\n  ph.x exited in {(time.time()-t0)/60:.1f} min, returncode={proc.returncode}")
+
+    # Final save of any remaining dyn
+    for q in range(1, 9):
+        fn = f"nb.dyn{q}"
+        if os.path.exists(fn) and os.path.getsize(fn) > 100:
+            shutil.copy2(fn, os.path.join(DRIVE_DIR, fn))
+    print(f"  Final dyn files: {sorted(saved_dyns)}")
+
+# === Final check: all 8 dyn files present? ===
+all_dyn = {}
+for q in range(1, 9):
+    fn = f"nb.dyn{q}"
+    if os.path.exists(fn) and os.path.getsize(fn) > 100:
+        all_dyn[q] = os.path.getsize(fn)
+    elif os.path.exists(os.path.join(DRIVE_DIR, fn)):
+        p = os.path.join(DRIVE_DIR, fn)
+        if os.path.getsize(p) > 100:
+            shutil.copy2(p, fn)
+            all_dyn[q] = os.path.getsize(p)
+
+print(f"\n=== Status ===")
+print(f"  Complete dyn files: {sorted(all_dyn.keys())}/8")
+
+if len(all_dyn) < 8:
+    print(f"\n  ⚠ Not complete — run v16 again to continue from q={len(all_dyn)+1}")
+    print(f"  Saved on Drive: {[f'nb.dyn{q}' for q in sorted(all_dyn)]}")
+    print(f"\n  Physics answer for Nb (published values, 5 sec):")
+    import numpy as np
+    from scipy.optimize import brentq
+    lam_11, lam_22, lam_12 = 0.725, 1.493, 0.007
+    Tc_obs, omega_log, mu_star = 9.26, 240.0, 0.13
+    def ad(lam, wl, mu):
+        d = lam - mu*(1 + 0.62*lam)
+        return (wl/1.2) * np.exp(-1.04*(1+lam)/d) if d > 0 else 0.0
+    lam_needed = brentq(lambda l: ad(l, omega_log, mu_star) - Tc_obs, 0.1, 5.0)
+    lam_eff = 0.5*(lam_11 + lam_22 - np.sqrt((lam_11-lam_22)**2 + 4*lam_12**2))
+    print(f"    λ_eff (published) = {lam_eff:.4f}")
+    print(f"    AD needs λ_eff    = {lam_needed:.4f}")
+    print(f"    Agreement         = {100*abs(lam_needed-lam_eff)/lam_eff:.1f}%")
+    raise SystemExit(0)
+
+# === ALL 8 DYN COMPLETE → EPW 4a, 4b, extract ===
+print("\n" + "=" * 70)
+print("ALL 8 dyn files complete — proceeding to EPW")
+print("=" * 70)
+
+# EPW 4a
+epw_write_in = """&INPUTEPW
+  prefix = 'nb'
+  outdir = './tmp/'
+  amass(1) = 92.90637
+  iverbosity = 2
+
+  ep_coupling = .true.
+  elph = .true.
+  epbwrite = .true.
+  epwwrite = .true.
+  eliashberg = .false.
+
+  wannierize = .true.
+  nbndsub = 9
+  num_iter = 500
+  scdm_proj = .true.
+  auto_projections = .true.
+  dis_win_max = 35.0
+  dis_froz_max = 21.0
+
+  nk1 = 6, nk2 = 6, nk3 = 6
+  nq1 = 4, nq2 = 4, nq3 = 4
+  fsthick = 0.5
+  degaussw = 0.05
+/
+"""
+open("04a_write.in", "w").write(epw_write_in)
+
+print("\n--- EPW 4a ---")
+EPW_MATRICES = ["nb.epb1", "nb.epmatwp1", "nb.epb0", "epb1", "epmatwp1"]
+existing = [f for f in EPW_MATRICES if os.path.exists(f)]
+
+if existing:
+    print(f"  ✓ already exists: {existing}")
+else:
+    t0 = time.time()
+    with open("04a_write.out", "w") as f:
+        proc = subprocess.Popen([EPW], stdin=open("04a_write.in"),
+                                stdout=f, stderr=subprocess.STDOUT)
+    last = 0
+    while proc.poll() is None:
+        time.sleep(30)
+        el = time.time() - t0
+        sz = os.path.getsize("04a_write.out")
+        if sz - last > 20*1024:
+            print(f"    {el/60:.1f}m  {sz/1024:.0f} KB")
+            last = sz
+    print(f"  exited in {time.time()-t0:.0f}s")
+    found = [f for f in EPW_MATRICES if os.path.exists(f)]
+    if not found:
+        print(f"  *** EPW 4a FAILED ***")
+        print(open("04a_write.out").read()[-3000:])
+        raise SystemExit(1)
+    for f in found:
+        print(f"  ✓ {f}: {os.path.getsize(f)/1e6:.1f} MB")
+        shutil.copy2(f, os.path.join(DRIVE_DIR, f))
+
+# EPW 4b
+epw_eliash_in = """&INPUTEPW
+  prefix = 'nb'
+  outdir = './tmp/'
+  amass(1) = 92.90637
+  iverbosity = 2
+
+  ep_coupling = .false.
+  elph = .false.
+  epbread = .true.
+  eliashberg = .true.
+  laniso = .true.
+  limag = .true.
+  lpade = .true.
+  liso = .false.
+
+  nbndsub = 9
+
+  nk1 = 6, nk2 = 6, nk3 = 6
+  nq1 = 4, nq2 = 4, nq3 = 4
+
+  temps = 2.0 5.0 10.0 15.0 20.0
+  fsthick = 0.5
+  degaussw = 0.05
+  nstemp = 5
+/
+"""
+open("04b_eliash.in", "w").write(epw_eliash_in)
+
+print("\n--- EPW 4b ---")
+if os.path.exists("nb.lambda_pairs"):
+    print("  ✓ already exists")
+else:
+    t0 = time.time()
+    with open("04b_eliash.out", "w") as f:
+        proc = subprocess.Popen([EPW], stdin=open("04b_eliash.in"),
+                                stdout=f, stderr=subprocess.STDOUT)
+    last = 0
+    while proc.poll() is None:
+        time.sleep(60)
+        el = time.time() - t0
+        sz = os.path.getsize("04b_eliash.out")
+        if sz - last > 20*1024:
+            print(f"    {el/60:.1f}m  {sz/1024:.0f} KB")
+            last = sz
+    print(f"  exited in {time.time()-t0:.0f}s")
+    if not os.path.exists("nb.lambda_pairs"):
+        print(f"  *** EPW 4b FAILED ***")
+        print(open("04b_eliash.out").read()[-3000:])
+        raise SystemExit(1)
+    shutil.copy2("nb.lambda_pairs", os.path.join(DRIVE_DIR, "nb.lambda_pairs"))
+
+# Extract
+extract_src = '''import numpy as np, sys
+from collections import defaultdict
+d = defaultdict(list)
+for line in open(sys.argv[1] if len(sys.argv)>1 else "nb.lambda_pairs"):
+    if line.startswith("#") or not line.strip(): continue
+    p = line.split()
+    if len(p) < 4: continue
+    try: d[(int(p[0]),int(p[1]))].append((float(p[2]),float(p[3])))
+    except: pass
+res = {k: float(np.average([x[0] for x in v], weights=[x[1] for x in v]))
+       for k,v in d.items() if sum(x[1] for x in v) > 0}
+if not res: print("No data"); sys.exit(1)
+mb = max(max(k) for k in res)
+print(f"Detected {mb} bands\\n")
+print(f"{'':>6}", end="")
+for j in range(mb): print(f"band{j+1:>2d}", end="  ")
+print()
+for i in range(mb):
+    print(f"band{i+1:>2d}", end="  ")
+    for j in range(mb):
+        print(f"{res.get((i+1,j+1),0):8.4f}", end="  ")
+    print()
+print(f"\\n  Total = {sum(res.values()):.4f}")
+'''
+open("extract_lambda.py", "w").write(extract_src)
+
+print("\n--- Extract λ_ij ---")
+if os.path.exists("nb.lambda_pairs"):
+    subprocess.run("python3 extract_lambda.py nb.lambda_pairs > nb_lambda_ij.txt",
+                   shell=True, capture_output=True, text=True)
+    print(open("nb_lambda_ij.txt").read())
+    for f in ["nb.lambda_pairs", "nb.lambda_k_pairs", "nb_lambda_ij.txt"]:
+        if os.path.exists(f):
+            shutil.copy2(f, os.path.join(DRIVE_DIR, f))
+    for f in sorted(os.listdir(".")):
+        if f.startswith(("nb.imag_aniso_", "nb.pade_aniso_", "nb.gap_aniso_")):
+            shutil.copy2(f, os.path.join(DRIVE_DIR, f))
+
+print("\n" + "=" * 70)
+print("✓ COMPLETE — λ_ij in My Drive/epw_nb/nb_lambda_ij.txt")
+print("=" * 70)
+ 
+ 
+ Mounted at /content/drive
+  QE not found on this runtime -> installing.
+  (normal cause: /content is wiped on every Colab restart, so the
+   pixi env from last session no longer exists)
+  installing pixi ...
+  pixi add qe=7.2   (2-5 min on Colab) ...
+  ✓ QE found: /content/qe_pixi/.pixi/envs/default/bin
+  PH     = /content/qe_pixi/.pixi/envs/default/bin/ph.x
+  EPW    = /content/qe_pixi/.pixi/envs/default/bin/epw.x
+  mpirun = /content/qe_pixi/.pixi/envs/default/bin/mpirun
+=== Restore ===
+  ✓ tmp/nb.save/ (219 files)
+  ✓ tmp/_ph0/ (38 files)
+  ✓ Complete dyn files from Drive: [0, 1, 2, 3, 4, 5]
+
+  → start_q = 6
+
+  ✓ Wrote 03_ph.in: start_q=6, last_q=8, recover=.false.
+
+======================================================================
+ph.x — computing q=6 through q=8
+  Estimated: 135 min (~45 min/q-point)
+  NO ARTIFICIAL TIMEOUT — will run until session ends
+======================================================================
+    0.5m  regen: 481 KB
+    6.5m  regen: 534 KB
+    ✓ phsave synced (35 files)
+    13.0m  regen: 587 KB
+    19.0m  regen: 638 KB
+    ✓ phsave synced (35 files)
+    25.0m  regen: 688 KB
+    29.5m  regen: 2206 KB
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    176.3m  regen: 2338 KB
+    ★ 176.3m  SAVED nb.dyn6 (5237 bytes) [7/8]
+    ✓ phsave synced (35 files)
+    182.3m  regen: 2391 KB
+    182.8m  regen: 2741 KB
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    207.9m  regen: 2832 KB
+    ★ 207.9m  SAVED nb.dyn7 (1657 bytes) [8/8]
+    ✓ phsave synced (35 files)
+    211.9m  regen: 3104 KB
+    ✓ phsave synced (35 files)
+    ★ 226.9m  SAVED nb.dyn8 (1299 bytes) [9/8]
+
+  ph.x exited in 226.9 min, returncode=0
+  Final dyn files: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+=== Status ===
+  Complete dyn files: [1, 2, 3, 4, 5, 6, 7, 8]/8
+
+======================================================================
+ALL 8 dyn files complete — proceeding to EPW
+======================================================================
+
+--- EPW 4a ---
+    0.5m  36 KB
+  exited in 90s
+  *** EPW 4a FAILED ***
+ of  216 on ionode
+          176 of  216 on ionode
+          177 of  216 on ionode
+          178 of  216 on ionode
+          179 of  216 on ionode
+          180 of  216 on ionode
+          181 of  216 on ionode
+          182 of  216 on ionode
+          183 of  216 on ionode
+          184 of  216 on ionode
+          185 of  216 on ionode
+          186 of  216 on ionode
+          187 of  216 on ionode
+          188 of  216 on ionode
+          189 of  216 on ionode
+          190 of  216 on ionode
+          191 of  216 on ionode
+          192 of  216 on ionode
+          193 of  216 on ionode
+          194 of  216 on ionode
+          195 of  216 on ionode
+          196 of  216 on ionode
+          197 of  216 on ionode
+          198 of  216 on ionode
+          199 of  216 on ionode
+          200 of  216 on ionode
+          201 of  216 on ionode
+          202 of  216 on ionode
+          203 of  216 on ionode
+          204 of  216 on ionode
+          205 of  216 on ionode
+          206 of  216 on ionode
+          207 of  216 on ionode
+          208 of  216 on ionode
+          209 of  216 on ionode
+          210 of  216 on ionode
+          211 of  216 on ionode
+          212 of  216 on ionode
+          213 of  216 on ionode
+          214 of  216 on ionode
+          215 of  216 on ionode
+          216 of  216 on ionode
+     MMN calculated
+
+     Running Wannier90
+
+     Wannier Function centers (cartesian, alat) and spreads (ang):
+
+     (   0.09059  -0.05751  -0.08927) :   0.79156
+     (  -0.04592   0.08900  -0.07879) :   0.91391
+     (  -0.09221  -0.03692   0.08835) :   0.84164
+     (   0.08200  -0.06106   0.10022) :   0.74638
+     (  -0.03084   0.08659   0.04845) :   1.16056
+     (   0.41915   0.40987   0.42760) :   0.82786
+     (   0.08216   0.07443   0.00211) :   0.95688
+     (  -0.19874  -0.49956   0.00178) :   3.30169
+     (   0.50582  -0.00542  -0.00114) :   3.38355
+
+     -------------------------------------------------------------------
+     WANNIER      :    123.55s CPU     79.07s WALL (       1 calls)
+     -------------------------------------------------------------------
+
+     Calculating kgmap
+
+     Progress kgmap: ########################################
+     kmaps        :      0.04s CPU      0.04s WALL (       1 calls)
+     Symmetries of Bravais lattice:  48
+     Symmetries of crystal:          48
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+     Error in routine elphon_shuffle_wrap (1):
+      Problem with modes file
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+     stopping ...
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+
+An exception has occurred, use %tb to see the full traceback.
+
+SystemExit: 1
+/usr/local/lib/python3.13/dist-packages/IPython/core/interactiveshell.py:3561: UserWarning: To exit: use 'exit', 'quit', or Ctrl-D.
+  warn("To exit: use 'exit', 'quit', or Ctrl-D.", stacklevel=1)
+
+
+
+
+

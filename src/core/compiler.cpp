@@ -35,6 +35,7 @@ double Compiler::compile_rotation(const Gate& g, double t_start,
     p.drag_beta      = qc.drag_beta;
     p.envelope_param = qc.sigma_frac;
     p.qubit          = g.qubits[0];   // <- tag qubit here
+    p.angle_rad      = angle_rad;   // qhal_plus: rotation target for render()
     // gate_id is assigned by compile() after the gate is fully emitted
 
     out.pulses.push_back(p);

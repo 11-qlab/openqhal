@@ -1,0 +1,93 @@
+JAX devices: [CpuDevice(id=0)]
+JAX version: 0.11.2
+x64 enabled: False
+
+Lattice       = 6x6
+N spins       = 36
+Bonds         = 72
+RBM alpha     = 4
+Hidden units  = 144
+Parameters    = 5364
+Chains        = 2048  (SR on 1024)
+Sweeps        = 20 -> 8
+Iterations    = 600
+SR damping    = 0.003
+LR            = 0.02 -> 0.005 (cosine)
+
+Total RBM parameters = 5364
+
+Initial chains: (2048, 36)
+
+Starting optimized SR training (alpha=4)...
+
+iter    0  E/N=-0.52547656  error=22.5988%  lr=0.02000  |d|=2.0602e+01  mcmc=4.32s sr=1.09s  time=5.6s
+iter   10  E/N=-0.53611363  error=21.0320%  lr=0.01999  |d|=2.0023e+01  mcmc=3.98s sr=0.51s  time=50.3s
+iter   20  E/N=-0.54176129  error=20.2001%  lr=0.01996  |d|=1.7898e+01  mcmc=4.43s sr=0.42s  time=96.7s
+iter   30  E/N=-0.54901494  error=19.1317%  lr=0.01991  |d|=1.6003e+01  mcmc=2.40s sr=0.54s  time=143.4s
+iter   40  E/N=-0.56105301  error=17.3585%  lr=0.01984  |d|=1.4053e+01  mcmc=1.73s sr=0.37s  time=165.5s
+iter   50  E/N=-0.56407621  error=16.9132%  lr=0.01974  |d|=1.2834e+01  mcmc=1.75s sr=0.41s  time=187.7s
+iter   60  E/N=-0.57787863  error=14.8802%  lr=0.01963  |d|=1.1397e+01  mcmc=1.73s sr=0.38s  time=209.4s
+iter   70  E/N=-0.58527708  error=13.7904%  lr=0.01950  |d|=1.0279e+01  mcmc=1.75s sr=0.45s  time=231.6s
+iter   80  E/N=-0.59821150  error=11.8852%  lr=0.01935  |d|=9.5297e+00  mcmc=1.71s sr=0.39s  time=253.8s
+iter   90  E/N=-0.60787937  error=10.4611%  lr=0.01918  |d|=8.6645e+00  mcmc=1.75s sr=0.44s  time=275.5s
+iter  100  E/N=-0.61671125  error=9.1602%  lr=0.01899  |d|=7.9098e+00  mcmc=1.78s sr=0.40s  time=297.9s
+iter  110  E/N=-0.62201256  error=8.3794%  lr=0.01879  |d|=7.3567e+00  mcmc=1.71s sr=0.40s  time=320.0s
+iter  120  E/N=-0.62692928  error=7.6551%  lr=0.01856  |d|=7.0694e+00  mcmc=1.70s sr=0.55s  time=341.9s
+iter  130  E/N=-0.63383865  error=6.6374%  lr=0.01832  |d|=6.6685e+00  mcmc=1.78s sr=0.40s  time=363.8s
+iter  140  E/N=-0.64055702  error=5.6478%  lr=0.01807  |d|=6.3508e+00  mcmc=1.73s sr=0.39s  time=385.6s
+iter  150  E/N=-0.64222293  error=5.4024%  lr=0.01780  |d|=6.2559e+00  mcmc=1.76s sr=0.44s  time=407.4s
+iter  160  E/N=-0.64668285  error=4.7455%  lr=0.01751  |d|=6.0149e+00  mcmc=1.68s sr=0.43s  time=429.4s
+iter  170  E/N=-0.65022405  error=4.2239%  lr=0.01721  |d|=5.6976e+00  mcmc=1.73s sr=0.40s  time=451.2s
+iter  180  E/N=-0.65256447  error=3.8791%  lr=0.01690  |d|=5.5395e+00  mcmc=1.75s sr=0.40s  time=472.8s
+iter  190  E/N=-0.65507989  error=3.5086%  lr=0.01657  |d|=5.5963e+00  mcmc=1.73s sr=0.40s  time=494.8s
+iter  200  E/N=-0.65640418  error=3.3136%  lr=0.01624  |d|=5.5416e+00  mcmc=1.73s sr=0.44s  time=516.6s
+iter  210  E/N=-0.65761884  error=3.1347%  lr=0.01589  |d|=5.6347e+00  mcmc=1.73s sr=0.38s  time=540.1s
+iter  220  E/N=-0.65960534  error=2.8420%  lr=0.01554  |d|=5.4372e+00  mcmc=1.71s sr=0.40s  time=561.8s
+iter  230  E/N=-0.65986856  error=2.8033%  lr=0.01517  |d|=5.7227e+00  mcmc=1.72s sr=0.42s  time=583.7s
+iter  240  E/N=-0.66125615  error=2.5989%  lr=0.01480  |d|=5.6619e+00  mcmc=1.75s sr=0.49s  time=610.5s
+iter  250  E/N=-0.66256301  error=2.4064%  lr=0.01443  |d|=5.7556e+00  mcmc=1.63s sr=0.41s  time=632.3s
+iter  260  E/N=-0.66230445  error=2.4445%  lr=0.01404  |d|=5.2901e+00  mcmc=1.69s sr=0.36s  time=655.9s
+iter  270  E/N=-0.66287528  error=2.3604%  lr=0.01366  |d|=5.9081e+00  mcmc=2.91s sr=0.89s  time=696.5s
+iter  280  E/N=-0.66297383  error=2.3459%  lr=0.01327  |d|=5.5691e+00  mcmc=1.76s sr=0.60s  time=733.3s
+iter  290  E/N=-0.66342799  error=2.2790%  lr=0.01287  |d|=6.1816e+00  mcmc=1.70s sr=0.36s  time=757.3s
+iter  300  E/N=-0.66384268  error=2.2179%  lr=0.01248  |d|=5.7029e+00  mcmc=1.90s sr=0.45s  time=782.1s
+iter  310  E/N=-0.66389444  error=2.2103%  lr=0.01209  |d|=5.7210e+00  mcmc=1.76s sr=1.08s  time=807.2s
+iter  320  E/N=-0.66451703  error=2.1186%  lr=0.01170  |d|=5.8507e+00  mcmc=1.71s sr=0.77s  time=829.1s
+iter  330  E/N=-0.66448424  error=2.1234%  lr=0.01131  |d|=6.0392e+00  mcmc=1.72s sr=0.38s  time=850.8s
+iter  340  E/N=-0.66491948  error=2.0593%  lr=0.01092  |d|=5.6695e+00  mcmc=1.73s sr=0.44s  time=872.1s
+iter  350  E/N=-0.66631937  error=1.8531%  lr=0.01054  |d|=5.7048e+00  mcmc=4.02s sr=1.43s  time=910.1s
+iter  360  E/N=-0.66447963  error=2.1241%  lr=0.01016  |d|=5.6431e+00  mcmc=2.66s sr=0.99s  time=955.2s
+iter  370  E/N=-0.66589869  error=1.9151%  lr=0.00979  |d|=6.1132e+00  mcmc=5.88s sr=2.84s  time=1000.6s
+iter  380  E/N=-0.66706753  error=1.7429%  lr=0.00943  |d|=5.8316e+00  mcmc=7.53s sr=3.00s  time=1109.6s
+iter  390  E/N=-0.66556168  error=1.9647%  lr=0.00907  |d|=6.1682e+00  mcmc=2.43s sr=1.11s  time=1210.4s
+iter  400  E/N=-0.66645961  error=1.8324%  lr=0.00873  |d|=6.1570e+00  mcmc=3.31s sr=0.93s  time=1251.5s
+iter  410  E/N=-0.66645039  error=1.8338%  lr=0.00839  |d|=5.9782e+00  mcmc=3.65s sr=2.61s  time=1295.4s
+iter  420  E/N=-0.66456578  error=2.1114%  lr=0.00807  |d|=6.1858e+00  mcmc=2.61s sr=2.10s  time=1333.7s
+iter  430  E/N=-0.66692776  error=1.7635%  lr=0.00776  |d|=5.8649e+00  mcmc=2.75s sr=0.97s  time=1372.7s
+iter  440  E/N=-0.66573122  error=1.9397%  lr=0.00746  |d|=6.2000e+00  mcmc=2.71s sr=1.03s  time=1411.0s
+iter  450  E/N=-0.66505316  error=2.0396%  lr=0.00718  |d|=5.9607e+00  mcmc=4.66s sr=1.47s  time=1455.7s
+iter  460  E/N=-0.66589604  error=1.9154%  lr=0.00691  |d|=5.9643e+00  mcmc=2.56s sr=0.81s  time=1501.1s
+iter  470  E/N=-0.66659599  error=1.8123%  lr=0.00665  |d|=5.9204e+00  mcmc=3.60s sr=0.87s  time=1548.9s
+iter  480  E/N=-0.66764514  error=1.6578%  lr=0.00641  |d|=6.0549e+00  mcmc=4.82s sr=1.61s  time=1605.1s
+iter  490  E/N=-0.66619407  error=1.8715%  lr=0.00619  |d|=6.1129e+00  mcmc=2.48s sr=0.99s  time=1643.7s
+iter  500  E/N=-0.66609775  error=1.8857%  lr=0.00599  |d|=6.1518e+00  mcmc=2.03s sr=0.46s  time=1669.2s
+iter  510  E/N=-0.66706101  error=1.7438%  lr=0.00580  |d|=6.0772e+00  mcmc=2.71s sr=1.06s  time=1710.5s
+iter  520  E/N=-0.66734780  error=1.7016%  lr=0.00563  |d|=5.9842e+00  mcmc=2.50s sr=1.20s  time=1747.4s
+iter  530  E/N=-0.66757811  error=1.6677%  lr=0.00549  |d|=6.2260e+00  mcmc=3.07s sr=1.16s  time=1785.1s
+iter  540  E/N=-0.66704718  error=1.7459%  lr=0.00536  |d|=5.9241e+00  mcmc=2.78s sr=1.45s  time=1825.9s
+iter  550  E/N=-0.66700204  error=1.7525%  lr=0.00525  |d|=6.0421e+00  mcmc=1.81s sr=0.93s  time=1860.0s
+iter  560  E/N=-0.66784138  error=1.6289%  lr=0.00516  |d|=5.7506e+00  mcmc=1.73s sr=0.39s  time=1885.1s
+iter  570  E/N=-0.66815207  error=1.5831%  lr=0.00509  |d|=6.1773e+00  mcmc=1.79s sr=0.52s  time=1908.7s
+iter  580  E/N=-0.66696856  error=1.7575%  lr=0.00504  |d|=6.2565e+00  mcmc=2.43s sr=1.82s  time=1933.0s
+iter  590  E/N=-0.66620827  error=1.8695%  lr=0.00501  |d|=6.2178e+00  mcmc=2.44s sr=0.94s  time=1996.1s
+iter  599  E/N=-0.66704369  error=1.7464%  lr=0.00500  |d|=6.0547e+00  mcmc=2.46s sr=1.02s  time=2031.4s
+
+==============================================
+Best E/N = -0.66865275
+Reference = -0.67890000
+Best relative error = 1.509391%
+Total iterations = 600
+Runtime = 2031.4s
+==============================================
+
+Saved: results/08_sr_6x6_alpha4.npz

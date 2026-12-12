@@ -1,16 +1,12 @@
 """
-Individual atom move planner (optimized).
+Individual atom move planner with two-phase search.
 
-Action space: (source cell, direction) -> move atom one cell.
-Only legal if the destination is empty.
-
-Optimization: compute Hungarian matching ONCE per step. Only
-consider moves for atoms that are not at their assigned target.
-Cuts per-step work from H*W*4 candidates to ~80.
+Phase 1: fast, restricted candidate set (top_k=40). Solves most cases.
+Phase 2: unrestricted full search. Only runs if phase 1 fails.
 """
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import List, Tuple
+from typing import List
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
@@ -35,25 +31,20 @@ class AtomMove:
 
 class AtomPlanner:
 
-    def __init__(self, H: int, W: int,
-                 max_moves: int = 500,
-                 n_restarts: int = 5,
-                 top_k: int = 8):
-        self.H = H
-        self.W = W
+    def __init__(self, H, W, max_moves=500, n_restarts=5):
+        self.H, self.W = H, W
         self.max_moves = max_moves
         self.n_restarts = n_restarts
-        self.top_k = top_k
         self.n_actions = H * W * 4
 
-    def decode(self, action: int) -> AtomMove:
+    def decode(self, action):
         a = int(action)
         d = a % 4
         cell = a // 4
         r, c = divmod(cell, self.W)
         return AtomMove(r, c, d)
 
-    def is_valid(self, grid: np.ndarray, mv: AtomMove) -> bool:
+    def is_valid(self, grid, mv):
         H, W = grid.shape
         r, c = mv.row, mv.col
         if not (0 <= r < H and 0 <= c < W):
@@ -67,21 +58,21 @@ class AtomPlanner:
         return grid[nr, nc] == 0
 
     @staticmethod
-    def apply_move(grid: np.ndarray, mv: AtomMove) -> np.ndarray:
+    def apply_move(grid, mv):
         g = grid.copy()
         dr, dc = DIRS[mv.direction]
         g[mv.row + dr, mv.col + dc] = 1
         g[mv.row, mv.col] = 0
         return g
 
-    def simulate(self, initial, moves) -> np.ndarray:
+    def simulate(self, initial, moves):
         g = initial.copy()
         for m in moves:
             g = self.apply_move(g, m)
         return g
 
     @staticmethod
-    def distance(grid: np.ndarray, target: np.ndarray) -> float:
+    def distance(grid, target):
         a = np.argwhere(grid > 0)
         t = np.argwhere(target > 0)
         if len(a) == 0:
@@ -96,64 +87,35 @@ class AtomPlanner:
         r, c = linear_sum_assignment(cost)
         return float(cost[r, c].sum())
 
-    def _matching(self, grid, target):
-        """Return (assignments, current_dist). assignments is list
-        of (atom_pos, target_pos)."""
-        a = np.argwhere(grid > 0)
-        t = np.argwhere(target > 0)
-        if len(a) == 0 or len(a) != len(t):
-            return None, float("inf")
-        D = np.abs(a[:, None, :] - t[None, :, :]).sum(axis=-1)
-        r, c = linear_sum_assignment(D)
-        dist = float(D[r, c].sum())
-        pairs = [(tuple(a[i]), tuple(t[j])) for i, j in zip(r, c)]
-        return pairs, dist
-
-    def _greedy_attempt(self, initial, target, rng) -> List[AtomMove]:
+    def _attempt(self, initial, target, rng, top_k):
         grid = initial.copy()
-        moves: List[AtomMove] = []
-
+        moves = []
         for _ in range(self.max_moves):
             if np.array_equal(grid, target):
                 return moves
+            cur = self.distance(grid, target)
 
-            pairs, cur_dist = self._matching(grid, target)
-            if pairs is None:
-                return moves
+            # Collect all legal moves (or a random subset)
+            legal_actions = []
+            if top_k is None:
+                candidates_range = range(self.n_actions)
+            else:
+                candidates_range = rng.permutation(self.n_actions)
 
-            # Only consider atoms not already at their assigned target
-            mismatched = [(ar, ac, tr, tc)
-                          for (ar, ac), (tr, tc) in pairs
-                          if (ar, ac) != (tr, tc)]
-
-            if not mismatched:
-                # Shouldn't happen if not at target, but be safe
-                return moves
-
-            # Build candidate list with cheap heuristic
-            candidates = []
-            for (ar, ac, tr, tc) in mismatched:
-                for d in range(4):
-                    mv = AtomMove(ar, ac, d)
-                    if not self.is_valid(grid, mv):
-                        continue
-                    dr, dc = DIRS[d]
-                    nr, nc = ar + dr, ac + dc
-                    old_d = abs(ar - tr) + abs(ac - tc)
-                    new_d = abs(nr - tr) + abs(nc - tc)
-                    if new_d < old_d:
-                        candidates.append((new_d - old_d, mv))
-
-            # Sort by how much the moving atom improves; try top_k
-            candidates.sort(key=lambda x: x[0])
+            for a in candidates_range:
+                mv = self.decode(a)
+                if self.is_valid(grid, mv):
+                    legal_actions.append(mv)
+                    if top_k is not None and len(legal_actions) >= top_k * 4:
+                        break
 
             best_mv = None
-            best_dist = cur_dist
-            for delta, mv in candidates[: self.top_k]:
+            best_d = cur
+            for mv in legal_actions:
                 ng = self.apply_move(grid, mv)
                 d = self.distance(ng, target)
-                if d < best_dist:
-                    best_dist = d
+                if d < best_d:
+                    best_d = d
                     best_mv = mv
 
             if best_mv is not None:
@@ -161,30 +123,32 @@ class AtomPlanner:
                 moves.append(best_mv)
                 continue
 
-            # No progress; random escape that doesn't increase distance
-            escape_candidates = []
-            for (ar, ac, _, _) in mismatched:
-                for d in range(4):
-                    mv = AtomMove(ar, ac, d)
-                    if not self.is_valid(grid, mv):
-                        continue
-                    ng = self.apply_move(grid, mv)
-                    d_after = self.distance(ng, target)
-                    if d_after <= cur_dist + 2:
-                        escape_candidates.append((mv, ng))
-            if not escape_candidates:
+            # Escape
+            esc = []
+            for mv in legal_actions:
+                ng = self.apply_move(grid, mv)
+                if self.distance(ng, target) <= cur + 2:
+                    esc.append((mv, ng))
+            if not esc:
                 return moves
-            idx = int(rng.integers(len(escape_candidates)))
-            mv, ng = escape_candidates[idx]
+            mv, ng = esc[rng.integers(len(esc))]
             grid = ng
             moves.append(mv)
-
         return moves
 
     def plan(self, initial, target):
-        for restart in range(self.n_restarts):
-            rng = np.random.default_rng(restart)
-            moves = self._greedy_attempt(initial, target, rng)
+        # Phase 1: fast restricted search
+        for r in range(self.n_restarts):
+            rng = np.random.default_rng(r)
+            moves = self._attempt(initial, target, rng, top_k=10)
             if np.array_equal(self.simulate(initial, moves), target):
                 return moves, True
+
+        # Phase 2: full unrestricted search
+        for r in range(self.n_restarts):
+            rng = np.random.default_rng(100 + r)
+            moves = self._attempt(initial, target, rng, top_k=None)
+            if np.array_equal(self.simulate(initial, moves), target):
+                return moves, True
+
         return [], False

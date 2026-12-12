@@ -1,0 +1,74 @@
+Drive already mounted at /content/drive; to attempt to forcibly remount, call drive.mount("/content/drive", force_remount=True).
+=== Restore ===
+  ✓ tmp/nb.save/ (219 files)
+  ✓ tmp/_ph0/ (38 files)
+  ✓ deleted nb.recover (backup: nb.recover.v16backup)
+  ✓ deleted nb.recover from Drive
+  ✓ deleted nb.phsave/status_run.xml (backup: status_run.xml.v16backup)
+  ✓ deleted nb.phsave/status_run.xml from Drive
+  ✓ Complete dyn files from Drive: [0, 1]
+
+  → start_q = 2
+
+  ✓ Wrote 03_ph.in: start_q=2, last_q=8, recover=.false.
+
+======================================================================
+ph.x — computing q=2 through q=8
+  Estimated: 315 min (~45 min/q-point)
+  NO ARTIFICIAL TIMEOUT — will run until session ends
+======================================================================
+    0.5m  regen: 481 KB
+    5.5m  regen: 532 KB
+    ✓ phsave synced (35 files)
+    11.5m  regen: 584 KB
+    17.5m  regen: 635 KB
+    ✓ phsave synced (35 files)
+    23.5m  regen: 689 KB
+    27.5m  regen: 2206 KB
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    165.3m  regen: 2483 KB
+    ★ 165.3m  SAVED nb.dyn2 (5237 bytes) [3/8]
+    ✓ phsave synced (35 files)
+    171.3m  regen: 2534 KB
+    177.3m  regen: 2587 KB
+    ✓ phsave synced (35 files)
+    181.3m  regen: 3449 KB
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    238.4m  regen: 4286 KB
+    ★ 238.4m  SAVED nb.dyn3 (3089 bytes) [4/8]
+    ✓ phsave synced (35 files)
+    244.4m  regen: 4337 KB
+    250.4m  regen: 4388 KB
+    ✓ phsave synced (35 files)
+    256.4m  regen: 4439 KB
+    ✓ phsave synced (35 files)
+    263.0m  regen: 4494 KB
+    269.0m  regen: 4545 KB
+    ✓ phsave synced (35 files)
+    275.0m  regen: 4596 KB
+    ✓ phsave synced (35 files)
+    281.0m  regen: 4649 KB
+    287.0m  regen: 4699 KB
+    290.5m  regen: 7414 KB
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
+    ✓ phsave synced (35 files)
