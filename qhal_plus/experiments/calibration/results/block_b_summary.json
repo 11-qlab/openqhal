@@ -1,0 +1,180 @@
+{
+  "artifact": "block_b_summary",
+  "version": "1.0",
+  "closes": [
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B9",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14"
+  ],
+  "generated_at_utc": "2026-12-13T11:34:22.180954+00:00",
+  "source_artifacts": {
+    "b2": "active_delta_b2_20261212T235533Z.json",
+    "b3": "joint_delta_beta_20261213T000139Z.json",
+    "b4": "joint_leak_20261213T000801Z.json",
+    "b7": "leakage_ramsey_20261213T092117Z.json",
+    "b8": "multi_term_beta_20261213T092823Z.json",
+    "b14": "ramsey_v8_20261213T111637Z.json"
+  },
+  "claims": [
+    {
+      "id": "B_CLAIM_1",
+      "statement": "Joint (\u0394, \u03b2) calibration from population outcomes (P1 or P_leak) is information-theoretically ill-posed. \u0394 and \u03b2 are nearly perfectly correlated in every single-channel population observable.",
+      "evidence": {
+        "B3_corr_active": 0.9360988070864125,
+        "B3_corr_fixed": 0.9988118560272239,
+        "B4_corr_active": 0.9929579977460892,
+        "B4_corr_fixed": 0.9930666116454491
+      },
+      "consequence": "The compiler must not assume \u03b2 is extractable from population calibration. Use Ramsey-based or leakage-based cross-checks."
+    },
+    {
+      "id": "B_CLAIM_2",
+      "statement": "Ramsey fringe frequency determines \u0394 to sub-MHz precision, with sign, at CRLB ~0.001\u20130.01 MHz, provided the estimator includes phase-referenced quadrature and FFT-based frequency + phase initialization.",
+      "evidence": {
+        "B14_part_A_pass": "8/8",
+        "B14_part_A_max_err_MHz": 0.002421948044698752,
+        "B14_part_B_pass": "6/6",
+        "B14_part_B_max_err_MHz": 0.0046079393048401585,
+        "B14_nyquist_MHz": 98.75,
+        "B14_n_shots": 4000
+      },
+      "consequence": "\u0394 is cheap to calibrate. Run one X/Y Ramsey scan; expect < 0.01 MHz residual error at N=4000."
+    },
+    {
+      "id": "B_CLAIM_3",
+      "statement": "Ramsey contrast does NOT distinguish \u03b2 at \u03b4_phys = +21.39 MHz, T=6, \u03b2 \u2208 [0.4, 1.2]. Contrast spread 0.018 is within shot noise, and every good fit recovers ~0.99.",
+      "evidence": {
+        "B14_part_C_contrast_spread": 0.01760961346646539,
+        "B14_part_C_beta_P1": 0.7999999999999999,
+        "B10_first_observed": "B10 also found contrast flat; B14 confirms with clean fits"
+      },
+      "consequence": "The compiler/calibrator should not attempt \u03b2 from Ramsey contrast. Use P1 at \u03b4_opt(\u03c0) (A6/B8)."
+    },
+    {
+      "id": "B_CLAIM_4",
+      "statement": "\u03b2 from P1 at \u03b4_opt(\u03c0) has an interior optimum \u03b2_P1_opt \u2248 0.80 (T=6), curvature \u22120.62. \u03b2 from leakage has a different interior optimum \u03b2_leak_opt \u2248 1.00. The multi-term protocol with \u03bb=0.5, \u03bc=0.5 resolves to \u03b2 \u2248 0.86 (\u03bc-dependent band 0.82\u20130.94).",
+      "evidence": {
+        "B8_single_term": {
+          "P1_only": {
+            "beta": 0.8,
+            "value": 0.9951677763112017,
+            "boundary": false
+          },
+          "leak_only": {
+            "beta": 1.04,
+            "value": 0.0008628535135450469,
+            "boundary": false
+          }
+        },
+        "B8_recommended": {
+          "lambda": 0.5,
+          "mu": 0.5,
+          "beta": 0.86,
+          "a6_reference": 0.8,
+          "delta_beta_vs_a6": 0.05999999999999994
+        },
+        "B14_part_C": {
+          "beta_from_P1": 0.7999999999999999,
+          "beta_from_leak": 0.9999999999999999
+        }
+      },
+      "consequence": "\u03b2_P1 = 0.80 is the primary calibration output; \u03b2_leak = 1.00 marks where DRAG phase error begins to dominate over leakage suppression. Regularisation is a hedge, not the estimate."
+    },
+    {
+      "id": "B_CLAIM_5",
+      "statement": "The practical calibration hierarchy is: (1) \u03b4_opt(\u03c0) from AC Stark scaling (A6), (2) \u0394_true from Ramsey at \u03b4_prog \u2248 \u03b4_opt(\u03c0)/4, (3) \u03b2 from P1 at \u03b4_opt(\u03c0). The \u03c0/2 AC-Stark optimum must be calibrated first; at \u03b4=0 the \u03c0/2 pulse has only ~0.03 contrast and Ramsey fails completely (B9).",
+      "evidence": {
+        "B9_contrast_at_delta_zero": 0.0286,
+        "B10_part_A": "contrast recovers at \u03b4_prog \u2248 \u221215 MHz",
+        "B14_part_A": "8/8 pass once \u03b4_prog and FFT init are correct"
+      },
+      "consequence": "Any Ramsey protocol that assumes \u03b4_prog=0 is broken. The OpenQHAL calibration spec must include the \u03c0-pulse AC-Stark offset as a prerequisite."
+    }
+  ],
+  "protocol": {
+    "name": "OpenQHAL calibration protocol v1",
+    "steps": [
+      {
+        "n": 1,
+        "action": "calibrate_pi_ac_stark",
+        "observable": "P1 vs \u03b4_phys for a \u03c0 pulse",
+        "output": "\u03b4_opt(\u03c0) per (T, waveform, \u03b2)",
+        "block": "A6",
+        "residual_check": "P1 peak curvature > 0.1"
+      },
+      {
+        "n": 2,
+        "action": "set_programmed_detuning_pi",
+        "formula": "\u03b4_prog_pi = \u03b4_opt(\u03c0) \u2212 \u0394_current_estimate",
+        "block": "A6 (initial) \u2192 updated after step 3"
+      },
+      {
+        "n": 3,
+        "action": "calibrate_delta",
+        "observable": "Ramsey fringe frequency (X+Y quadrature)",
+        "estimator": "binomial MLE, FFT freq+phase init",
+        "output": "\u0394_true (signed)",
+        "precision": "< 0.01 MHz at N=4000",
+        "block": "B14",
+        "prerequisite": "\u03b4_prog_ramsey \u2248 \u03b4_opt(\u03c0)/4",
+        "residual_check": "fit RMS < 0.02, contrast > 0.3"
+      },
+      {
+        "n": 4,
+        "action": "calibrate_beta",
+        "observable": "P1 vs \u03b2 for a \u03c0 pulse at \u03b4_phys = \u03b4_opt(\u03c0)",
+        "estimator": "argmax P1 over \u03b2 \u2208 [0, 1.5]",
+        "output": "\u03b2_opt (primary) and \u03b2_leak (phase-error boundary)",
+        "block": "A6 + B8",
+        "residual_check": "P1 curvature > 0.3"
+      }
+    ],
+    "explicitly_not_recommended": [
+      "Joint (\u0394, \u03b2) Bayesian inference from P1 (B3: corr 0.94)",
+      "Joint (\u0394, \u03b2) Bayesian inference from P_leak (B4: corr 0.99)",
+      "\u03b2 from Ramsey contrast (B10, B14: flat, spread 0.018)",
+      "\u03b2 from pure leakage minimisation (B7: unbounded)",
+      "Ramsey at \u03b4_prog=0 (B9: contrast 0.03, fit fails)"
+    ]
+  },
+  "estimator_notes": {
+    "phi_saddle": {
+      "description": "The model X = C \u2212 A\u00b7cos(\u03c9\u03c4+\u03c6) requires \u03c6=\u03c0 to match the physical data (X(\u03c4=0) \u2248 1). At \u03c6=0 the gradient \u2202L/\u2202\u03c6 = \u03a3(p_obs\u2212X)\u00b7A\u00b7sin(\u03c9\u03c4) integrates to zero over a symmetric fringe, creating a saddle. L-BFGS-B from \u03c6=0 stays on the saddle and drifts to a spurious flat fit.",
+      "fix": "Initialize \u03c6 from the FFT peak angle.",
+      "history": "Discovered in B13, fixed in B14."
+    },
+    "frequency_init": {
+      "description": "Single-start or hint-based frequency initialisation is unreliable \u2014 local minima at aliased frequencies occur frequently. FFT peak-pick from raw X/Y quadrature gives an unbiased frequency estimate without using the truth.",
+      "history": "B11's hint init used truth; B13 replaced with FFT."
+    },
+    "amplitude_bounds": {
+      "description": "Amplitude must be bounded to [0, 0.5] because P1 \u2208 [0,1]. The hard penalty at X=0 in an early version caused the optimizer to prefer a degenerate flat fit; use clipping inside the likelihood instead."
+    }
+  },
+  "consumers": {
+    "Block_C_compiler": [
+      "PulseSelector.fastest_meeting(P1_target) uses \u03b2_opt from A6/B8.",
+      "Scheduler cost oracle uses P1 and leak vs T from A6.",
+      "No compiler-side Ramsey assumption."
+    ],
+    "Block_P2_qec": [
+      "Leakage injection rates from A6 P_leak(T, \u03b2).",
+      "LRU pulse design uses \u03b2_opt and \u03b4_opt from this protocol.",
+      "Residual leakage after LRU measured in same observable as A6."
+    ],
+    "Hardware_backends": [
+      "IBM / QICK / Zurich calibration scripts should follow protocol v1.",
+      "Live recalibration uses Ramsey for \u0394, P1 scan for \u03b2."
+    ]
+  }
+}

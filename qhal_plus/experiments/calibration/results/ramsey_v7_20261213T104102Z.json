@@ -1,0 +1,91 @@
+{
+  "experiment": "ramsey_v7_fft_init",
+  "block": "B13",
+  "sanity_b12_failures_refit_pass": false,
+  "config": {
+    "T_cal_ns": 6.0,
+    "delta_pi_opt_MHz": 21.39,
+    "nyquist_MHz": 98.75,
+    "n_shots": 4000,
+    "rms_good": 0.02,
+    "min_contrast": 0.3
+  },
+  "part_A": {
+    "-50.0": {
+      "delta_phys_MHz": -43.0,
+      "fft_init_MHz": -43.048828125,
+      "fit_delta_MHz": -34.42760829117665,
+      "err_MHz": 8.572391708823353,
+      "contrast": 0.08402911686280035,
+      "rms": 0.3303542171749918,
+      "trustworthy": false
+    },
+    "-37.0": {
+      "delta_phys_MHz": -30.0,
+      "fft_init_MHz": -29.93359375,
+      "fit_delta_MHz": -70.75285418494519,
+      "err_MHz": 40.75285418494519,
+      "contrast": 0.022974288530743604,
+      "rms": 0.34393280870070436,
+      "trustworthy": false
+    },
+    "-25.0": {
+      "delta_phys_MHz": -18.0,
+      "fft_init_MHz": -18.052734375,
+      "fit_delta_MHz": -76.02564278574414,
+      "err_MHz": 58.02564278574414,
+      "contrast": 0.016496141400320474,
+      "rms": 0.34955015431101755,
+      "trustworthy": false
+    },
+    "-20.0": {
+      "delta_phys_MHz": -13.0,
+      "fft_init_MHz": -12.9609375,
+      "fit_delta_MHz": -53.72114008107904,
+      "err_MHz": 40.72114008107904,
+      "contrast": 0.018706513991817976,
+      "rms": 0.3516859556928593,
+      "trustworthy": false
+    },
+    "-15.0": {
+      "delta_phys_MHz": -8.0,
+      "fft_init_MHz": -8.0234375,
+      "fit_delta_MHz": 32.731222468046845,
+      "err_MHz": 40.731222468046845,
+      "contrast": 0.0198259459241796,
+      "rms": 0.35206065614192855,
+      "trustworthy": false
+    },
+    "-10.0": {
+      "delta_phys_MHz": -3.0,
+      "fft_init_MHz": -2.931640625,
+      "fit_delta_MHz": 32.80033359430965,
+      "err_MHz": 35.80033359430965,
+      "contrast": 0.023683346173727315,
+      "rms": 0.3523479679897776,
+      "trustworthy": false
+    },
+    "-5.0": {
+      "delta_phys_MHz": 2.0,
+      "fft_init_MHz": 2.16015625,
+      "fit_delta_MHz": 64.95062425382703,
+      "err_MHz": 62.95062425382703,
+      "contrast": 0.01608244963333488,
+      "rms": 0.3528502700790539,
+      "trustworthy": false
+    },
+    "0.0": {
+      "delta_phys_MHz": 7.0,
+      "fft_init_MHz": 6.943359375,
+      "fit_delta_MHz": 45.24938216478514,
+      "err_MHz": 38.24938216478514,
+      "contrast": 0.0204425788532908,
+      "rms": 0.3527100352935479,
+      "trustworthy": false
+    }
+  },
+  "delta_prog_best_MHz": null,
+  "part_B": {},
+  "part_C": {},
+  "timestamp_utc": "2026-12-13T10:41:02.586408+00:00"
+}

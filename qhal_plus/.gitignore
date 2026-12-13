@@ -3,3 +3,11 @@ __pycache__/
 *.pyo
 .pytest_cache/
 .DS_Store
+
+# Local scratch — never commit
+delete.txt
+table_*.csv
+gitpush.sh
+gitpush.sh.bak
+openqhal_hybrid_blueprint_and_build_hints.txt
+openqhal_previous_full_response.txt

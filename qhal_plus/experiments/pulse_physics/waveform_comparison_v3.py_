@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""
+Block A6: resolve the two grid-edge caveats from A5.
+
+Change 1: DRAG δ search range extended to [-150, +100] MHz
+          (A5 clipped at +20; DRAG's δ_opt was up to +22.9)
+Change 2: β grid refined to 9 points, dense near 0.75
+          (A5 found β*=0.75 everywhere but couldn't distinguish
+           β=0.7 vs 0.75 vs 0.85)
+
+All other parameters identical to A5.
+"""
+import sys, json, datetime
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from physics import (
+    gaussian_pi_pulse_amplitude, gaussian_envelope, drag_envelope,
+    transmon_hamiltonian, integrate_density_matrix,
+)
+
+ALPHA = -0.33 * 2 * np.pi
+N_DIAG = np.diag([0.0, 1.0, 2.0]).astype(complex)
+DT = 0.005
+SECH_INT = 0.4904
+
+
+def norm_amplitude(wf, T):
+    if wf in ("gaussian", "drag"):
+        return gaussian_pi_pulse_amplitude(T, T / 6.0)
+    if wf == "hann":
+        return 2.0 * np.pi / T
+    if wf == "sech":
+        return np.pi / (SECH_INT * T)
+    raise ValueError(wf)
+
+
+def drive_op(wf, T, A, beta, t):
+    if wf == "gaussian":
+        return transmon_hamiltonian(gaussian_envelope(t, T, A, T / 6.0), 0.0, ALPHA, 3)
+    if wf == "hann":
+        OI = A * 0.5 * (1.0 - np.cos(2.0 * np.pi * t / T))
+        return transmon_hamiltonian(OI, 0.0, ALPHA, 3)
+    if wf == "sech":
+        OI = A / np.cosh(6.0 / T * (t - T / 2.0))
+        return transmon_hamiltonian(OI, 0.0, ALPHA, 3)
+    if wf == "drag":
+        OI, OQ = drag_envelope(t, T, A, T / 6.0, beta, ALPHA)
+        return transmon_hamiltonian(OI, OQ, ALPHA, 3)
+
+
+def simulate(wf, T, beta, delta_MHz):
+    A = norm_amplitude(wf, T)
+    delta = delta_MHz * 2.0 * np.pi / 1000.0
+    def H(t):
+        return drive_op(wf, T, A, beta, t) + delta * N_DIAG
+    rho0 = np.zeros((3, 3), dtype=complex); rho0[0, 0] = 1.0
+    rho_f = integrate_density_matrix(H, rho0, T, DT, L_ops=None, n_levels=3)
+    return {
+        "P0": float(np.real(rho_f[0, 0])),
+        "P1": float(np.real(rho_f[1, 1])),
+        "leak": float(np.real(rho_f[2, 2])),
+    }
+
+
+def search_delta(wf, T, beta):
+    # asymmetric range: Gaussian needs deep negative, DRAG needs modest positive
+    d_lo, d_hi = -150.0, 100.0
+    n_coarse = 40
+    d_c = np.linspace(d_lo, d_hi, n_coarse)
+    coarse = [(d, simulate(wf, T, beta, d)) for d in d_c]
+    d0 = max(coarse, key=lambda x: x[1]["P1"])[0]
+    half = (d_hi - d_lo) / (2.0 * (n_coarse - 1))
+    d_f = np.linspace(d0 - half, d0 + half, 25)
+    fine = [(d, simulate(wf, T, beta, d)) for d in d_f]
+    # verify we're not on the boundary
+    d_opt, r_opt = max(fine, key=lambda x: x[1]["P1"])
+    boundary = (d_opt < d_lo + 2 * half) or (d_opt > d_hi - 2 * half)
+    return d_opt, r_opt, boundary
+
+
+def main():
+    T_grid = [4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0]
+    beta_grid = [0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 1.0]
+
+    print("Block A6 — caveat resolution (δ range extended, β grid refined)")
+    print(f"  α = {ALPHA:+.4f} rad/ns   δ search: [-150, +100] MHz")
+    print(f"  β grid: {beta_grid}")
+    print()
+
+    all_results = {}
+    for T in T_grid:
+        print(f"T = {T:.1f} ns")
+        print(f"  {'waveform':>10}  {'β':>5}  {'δ_opt':>9}  "
+              f"{'P1_max':>9}  {'leak':>10}  {'note':>8}")
+        per_T = {}
+
+        # fixed-β waveforms
+        for wf in ["gaussian", "hann", "sech"]:
+            d_opt, r, bnd = search_delta(wf, T, 0.0)
+            per_T[wf] = {"beta": 0.0, "delta_opt": float(d_opt), **r}
+            note = "BND!" if bnd else ""
+            print(f"  {wf:>10}  {'—':>5}  {d_opt:>+9.2f}  "
+                  f"{r['P1']:>9.6f}  {r['leak']:>10.3e}  {note:>8}")
+
+        # DRAG: joint β × δ
+        best = None
+        for beta in beta_grid:
+            d_opt, r, bnd = search_delta("drag", T, beta)
+            if best is None or r["P1"] > best[2]["P1"]:
+                best = (beta, d_opt, r, bnd)
+        beta_b, d_b, r_b, bnd_b = best
+        per_T["drag"] = {"beta": float(beta_b), "delta_opt": float(d_b), **r_b}
+        note = "BND!" if bnd_b else ""
+        print(f"  {'drag':>10}  {beta_b:>5.2f}  {d_b:>+9.2f}  "
+              f"{r_b['P1']:>9.6f}  {r_b['leak']:>10.3e}  {note:>8}")
+        all_results[T] = per_T
+        print()
+
+    # --- summary ---
+    print("=" * 82)
+    print("Summary — winner, with grid-edge flags")
+    print("=" * 82)
+    print(f"  {'T (ns)':>8}  {'winner':>10}  {'β':>5}  {'δ_opt':>9}  "
+          f"{'P1_max':>9}  {'ΔP1 vs Gauss':>13}")
+    for T in T_grid:
+        per_T = all_results[T]
+        gauss = per_T["gaussian"]
+        best_wf = max(per_T, key=lambda w: per_T[w]["P1"])
+        best = per_T[best_wf]
+        delta = best["P1"] - gauss["P1"]
+        print(f"  {T:>8.1f}  {best_wf:>10}  {best['beta']:>5.2f}  "
+              f"{best['delta_opt']:>+9.2f}  {best['P1']:>9.6f}  "
+              f"{delta:>+13.6f}")
+    print()
+
+    # --- β-curve check at T=8: is 0.75 a true local max? ---
+    print("β-curve diagnostic at T=8 (DRAG):")
+    for beta in beta_grid:
+        d, r, _ = search_delta("drag", 8.0, beta)
+        print(f"  β={beta:.2f}  δ={d:+7.2f}  P1={r['P1']:.6f}  leak={r['leak']:.3e}")
+    print()
+
+    out_dir = ROOT / "experiments" / "pulse_physics" / "results"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    artifact = {
+        "experiment": "waveform_comparison_v3",
+        "block": "A6",
+        "notes": "resolves A5 grid-edge caveats (δ range, β grid)",
+        "hardware": {"alpha_rad_per_ns": ALPHA},
+        "dt_ns": DT,
+        "T_grid_ns": T_grid,
+        "beta_grid": beta_grid,
+        "results": {str(k): v for k, v in all_results.items()},
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }
+    f = out_dir / f"waveform_comp_v3_{stamp}.json"
+    with open(f, "w") as fh:
+        json.dump(artifact, fh, indent=2)
+    print(f"[OK] artifact: {f.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

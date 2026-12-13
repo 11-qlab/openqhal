@@ -1,0 +1,3920 @@
+{
+  "experiment": "waveform_comparison_v3",
+  "block": "A6",
+  "description": "Bounded detuning search, refined beta grid, density-matrix diagnostics and complete candidate storage.",
+  "model": {
+    "levels": 3,
+    "initial_state": "|0>",
+    "target_state": "|1>",
+    "objective": "maximize P1",
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "L_ops": null,
+    "open_system_dynamics": false
+  },
+  "parameters": {
+    "dt_ns": 0.005,
+    "T_grid_ns": [
+      4.0,
+      5.0,
+      6.0,
+      8.0,
+      10.0,
+      12.0,
+      16.0
+    ],
+    "beta_grid": [
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      1.0
+    ],
+    "delta_min_MHz": -150.0,
+    "delta_max_MHz": 100.0,
+    "coarse_points": 41,
+    "refine_points": 31,
+    "refine_rounds": 2
+  },
+  "diagnostics": {
+    "max_trace_error": 4.218847493575595e-15,
+    "max_hermiticity_error": 0.0,
+    "min_eigenvalue": -4.871738242800437e-10,
+    "warning_count": 0
+  },
+  "environment": {
+    "python": "3.13.15",
+    "numpy": "2.5.4",
+    "platform": "Linux-5.10.209-android12-9-00017-g03a8268611be-ab12220661-aarch64-with-glibc2.43"
+  },
+  "timestamp_utc": "2026-12-12T23:25:16.050728+00:00",
+  "results": {
+    "4.0": {
+      "waveforms": {
+        "gaussian": {
+          "beta": 0.0,
+          "delta_opt_MHz": -86.416666666667,
+          "trace": 0.9999999999999993,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -4.871738242800437e-10,
+          "P0": 0.028202613324990654,
+          "P1": 0.9225427535143255,
+          "leak": 0.04925463316068325,
+          "population_sum": 0.9999999999999993,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -87.5,
+            "coarse_index": 10,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -93.75,
+                "hi_MHz": -81.25,
+                "best_delta_MHz": -86.25,
+                "best_P1": 0.9225420332454428,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -86.66666666666667,
+                "hi_MHz": -85.83333333333333,
+                "best_delta_MHz": -86.41666666666667,
+                "best_P1": 0.9225427535143255,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "hann": {
+          "beta": 0.0,
+          "delta_opt_MHz": -67.083333333333,
+          "trace": 0.9999999999999998,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.6857652591564044e-10,
+          "P0": 0.016922260286570047,
+          "P1": 0.9527259661587559,
+          "leak": 0.030351773554673778,
+          "population_sum": 0.9999999999999998,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -68.75,
+            "coarse_index": 13,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -75.0,
+                "hi_MHz": -62.5,
+                "best_delta_MHz": -67.08333333333333,
+                "best_P1": 0.9527259661587559,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -67.5,
+                "hi_MHz": -66.66666666666667,
+                "best_delta_MHz": -67.08333333333334,
+                "best_P1": 0.9527259661587559,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "sech": {
+          "beta": 0.0,
+          "delta_opt_MHz": -55.472222222222,
+          "trace": 0.9999999999999998,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.6606475610378567e-10,
+          "P0": 0.013566065934959114,
+          "P1": 0.9631790700412948,
+          "leak": 0.023254864023745887,
+          "population_sum": 0.9999999999999998,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -56.25,
+            "coarse_index": 15,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -62.5,
+                "hi_MHz": -50.0,
+                "best_delta_MHz": -55.416666666666664,
+                "best_P1": 0.9631789323819987,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -55.833333333333336,
+                "hi_MHz": -55.0,
+                "best_delta_MHz": -55.47222222222222,
+                "best_P1": 0.9631790700412948,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "drag": {
+          "beta": 0.75,
+          "delta_opt_MHz": 34.638888888889,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.1630390656551434e-10,
+          "P0": 0.008211004251202114,
+          "P1": 0.9656611234990724,
+          "leak": 0.026127872249725827,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 37.5,
+            "coarse_index": 30,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 31.25,
+                "hi_MHz": 43.75,
+                "best_delta_MHz": 34.583333333333336,
+                "best_P1": 0.965661018214965,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 34.166666666666664,
+                "hi_MHz": 35.0,
+                "best_delta_MHz": 34.638888888888886,
+                "best_P1": 0.9656611234990724,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      },
+      "drag_beta_scan": [
+        {
+          "beta": 0.4,
+          "delta_opt_MHz": -17.111111111111,
+          "trace": 0.9999999999999993,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.250711341325558e-10,
+          "P0": 0.014358992380282244,
+          "P1": 0.9444033781301029,
+          "leak": 0.04123762948961418,
+          "population_sum": 0.9999999999999993,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -18.75,
+            "coarse_index": 21,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -25.0,
+                "hi_MHz": -12.5,
+                "best_delta_MHz": -17.083333333333332,
+                "best_P1": 0.9444033692750926,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -17.5,
+                "hi_MHz": -16.666666666666664,
+                "best_delta_MHz": -17.11111111111111,
+                "best_P1": 0.9444033781301029,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.5,
+          "delta_opt_MHz": -1.111111111111,
+          "trace": 1.0000000000000002,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.8674375614909242e-10,
+          "P0": 0.009734588134711892,
+          "P1": 0.9533447494737498,
+          "leak": 0.03692066239153849,
+          "population_sum": 1.0000000000000002,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": -1.25,
+                "best_P1": 0.9533440297505069,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -1.666666666666666,
+                "hi_MHz": -0.833333333333333,
+                "best_delta_MHz": -1.1111111111111107,
+                "best_P1": 0.9533447494737498,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.6,
+          "delta_opt_MHz": 13.944444444444,
+          "trace": 0.9999999999999987,
+          "trace_error": 1.3322676295501878e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.548342802568433e-10,
+          "P0": 0.006819399888843707,
+          "P1": 0.9608742182407427,
+          "leak": 0.032306381870412265,
+          "population_sum": 0.9999999999999987,
+          "population_error": 1.3322676295501878e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 13.75,
+                "best_P1": 0.9608729435413716,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 13.333333333333334,
+                "hi_MHz": 14.166666666666668,
+                "best_delta_MHz": 13.944444444444445,
+                "best_P1": 0.9608742182407427,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.7,
+          "delta_opt_MHz": 27.972222222222,
+          "trace": 1.000000000000001,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.280280494247572e-10,
+          "P0": 0.006814692555061011,
+          "P1": 0.965224560441101,
+          "leak": 0.027960747003838934,
+          "population_sum": 1.000000000000001,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 25.0,
+            "coarse_index": 28,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 18.75,
+                "hi_MHz": 31.25,
+                "best_delta_MHz": 27.916666666666668,
+                "best_P1": 0.9652243970378223,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 27.5,
+                "hi_MHz": 28.333333333333336,
+                "best_delta_MHz": 27.972222222222225,
+                "best_P1": 0.965224560441101,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.75,
+          "delta_opt_MHz": 34.638888888889,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.1630390656551434e-10,
+          "P0": 0.008211004251202114,
+          "P1": 0.9656611234990724,
+          "leak": 0.026127872249725827,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 37.5,
+            "coarse_index": 30,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 31.25,
+                "hi_MHz": 43.75,
+                "best_delta_MHz": 34.583333333333336,
+                "best_P1": 0.965661018214965,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 34.166666666666664,
+                "hi_MHz": 35.0,
+                "best_delta_MHz": 34.638888888888886,
+                "best_P1": 0.9656611234990724,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.8,
+          "delta_opt_MHz": 41.055555555556,
+          "trace": 0.9999999999999993,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.0564329767018352e-10,
+          "P0": 0.010715692344749797,
+          "P1": 0.9646638285094835,
+          "leak": 0.02462047914576604,
+          "population_sum": 0.9999999999999993,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 43.75,
+            "coarse_index": 31,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 37.5,
+                "hi_MHz": 50.0,
+                "best_delta_MHz": 41.25,
+                "best_P1": 0.9646624043009079,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 40.833333333333336,
+                "hi_MHz": 41.666666666666664,
+                "best_delta_MHz": 41.05555555555556,
+                "best_P1": 0.9646638285094835,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.85,
+          "delta_opt_MHz": 47.25,
+          "trace": 1.000000000000001,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -9.609123586472475e-11,
+          "P0": 0.014414395304507738,
+          "P1": 0.9620437656137448,
+          "leak": 0.023541839081748613,
+          "population_sum": 1.000000000000001,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 50.0,
+            "coarse_index": 32,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 43.75,
+                "hi_MHz": 56.25,
+                "best_delta_MHz": 47.083333333333336,
+                "best_P1": 0.962042843710352,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 46.666666666666664,
+                "hi_MHz": 47.5,
+                "best_delta_MHz": 47.25,
+                "best_P1": 0.9620437656137448,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.9,
+          "delta_opt_MHz": 53.222222222222,
+          "trace": 0.9999999999999999,
+          "trace_error": 1.1102230246251565e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -8.775680991184673e-11,
+          "P0": 0.019397273292440384,
+          "P1": 0.9576298005887901,
+          "leak": 0.022972926118769443,
+          "population_sum": 0.9999999999999999,
+          "population_error": 1.1102230246251565e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 56.25,
+            "coarse_index": 33,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 50.0,
+                "hi_MHz": 62.5,
+                "best_delta_MHz": 53.333333333333336,
+                "best_P1": 0.9576293005539093,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 52.916666666666664,
+                "hi_MHz": 53.75,
+                "best_delta_MHz": 53.22222222222222,
+                "best_P1": 0.9576298005887901,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 1.0,
+          "delta_opt_MHz": 64.583333333333,
+          "trace": 1.000000000000001,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.565892580205271e-11,
+          "P0": 0.033444970163194226,
+          "P1": 0.9428417661595042,
+          "leak": 0.023713263677302563,
+          "population_sum": 1.000000000000001,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 62.5,
+            "coarse_index": 34,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 56.25,
+                "hi_MHz": 68.75,
+                "best_delta_MHz": 64.58333333333333,
+                "best_P1": 0.9428417661595042,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 64.16666666666667,
+                "hi_MHz": 65.0,
+                "best_delta_MHz": 64.58333333333334,
+                "best_P1": 0.9428417661595042,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      ]
+    },
+    "5.0": {
+      "waveforms": {
+        "gaussian": {
+          "beta": 0.0,
+          "delta_opt_MHz": -54.833333333333,
+          "trace": 0.9999999999999994,
+          "trace_error": 5.551115123125783e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.2202472724478e-10,
+          "P0": 0.013149688023611281,
+          "P1": 0.9621883718941798,
+          "leak": 0.024661940082208345,
+          "population_sum": 0.9999999999999994,
+          "population_error": 5.551115123125783e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -56.25,
+            "coarse_index": 15,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -62.5,
+                "hi_MHz": -50.0,
+                "best_delta_MHz": -55.0,
+                "best_P1": 0.9621871792307682,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -55.416666666666664,
+                "hi_MHz": -54.583333333333336,
+                "best_delta_MHz": -54.833333333333336,
+                "best_P1": 0.9621883718941798,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "hann": {
+          "beta": 0.0,
+          "delta_opt_MHz": -40.722222222222,
+          "trace": 0.9999999999999997,
+          "trace_error": 3.3306690738754696e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.1772166572955082e-10,
+          "P0": 0.006625951126396941,
+          "P1": 0.9835315159730655,
+          "leak": 0.009842532900537148,
+          "population_sum": 0.9999999999999997,
+          "population_error": 3.3306690738754696e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -43.75,
+            "coarse_index": 17,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -50.0,
+                "hi_MHz": -37.5,
+                "best_delta_MHz": -40.83333333333333,
+                "best_P1": 0.9835309959012783,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -41.25,
+                "hi_MHz": -40.416666666666664,
+                "best_delta_MHz": -40.72222222222222,
+                "best_P1": 0.9835315159730655,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "sech": {
+          "beta": 0.0,
+          "delta_opt_MHz": -34.166666666667,
+          "trace": 0.9999999999999983,
+          "trace_error": 1.6653345369377348e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.2862492468165567e-10,
+          "P0": 0.005735555451501525,
+          "P1": 0.9847404785472936,
+          "leak": 0.009523966001203218,
+          "population_sum": 0.9999999999999983,
+          "population_error": 1.6653345369377348e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -31.25,
+            "coarse_index": 19,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -37.5,
+                "hi_MHz": -25.0,
+                "best_delta_MHz": -34.166666666666664,
+                "best_P1": 0.9847404785472936,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -34.583333333333336,
+                "hi_MHz": -33.75,
+                "best_delta_MHz": -34.16666666666667,
+                "best_P1": 0.9847404785472936,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "drag": {
+          "beta": 0.8,
+          "delta_opt_MHz": 28.666666666667,
+          "trace": 0.9999999999999999,
+          "trace_error": 1.1102230246251565e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -6.625161300872158e-11,
+          "P0": 0.0032417444477030703,
+          "P1": 0.9863164001582435,
+          "leak": 0.010441855394053245,
+          "population_sum": 0.9999999999999999,
+          "population_error": 1.1102230246251565e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 31.25,
+            "coarse_index": 29,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 25.0,
+                "hi_MHz": 37.5,
+                "best_delta_MHz": 28.75,
+                "best_P1": 0.9863160571707058,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 28.333333333333332,
+                "hi_MHz": 29.166666666666668,
+                "best_delta_MHz": 28.666666666666668,
+                "best_P1": 0.9863164001582435,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      },
+      "drag_beta_scan": [
+        {
+          "beta": 0.4,
+          "delta_opt_MHz": -10.472222222222,
+          "trace": 1.0,
+          "trace_error": 0.0,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.245673959003405e-10,
+          "P0": 0.006303826400691236,
+          "P1": 0.9731278167378046,
+          "leak": 0.020568356861504263,
+          "population_sum": 1.0,
+          "population_error": 0.0,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -12.5,
+            "coarse_index": 22,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -18.75,
+                "hi_MHz": -6.25,
+                "best_delta_MHz": -10.416666666666666,
+                "best_P1": 0.9731276194799215,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -10.833333333333332,
+                "hi_MHz": -10.0,
+                "best_delta_MHz": -10.472222222222221,
+                "best_P1": 0.9731278167378046,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.5,
+          "delta_opt_MHz": 0.027777777778,
+          "trace": 0.9999999999999988,
+          "trace_error": 1.2212453270876722e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.0728861864064473e-10,
+          "P0": 0.0038683969892165833,
+          "P1": 0.9778828708157371,
+          "leak": 0.0182487321950451,
+          "population_sum": 0.9999999999999988,
+          "population_error": 1.2212453270876722e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 0.0,
+                "best_P1": 0.9778828098589344,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -0.4166666666666661,
+                "hi_MHz": 0.41666666666666696,
+                "best_delta_MHz": 0.027777777777778234,
+                "best_P1": 0.9778828708157371,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.6,
+          "delta_opt_MHz": 10.111111111111,
+          "trace": 1.0000000000000002,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -9.198638849330015e-11,
+          "P0": 0.002132843837080187,
+          "P1": 0.9822283476765994,
+          "leak": 0.015638808486320634,
+          "population_sum": 1.0000000000000002,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 10.0,
+                "best_P1": 0.9822278058739619,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 9.583333333333334,
+                "hi_MHz": 10.416666666666668,
+                "best_delta_MHz": 10.111111111111112,
+                "best_P1": 0.9822283476765994,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.7,
+          "delta_opt_MHz": 19.666666666667,
+          "trace": 1.0000000000000007,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.836666121281116e-11,
+          "P0": 0.0017304571734035996,
+          "P1": 0.9853321170289815,
+          "leak": 0.012937425797615658,
+          "population_sum": 1.0000000000000007,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 18.75,
+            "coarse_index": 27,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 12.5,
+                "hi_MHz": 25.0,
+                "best_delta_MHz": 19.583333333333336,
+                "best_P1": 0.9853318229498759,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 19.166666666666668,
+                "hi_MHz": 20.0,
+                "best_delta_MHz": 19.666666666666668,
+                "best_P1": 0.9853321170289815,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.75,
+          "delta_opt_MHz": 24.222222222222,
+          "trace": 0.9999999999999994,
+          "trace_error": 5.551115123125783e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.212434955078254e-11,
+          "P0": 0.0022190151864687276,
+          "P1": 0.9861443636942814,
+          "leak": 0.011636621119249393,
+          "population_sum": 0.9999999999999994,
+          "population_error": 5.551115123125783e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 25.0,
+            "coarse_index": 28,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 18.75,
+                "hi_MHz": 31.25,
+                "best_delta_MHz": 24.166666666666668,
+                "best_P1": 0.9861441555980425,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 23.75,
+                "hi_MHz": 24.583333333333336,
+                "best_delta_MHz": 24.222222222222225,
+                "best_P1": 0.9861443636942814,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.8,
+          "delta_opt_MHz": 28.666666666667,
+          "trace": 0.9999999999999999,
+          "trace_error": 1.1102230246251565e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -6.625161300872158e-11,
+          "P0": 0.0032417444477030703,
+          "P1": 0.9863164001582435,
+          "leak": 0.010441855394053245,
+          "population_sum": 0.9999999999999999,
+          "population_error": 1.1102230246251565e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 31.25,
+            "coarse_index": 29,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 25.0,
+                "hi_MHz": 37.5,
+                "best_delta_MHz": 28.75,
+                "best_P1": 0.9863160571707058,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 28.333333333333332,
+                "hi_MHz": 29.166666666666668,
+                "best_delta_MHz": 28.666666666666668,
+                "best_P1": 0.9863164001582435,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.85,
+          "delta_opt_MHz": 32.944444444444,
+          "trace": 0.9999999999999987,
+          "trace_error": 1.3322676295501878e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -6.073541567017321e-11,
+          "P0": 0.004886638478773307,
+          "P1": 0.985740006961284,
+          "leak": 0.009373354559941205,
+          "population_sum": 0.9999999999999987,
+          "population_error": 1.3322676295501878e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 31.25,
+            "coarse_index": 29,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 25.0,
+                "hi_MHz": 37.5,
+                "best_delta_MHz": 32.916666666666664,
+                "best_P1": 0.9857399396146215,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 32.5,
+                "hi_MHz": 33.333333333333336,
+                "best_delta_MHz": 32.94444444444444,
+                "best_P1": 0.985740006961284,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.9,
+          "delta_opt_MHz": 37.111111111111,
+          "trace": 0.9999999999999986,
+          "trace_error": 1.4432899320127035e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -5.5602229834276305e-11,
+          "P0": 0.007190373797067134,
+          "P1": 0.9843105101155258,
+          "leak": 0.00849911608740562,
+          "population_sum": 0.9999999999999986,
+          "population_error": 1.4432899320127035e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 37.5,
+            "coarse_index": 30,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 31.25,
+                "hi_MHz": 43.75,
+                "best_delta_MHz": 37.083333333333336,
+                "best_P1": 0.9843104870723779,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 36.666666666666664,
+                "hi_MHz": 37.5,
+                "best_delta_MHz": 37.11111111111111,
+                "best_P1": 0.9843105101155258,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 1.0,
+          "delta_opt_MHz": 45.0,
+          "trace": 1.0000000000000002,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -4.6597842684010603e-11,
+          "P0": 0.014021451282544605,
+          "P1": 0.978498926006879,
+          "leak": 0.007479622710576585,
+          "population_sum": 1.0000000000000002,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 43.75,
+            "coarse_index": 31,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 37.5,
+                "hi_MHz": 50.0,
+                "best_delta_MHz": 45.0,
+                "best_P1": 0.978498926006879,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 44.583333333333336,
+                "hi_MHz": 45.416666666666664,
+                "best_delta_MHz": 45.0,
+                "best_P1": 0.978498926006879,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      ]
+    },
+    "6.0": {
+      "waveforms": {
+        "gaussian": {
+          "beta": 0.0,
+          "delta_opt_MHz": -36.944444444444,
+          "trace": 0.9999999999999988,
+          "trace_error": 1.2212453270876722e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.1682167807571705e-10,
+          "P0": 0.006360730400228582,
+          "P1": 0.9833819532947069,
+          "leak": 0.01025731630506328,
+          "population_sum": 0.9999999999999988,
+          "population_error": 1.2212453270876722e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -37.5,
+            "coarse_index": 18,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -43.75,
+                "hi_MHz": -31.25,
+                "best_delta_MHz": -37.083333333333336,
+                "best_P1": 0.9833809397704939,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -37.5,
+                "hi_MHz": -36.666666666666664,
+                "best_delta_MHz": -36.94444444444444,
+                "best_P1": 0.9833819532947069,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "hann": {
+          "beta": 0.0,
+          "delta_opt_MHz": -27.083333333333,
+          "trace": 0.9999999999999996,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -5.6253794946730777e-11,
+          "P0": 0.0031831674397680386,
+          "P1": 0.9947434193728373,
+          "leak": 0.002073413187394344,
+          "population_sum": 0.9999999999999996,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -25.0,
+            "coarse_index": 20,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -31.25,
+                "hi_MHz": -18.75,
+                "best_delta_MHz": -27.083333333333332,
+                "best_P1": 0.9947434193728373,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -27.5,
+                "hi_MHz": -26.666666666666664,
+                "best_delta_MHz": -27.083333333333332,
+                "best_P1": 0.9947434193728373,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "sech": {
+          "beta": 0.0,
+          "delta_opt_MHz": -23.638888888889,
+          "trace": 1.0,
+          "trace_error": 0.0,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.066351999660895e-11,
+          "P0": 0.0029540781126339913,
+          "P1": 0.9905290423969465,
+          "leak": 0.006516879490419459,
+          "population_sum": 1.0,
+          "population_error": 0.0,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -25.0,
+            "coarse_index": 20,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -31.25,
+                "hi_MHz": -18.75,
+                "best_delta_MHz": -23.75,
+                "best_P1": 0.9905279787278475,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -24.166666666666664,
+                "hi_MHz": -23.333333333333332,
+                "best_delta_MHz": -23.638888888888886,
+                "best_P1": 0.9905290423969465,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "drag": {
+          "beta": 0.8,
+          "delta_opt_MHz": 21.388888888889,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -4.397112827290385e-11,
+          "P0": 0.0010522189795048262,
+          "P1": 0.9951677781356109,
+          "leak": 0.0037800028848846974,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 18.75,
+            "coarse_index": 27,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 12.5,
+                "hi_MHz": 25.0,
+                "best_delta_MHz": 21.25,
+                "best_P1": 0.9951668372910507,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 20.833333333333336,
+                "hi_MHz": 21.666666666666668,
+                "best_delta_MHz": 21.38888888888889,
+                "best_P1": 0.9951677781356109,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      },
+      "drag_beta_scan": [
+        {
+          "beta": 0.4,
+          "delta_opt_MHz": -6.333333333333,
+          "trace": 1.0,
+          "trace_error": 0.0,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.442517725493798e-11,
+          "P0": 0.0028375755543920663,
+          "P1": 0.9886780404459593,
+          "leak": 0.00848438399964865,
+          "population_sum": 1.0,
+          "population_error": 0.0,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -6.25,
+                "best_P1": 0.9886777668089636,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -6.666666666666666,
+                "hi_MHz": -5.833333333333333,
+                "best_delta_MHz": -6.333333333333333,
+                "best_P1": 0.9886780404459593,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.5,
+          "delta_opt_MHz": 1.027777777778,
+          "trace": 0.9999999999999999,
+          "trace_error": 1.1102230246251565e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -6.591833165558883e-11,
+          "P0": 0.0015343532471144264,
+          "P1": 0.9909867888193243,
+          "leak": 0.00747885793356118,
+          "population_sum": 0.9999999999999999,
+          "population_error": 1.1102230246251565e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 0.8333333333333339,
+                "best_P1": 0.9909848667069228,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 0.41666666666666696,
+                "hi_MHz": 1.25,
+                "best_delta_MHz": 1.027777777777778,
+                "best_P1": 0.9909867888193243,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.6,
+          "delta_opt_MHz": 8.111111111111,
+          "trace": 0.9999999999999997,
+          "trace_error": 3.3306690738754696e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -5.8038838711400034e-11,
+          "P0": 0.0005910086419696266,
+          "P1": 0.9931128661986846,
+          "leak": 0.00629612515934551,
+          "population_sum": 0.9999999999999997,
+          "population_error": 3.3306690738754696e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 7.916666666666667,
+                "best_P1": 0.993110776298748,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 7.5,
+                "hi_MHz": 8.333333333333334,
+                "best_delta_MHz": 8.11111111111111,
+                "best_P1": 0.9931128661986846,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.7,
+          "delta_opt_MHz": 14.916666666667,
+          "trace": 0.9999999999999989,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -5.073553807510303e-11,
+          "P0": 0.0003179234367899956,
+          "P1": 0.9946528228541637,
+          "leak": 0.005029253709045214,
+          "population_sum": 0.9999999999999989,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 15.0,
+                "best_P1": 0.9946522826971633,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 14.583333333333334,
+                "hi_MHz": 15.416666666666668,
+                "best_delta_MHz": 14.916666666666668,
+                "best_P1": 0.9946528228541637,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.75,
+          "delta_opt_MHz": 18.194444444444,
+          "trace": 0.9999999999999993,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -4.7286018971531514e-11,
+          "P0": 0.0005391679860959742,
+          "P1": 0.9950666628749966,
+          "leak": 0.0043941691389067445,
+          "population_sum": 0.9999999999999993,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 18.75,
+            "coarse_index": 27,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 12.5,
+                "hi_MHz": 25.0,
+                "best_delta_MHz": 18.333333333333336,
+                "best_P1": 0.9950653034867607,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 17.916666666666668,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 18.194444444444446,
+                "best_P1": 0.9950666628749966,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.8,
+          "delta_opt_MHz": 21.388888888889,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -4.397112827290385e-11,
+          "P0": 0.0010522189795048262,
+          "P1": 0.9951677781356109,
+          "leak": 0.0037800028848846974,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 18.75,
+            "coarse_index": 27,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 12.5,
+                "hi_MHz": 25.0,
+                "best_delta_MHz": 21.25,
+                "best_P1": 0.9951668372910507,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 20.833333333333336,
+                "hi_MHz": 21.666666666666668,
+                "best_delta_MHz": 21.38888888888889,
+                "best_P1": 0.9951677781356109,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.85,
+          "delta_opt_MHz": 24.472222222222,
+          "trace": 1.0000000000000002,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -4.0785472805646e-11,
+          "P0": 0.0019010893356961346,
+          "P1": 0.9948992504640828,
+          "leak": 0.0031996602002212562,
+          "population_sum": 1.0000000000000002,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 25.0,
+            "coarse_index": 28,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 18.75,
+                "hi_MHz": 31.25,
+                "best_delta_MHz": 24.583333333333336,
+                "best_P1": 0.9948986477015735,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 24.166666666666668,
+                "hi_MHz": 25.0,
+                "best_delta_MHz": 24.47222222222222,
+                "best_P1": 0.9948992504640828,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.9,
+          "delta_opt_MHz": 27.5,
+          "trace": 0.9999999999999998,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -3.774885102845445e-11,
+          "P0": 0.0031125711045855617,
+          "P1": 0.9942045593738862,
+          "leak": 0.0026828695215281207,
+          "population_sum": 0.9999999999999998,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 25.0,
+            "coarse_index": 28,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 18.75,
+                "hi_MHz": 31.25,
+                "best_delta_MHz": 27.5,
+                "best_P1": 0.9942045593738862,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 27.083333333333336,
+                "hi_MHz": 27.916666666666668,
+                "best_delta_MHz": 27.5,
+                "best_P1": 0.9942045593738862,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 1.0,
+          "delta_opt_MHz": 33.277777777778,
+          "trace": 0.9999999999999977,
+          "trace_error": 2.3314683517128287e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -3.2145580788482126e-11,
+          "P0": 0.006783550257603438,
+          "P1": 0.9913162228291997,
+          "leak": 0.001900226913194451,
+          "population_sum": 0.9999999999999977,
+          "population_error": 2.3314683517128287e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 31.25,
+            "coarse_index": 29,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 25.0,
+                "hi_MHz": 37.5,
+                "best_delta_MHz": 33.333333333333336,
+                "best_P1": 0.9913159603796916,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 32.916666666666664,
+                "hi_MHz": 33.75,
+                "best_delta_MHz": 33.27777777777778,
+                "best_P1": 0.9913162228291997,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      ]
+    },
+    "8.0": {
+      "waveforms": {
+        "gaussian": {
+          "beta": 0.0,
+          "delta_opt_MHz": -20.277777777778,
+          "trace": 0.9999999999999983,
+          "trace_error": 1.6653345369377348e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -3.7836410226156444e-11,
+          "P0": 0.002086064845536301,
+          "P1": 0.9968167677231267,
+          "leak": 0.0010971674313353442,
+          "population_sum": 0.9999999999999983,
+          "population_error": 1.6653345369377348e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -18.75,
+            "coarse_index": 21,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -25.0,
+                "hi_MHz": -12.5,
+                "best_delta_MHz": -20.416666666666664,
+                "best_P1": 0.9968152302155338,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -20.833333333333332,
+                "hi_MHz": -20.0,
+                "best_delta_MHz": -20.27777777777778,
+                "best_P1": 0.9968167677231267,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "hann": {
+          "beta": 0.0,
+          "delta_opt_MHz": -15.638888888889,
+          "trace": 1.000000000000001,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.1687127526628102e-11,
+          "P0": 0.0011124972103571669,
+          "P1": 0.9982971873325343,
+          "leak": 0.0005903154571095915,
+          "population_sum": 1.000000000000001,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -18.75,
+            "coarse_index": 21,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -25.0,
+                "hi_MHz": -12.5,
+                "best_delta_MHz": -15.833333333333332,
+                "best_P1": 0.99829352687542,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -16.25,
+                "hi_MHz": -15.416666666666666,
+                "best_delta_MHz": -15.63888888888889,
+                "best_P1": 0.9982971873325343,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "sech": {
+          "beta": 0.0,
+          "delta_opt_MHz": -14.0,
+          "trace": 1.0000000000000009,
+          "trace_error": 8.881784197001252e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.5226248271812136e-11,
+          "P0": 0.0010292183133761602,
+          "P1": 0.995181301933787,
+          "leak": 0.0037894797528377723,
+          "population_sum": 1.0000000000000009,
+          "population_error": 8.881784197001252e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -12.5,
+            "coarse_index": 22,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -18.75,
+                "hi_MHz": -6.25,
+                "best_delta_MHz": -14.166666666666666,
+                "best_P1": 0.9951774277715941,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -14.583333333333332,
+                "hi_MHz": -13.75,
+                "best_delta_MHz": -14.0,
+                "best_P1": 0.995181301933787,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "drag": {
+          "beta": 0.75,
+          "delta_opt_MHz": 10.777777777778,
+          "trace": 1.0000000000000007,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.999295919085868e-11,
+          "P0": 6.98737058542753e-05,
+          "P1": 0.9994304394738049,
+          "leak": 0.0004996868203414711,
+          "population_sum": 1.0000000000000007,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 10.833333333333334,
+                "best_P1": 0.9994301210142271,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 10.416666666666668,
+                "hi_MHz": 11.25,
+                "best_delta_MHz": 10.777777777777779,
+                "best_P1": 0.9994304394738049,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      },
+      "drag_beta_scan": [
+        {
+          "beta": 0.4,
+          "delta_opt_MHz": -3.194444444444,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.7891857587464065e-11,
+          "P0": 0.0009036141044024863,
+          "P1": 0.998168519819549,
+          "leak": 0.0009278660760489441,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -3.333333333333332,
+                "best_P1": 0.9981666851751693,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -3.75,
+                "hi_MHz": -2.916666666666666,
+                "best_delta_MHz": -3.194444444444444,
+                "best_P1": 0.998168519819549,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.5,
+          "delta_opt_MHz": 0.944444444444,
+          "trace": 1.0000000000000016,
+          "trace_error": 1.5543122344752192e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.5570641227303423e-11,
+          "P0": 0.00045754622135231975,
+          "P1": 0.9987139296919603,
+          "leak": 0.0008285240866890212,
+          "population_sum": 1.0000000000000016,
+          "population_error": 1.5543122344752192e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 0.8333333333333339,
+                "best_P1": 0.9987130111297459,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 0.41666666666666696,
+                "hi_MHz": 1.25,
+                "best_delta_MHz": 0.9444444444444445,
+                "best_P1": 0.9987139296919603,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.6,
+          "delta_opt_MHz": 4.972222222222,
+          "trace": 1.0,
+          "trace_error": 0.0,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.3299868470885622e-11,
+          "P0": 0.00012100464885923522,
+          "P1": 0.999171133343438,
+          "leak": 0.0007078620077027423,
+          "population_sum": 1.0,
+          "population_error": 0.0,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 5.0,
+                "best_P1": 0.999171000861242,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 4.583333333333334,
+                "hi_MHz": 5.416666666666667,
+                "best_delta_MHz": 4.972222222222222,
+                "best_P1": 0.999171133343438,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.7,
+          "delta_opt_MHz": 8.861111111111,
+          "trace": 1.0000000000000009,
+          "trace_error": 8.881784197001252e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.1077996842009195e-11,
+          "P0": 6.853814101495471e-06,
+          "P1": 0.9994223305838988,
+          "leak": 0.0005708156020004927,
+          "population_sum": 1.0000000000000009,
+          "population_error": 8.881784197001252e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 8.75,
+                "best_P1": 0.9994210696377048,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 8.333333333333334,
+                "hi_MHz": 9.166666666666668,
+                "best_delta_MHz": 8.861111111111112,
+                "best_P1": 0.9994223305838988,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.75,
+          "delta_opt_MHz": 10.777777777778,
+          "trace": 1.0000000000000007,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.999295919085868e-11,
+          "P0": 6.98737058542753e-05,
+          "P1": 0.9994304394738049,
+          "leak": 0.0004996868203414711,
+          "population_sum": 1.0000000000000007,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 10.833333333333334,
+                "best_P1": 0.9994301210142271,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 10.416666666666668,
+                "hi_MHz": 11.25,
+                "best_delta_MHz": 10.777777777777779,
+                "best_P1": 0.9994304394738049,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.8,
+          "delta_opt_MHz": 12.638888888889,
+          "trace": 0.9999999999999999,
+          "trace_error": 1.1102230246251565e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.8918767593269998e-11,
+          "P0": 0.00023529097731392554,
+          "P1": 0.9993376521586024,
+          "leak": 0.00042705686408367195,
+          "population_sum": 0.9999999999999999,
+          "population_error": 1.1102230246251565e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 12.5,
+                "best_P1": 0.999335654860395,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 12.083333333333334,
+                "hi_MHz": 12.916666666666668,
+                "best_delta_MHz": 12.63888888888889,
+                "best_P1": 0.9993376521586024,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.85,
+          "delta_opt_MHz": 14.472222222222,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.7863781160268397e-11,
+          "P0": 0.0005180013282795288,
+          "P1": 0.999126608500752,
+          "leak": 0.00035539017096898904,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 14.583333333333334,
+                "best_P1": 0.9991257285970173,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 14.166666666666668,
+                "hi_MHz": 15.0,
+                "best_delta_MHz": 14.472222222222223,
+                "best_P1": 0.999126608500752,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.9,
+          "delta_opt_MHz": 16.277777777778,
+          "trace": 0.9999999999999994,
+          "trace_error": 5.551115123125783e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.6829971454112002e-11,
+          "P0": 0.000934057915673852,
+          "P1": 0.9987797803240782,
+          "leak": 0.00028616176024737753,
+          "population_sum": 0.9999999999999994,
+          "population_error": 5.551115123125783e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 18.75,
+            "coarse_index": 27,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 12.5,
+                "hi_MHz": 25.0,
+                "best_delta_MHz": 16.25,
+                "best_P1": 0.9987796568781555,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 15.833333333333334,
+                "hi_MHz": 16.666666666666668,
+                "best_delta_MHz": 16.27777777777778,
+                "best_P1": 0.9987797803240782,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 1.0,
+          "delta_opt_MHz": 19.777777777778,
+          "trace": 1.0000000000000002,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.4831623788095542e-11,
+          "P0": 0.002230468991946287,
+          "P1": 0.9976084152693581,
+          "leak": 0.00016111573869598375,
+          "population_sum": 1.0000000000000002,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 18.75,
+            "coarse_index": 27,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 12.5,
+                "hi_MHz": 25.0,
+                "best_delta_MHz": 19.583333333333336,
+                "best_P1": 0.9976046751910579,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 19.166666666666668,
+                "hi_MHz": 20.0,
+                "best_delta_MHz": 19.77777777777778,
+                "best_P1": 0.9976084152693581,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      ]
+    },
+    "10.0": {
+      "waveforms": {
+        "gaussian": {
+          "beta": 0.0,
+          "delta_opt_MHz": -13.166666666667,
+          "trace": 0.9999999999999988,
+          "trace_error": 1.2212453270876722e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.2159398770237223e-11,
+          "P0": 0.0008935276744103333,
+          "P1": 0.9990554996730471,
+          "leak": 5.09726525413534e-05,
+          "population_sum": 0.9999999999999988,
+          "population_error": 1.2212453270876722e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -12.5,
+            "coarse_index": 22,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -18.75,
+                "hi_MHz": -6.25,
+                "best_delta_MHz": -13.333333333333332,
+                "best_P1": 0.9990523481490642,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -13.75,
+                "hi_MHz": -12.916666666666666,
+                "best_delta_MHz": -13.166666666666666,
+                "best_P1": 0.9990554996730471,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "hann": {
+          "beta": 0.0,
+          "delta_opt_MHz": -10.277777777778,
+          "trace": 1.0000000000000018,
+          "trace_error": 1.7763568394002505e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.0721194114543265e-12,
+          "P0": 0.0004810966825923653,
+          "P1": 0.9994363328877818,
+          "leak": 8.257042962766682e-05,
+          "population_sum": 1.0000000000000018,
+          "population_error": 1.7763568394002505e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -12.5,
+            "coarse_index": 22,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -18.75,
+                "hi_MHz": -6.25,
+                "best_delta_MHz": -10.416666666666666,
+                "best_P1": 0.9994329601183927,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -10.833333333333332,
+                "hi_MHz": -10.0,
+                "best_delta_MHz": -10.277777777777777,
+                "best_P1": 0.9994363328877818,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "sech": {
+          "beta": 0.0,
+          "delta_opt_MHz": -8.944444444444,
+          "trace": 0.9999999999999989,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -9.549617374037566e-12,
+          "P0": 0.00041910477945387173,
+          "P1": 0.9991971890797671,
+          "leak": 0.0003837061407779646,
+          "population_sum": 0.9999999999999989,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -8.75,
+                "best_P1": 0.9991889484220908,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -9.166666666666666,
+                "hi_MHz": -8.333333333333332,
+                "best_delta_MHz": -8.944444444444443,
+                "best_P1": 0.9991971890797671,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "drag": {
+          "beta": 0.7,
+          "delta_opt_MHz": 5.638888888889,
+          "trace": 0.9999999999999979,
+          "trace_error": 2.1094237467877974e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.835085913724307e-12,
+          "P0": 2.9472742593491004e-07,
+          "P1": 0.9999695806710792,
+          "leak": 3.0124601492756222e-05,
+          "population_sum": 0.9999999999999979,
+          "population_error": 2.1094237467877974e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 5.833333333333334,
+                "best_P1": 0.999963936313533,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 5.416666666666667,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 5.638888888888889,
+                "best_P1": 0.9999695806710792,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      },
+      "drag_beta_scan": [
+        {
+          "beta": 0.4,
+          "delta_opt_MHz": -2.222222222222,
+          "trace": 0.9999999999999984,
+          "trace_error": 1.5543122344752192e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -9.731553096210366e-12,
+          "P0": 0.0003929793016321394,
+          "P1": 0.9995630095899207,
+          "leak": 4.401110844551914e-05,
+          "population_sum": 0.9999999999999984,
+          "population_error": 1.5543122344752192e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": -2.083333333333333,
+                "best_P1": 0.999560367934199,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -2.5,
+                "hi_MHz": -1.666666666666666,
+                "best_delta_MHz": -2.222222222222222,
+                "best_P1": 0.9995630095899207,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.5,
+          "delta_opt_MHz": 0.444444444444,
+          "trace": 1.0000000000000016,
+          "trace_error": 1.5543122344752192e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -9.105215460579865e-12,
+          "P0": 0.0002019729402847017,
+          "P1": 0.9997579828506011,
+          "leak": 4.0044209115820795e-05,
+          "population_sum": 1.0000000000000016,
+          "population_error": 1.5543122344752192e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 0.41666666666666696,
+                "best_P1": 0.9997579089417831,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 0.0,
+                "hi_MHz": 0.8333333333333339,
+                "best_delta_MHz": 0.44444444444444475,
+                "best_P1": 0.9997579828506011,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.6,
+          "delta_opt_MHz": 3.055555555556,
+          "trace": 0.9999999999999997,
+          "trace_error": 3.3306690738754696e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -8.470463143102978e-12,
+          "P0": 5.496805170987894e-05,
+          "P1": 0.9999097377565714,
+          "leak": 3.529419171828005e-05,
+          "population_sum": 0.9999999999999997,
+          "population_error": 3.3306690738754696e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 2.916666666666668,
+                "best_P1": 0.9999069773486328,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 2.5,
+                "hi_MHz": 3.333333333333334,
+                "best_delta_MHz": 3.055555555555556,
+                "best_P1": 0.9999097377565714,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.7,
+          "delta_opt_MHz": 5.638888888889,
+          "trace": 0.9999999999999979,
+          "trace_error": 2.1094237467877974e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.835085913724307e-12,
+          "P0": 2.9472742593491004e-07,
+          "P1": 0.9999695806710792,
+          "leak": 3.0124601492756222e-05,
+          "population_sum": 0.9999999999999979,
+          "population_error": 2.1094237467877974e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 5.833333333333334,
+                "best_P1": 0.999963936313533,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 5.416666666666667,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 5.638888888888889,
+                "best_P1": 0.9999695806710792,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.75,
+          "delta_opt_MHz": 6.888888888889,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.512646174502981e-12,
+          "P0": 2.439300075001407e-05,
+          "P1": 0.9999482390788688,
+          "leak": 2.7367920381762548e-05,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 7.083333333333334,
+                "best_P1": 0.9999431762332524,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 6.666666666666667,
+                "hi_MHz": 7.5,
+                "best_delta_MHz": 6.888888888888889,
+                "best_P1": 0.9999482390788688,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.8,
+          "delta_opt_MHz": 8.138888888889,
+          "trace": 0.9999999999999994,
+          "trace_error": 5.551115123125783e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -7.19214758909577e-12,
+          "P0": 9.221535629668166e-05,
+          "P1": 0.999883123162225,
+          "leak": 2.4661481477780354e-05,
+          "population_sum": 0.9999999999999994,
+          "population_error": 5.551115123125783e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 8.333333333333334,
+                "best_P1": 0.9998778284826001,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 7.916666666666667,
+                "hi_MHz": 8.75,
+                "best_delta_MHz": 8.13888888888889,
+                "best_P1": 0.999883123162225,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.85,
+          "delta_opt_MHz": 9.361111111111,
+          "trace": 1.0000000000000013,
+          "trace_error": 1.3322676295501878e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -6.870375740315766e-12,
+          "P0": 0.00021124351896311723,
+          "P1": 0.9997667797802585,
+          "leak": 2.1976700779831446e-05,
+          "population_sum": 1.0000000000000013,
+          "population_error": 1.3322676295501878e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 9.166666666666668,
+                "best_P1": 0.9997613629255304,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 8.75,
+                "hi_MHz": 9.583333333333334,
+                "best_delta_MHz": 9.36111111111111,
+                "best_P1": 0.9997667797802585,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.9,
+          "delta_opt_MHz": 10.583333333333,
+          "trace": 1.0000000000000009,
+          "trace_error": 8.881784197001252e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -6.552432851748029e-12,
+          "P0": 0.00038898867309790434,
+          "P1": 0.9995915618792719,
+          "leak": 1.944944763114426e-05,
+          "population_sum": 1.0000000000000009,
+          "population_error": 8.881784197001252e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 10.416666666666668,
+                "best_P1": 0.9995879300567254,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 10.0,
+                "hi_MHz": 10.833333333333334,
+                "best_delta_MHz": 10.583333333333334,
+                "best_P1": 0.9995915618792719,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 1.0,
+          "delta_opt_MHz": 12.944444444444,
+          "trace": 0.9999999999999981,
+          "trace_error": 1.887379141862766e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -5.917358078581459e-12,
+          "P0": 0.0009517933613544836,
+          "P1": 0.9990332418243197,
+          "leak": 1.4964814323845113e-05,
+          "population_sum": 0.9999999999999981,
+          "population_error": 1.887379141862766e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 12.5,
+            "coarse_index": 26,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 6.25,
+                "hi_MHz": 18.75,
+                "best_delta_MHz": 12.916666666666668,
+                "best_P1": 0.9990330577540203,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 12.5,
+                "hi_MHz": 13.333333333333334,
+                "best_delta_MHz": 12.944444444444445,
+                "best_P1": 0.9990332418243197,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      ]
+    },
+    "12.0": {
+      "waveforms": {
+        "gaussian": {
+          "beta": 0.0,
+          "delta_opt_MHz": -9.305555555556,
+          "trace": 0.999999999999999,
+          "trace_error": 9.992007221626409e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -3.5651733353262604e-12,
+          "P0": 0.0004424775131424173,
+          "P1": 0.9995554704716532,
+          "leak": 2.052015203447067e-06,
+          "population_sum": 0.999999999999999,
+          "population_error": 9.992007221626409e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -9.166666666666666,
+                "best_P1": 0.9995522284227415,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -9.583333333333332,
+                "hi_MHz": -8.75,
+                "best_delta_MHz": -9.305555555555555,
+                "best_P1": 0.9995554704716532,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "hann": {
+          "beta": 0.0,
+          "delta_opt_MHz": -7.222222222222,
+          "trace": 0.9999999999999973,
+          "trace_error": 2.6645352591003757e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -4.21416300768824e-13,
+          "P0": 0.00023918220914734896,
+          "P1": 0.9997266990362995,
+          "leak": 3.411875455047816e-05,
+          "population_sum": 0.9999999999999973,
+          "population_error": 2.6645352591003757e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -7.083333333333333,
+                "best_P1": 0.9997219540053666,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -7.5,
+                "hi_MHz": -6.666666666666666,
+                "best_delta_MHz": -7.222222222222222,
+                "best_P1": 0.9997266990362995,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "sech": {
+          "beta": 0.0,
+          "delta_opt_MHz": -6.222222222222,
+          "trace": 1.000000000000002,
+          "trace_error": 1.9984014443252818e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -3.371629251384057e-12,
+          "P0": 0.0002023486890471511,
+          "P1": 0.9995957709061319,
+          "leak": 0.00020188040482291145,
+          "population_sum": 1.000000000000002,
+          "population_error": 1.9984014443252818e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -6.25,
+                "best_P1": 0.9995957416091709,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -6.666666666666666,
+                "hi_MHz": -5.833333333333333,
+                "best_delta_MHz": -6.222222222222221,
+                "best_P1": 0.9995957709061319,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "drag": {
+          "beta": 0.7,
+          "delta_opt_MHz": 3.861111111111,
+          "trace": 1.000000000000003,
+          "trace_error": 3.1086244689504383e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.5392088692215467e-12,
+          "P0": 7.436830634988627e-08,
+          "P1": 0.999995913622968,
+          "leak": 4.0120087286703285e-06,
+          "population_sum": 1.000000000000003,
+          "population_error": 3.1086244689504383e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 3.75,
+                "best_P1": 0.9999938529088418,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 3.3333333333333335,
+                "hi_MHz": 4.166666666666667,
+                "best_delta_MHz": 3.8611111111111116,
+                "best_P1": 0.999995913622968,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      },
+      "drag_beta_scan": [
+        {
+          "beta": 0.4,
+          "delta_opt_MHz": -1.666666666667,
+          "trace": 1.0000000000000007,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -3.0178706724656995e-12,
+          "P0": 0.00019652002372508407,
+          "P1": 0.9998008947648777,
+          "leak": 2.585211398061197e-06,
+          "population_sum": 1.0000000000000007,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": -1.666666666666666,
+                "best_P1": 0.9998008947648777,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -2.083333333333333,
+                "hi_MHz": -1.25,
+                "best_delta_MHz": -1.6666666666666665,
+                "best_P1": 0.9998008947648777,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.5,
+          "delta_opt_MHz": 0.194444444444,
+          "trace": 1.0000000000000022,
+          "trace_error": 2.220446049250313e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.863087301705524e-12,
+          "P0": 0.00010192984168098353,
+          "P1": 0.9998951345503962,
+          "leak": 2.9356079250659442e-06,
+          "population_sum": 1.0000000000000022,
+          "population_error": 2.220446049250313e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 0.0,
+                "best_P1": 0.9998884417890921,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -0.4166666666666661,
+                "hi_MHz": 0.41666666666666696,
+                "best_delta_MHz": 0.19444444444444486,
+                "best_P1": 0.9998951345503962,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.6,
+          "delta_opt_MHz": 2.027777777778,
+          "trace": 1.0000000000000002,
+          "trace_error": 2.220446049250313e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.702367866408803e-12,
+          "P0": 2.8437126284369747e-05,
+          "P1": 0.9999681566688872,
+          "leak": 3.4062048287267795e-06,
+          "population_sum": 1.0000000000000002,
+          "population_error": 2.220446049250313e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 2.083333333333334,
+                "best_P1": 0.9999677601750777,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 1.666666666666667,
+                "hi_MHz": 2.5,
+                "best_delta_MHz": 2.027777777777778,
+                "best_P1": 0.9999681566688872,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.7,
+          "delta_opt_MHz": 3.861111111111,
+          "trace": 1.000000000000003,
+          "trace_error": 3.1086244689504383e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.5392088692215467e-12,
+          "P0": 7.436830634988627e-08,
+          "P1": 0.999995913622968,
+          "leak": 4.0120087286703285e-06,
+          "population_sum": 1.000000000000003,
+          "population_error": 3.1086244689504383e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 3.75,
+                "best_P1": 0.9999938529088418,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 3.3333333333333335,
+                "hi_MHz": 4.166666666666667,
+                "best_delta_MHz": 3.8611111111111116,
+                "best_P1": 0.999995913622968,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.75,
+          "delta_opt_MHz": 4.75,
+          "trace": 1.000000000000001,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.4544558319101748e-12,
+          "P0": 1.1243206405026035e-05,
+          "P1": 0.9999843747932085,
+          "leak": 4.382000387753577e-06,
+          "population_sum": 1.000000000000001,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 4.583333333333334,
+                "best_P1": 0.9999789516507895,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 4.166666666666667,
+                "hi_MHz": 5.0,
+                "best_delta_MHz": 4.75,
+                "best_P1": 0.9999843747932085,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.8,
+          "delta_opt_MHz": 5.638888888889,
+          "trace": 0.9999999999999997,
+          "trace_error": 3.3306690738754696e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.368697678194165e-12,
+          "P0": 4.418285700528986e-05,
+          "P1": 0.9999510207235858,
+          "leak": 4.79641940859749e-06,
+          "population_sum": 0.9999999999999997,
+          "population_error": 3.3306690738754696e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 5.833333333333334,
+                "best_P1": 0.99994422074645,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 5.416666666666667,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 5.638888888888889,
+                "best_P1": 0.9999510207235858,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.85,
+          "delta_opt_MHz": 6.527777777778,
+          "trace": 1.0000000000000022,
+          "trace_error": 2.220446049250313e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.2834693971413303e-12,
+          "P0": 0.00010272258770091834,
+          "P1": 0.9998920179867415,
+          "leak": 5.259425559840737e-06,
+          "population_sum": 1.0000000000000022,
+          "population_error": 2.220446049250313e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 6.666666666666667,
+                "best_P1": 0.9998882268564672,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 6.25,
+                "hi_MHz": 7.083333333333334,
+                "best_delta_MHz": 6.527777777777778,
+                "best_P1": 0.9998920179867415,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.9,
+          "delta_opt_MHz": 7.388888888889,
+          "trace": 0.9999999999999999,
+          "trace_error": 1.1102230246251565e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.1956276080452994e-12,
+          "P0": 0.00019085426078020072,
+          "P1": 0.9998033627142414,
+          "leak": 5.783024978191065e-06,
+          "population_sum": 0.9999999999999999,
+          "population_error": 1.1102230246251565e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 7.5,
+                "best_P1": 0.9998014089947481,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 7.083333333333334,
+                "hi_MHz": 7.916666666666667,
+                "best_delta_MHz": 7.388888888888889,
+                "best_P1": 0.9998033627142414,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 1.0,
+          "delta_opt_MHz": 9.111111111111,
+          "trace": 0.9999999999999997,
+          "trace_error": 3.3306690738754696e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.020418358549277e-12,
+          "P0": 0.0004723059822753917,
+          "P1": 0.9995206866949995,
+          "leak": 7.007322724793602e-06,
+          "population_sum": 0.9999999999999997,
+          "population_error": 3.3306690738754696e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 9.166666666666668,
+                "best_P1": 0.9995202206302953,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 8.75,
+                "hi_MHz": 9.583333333333334,
+                "best_delta_MHz": 9.11111111111111,
+                "best_P1": 0.9995206866949995,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      ]
+    },
+    "16.0": {
+      "waveforms": {
+        "gaussian": {
+          "beta": 0.0,
+          "delta_opt_MHz": -5.333333333333,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.3180453450708387e-13,
+          "P0": 0.00014433843161341627,
+          "P1": 0.9998533221438664,
+          "leak": 2.339424520598075e-06,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -5.416666666666666,
+                "best_P1": 0.9998509715405841,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -5.833333333333333,
+                "hi_MHz": -5.0,
+                "best_delta_MHz": -5.333333333333333,
+                "best_P1": 0.9998533221438664,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "hann": {
+          "beta": 0.0,
+          "delta_opt_MHz": -4.138888888889,
+          "trace": 1.0000000000000007,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -3.026466782281145e-14,
+          "P0": 7.81451043097001e-05,
+          "P1": 0.9999160229488631,
+          "leak": 5.831946827815493e-06,
+          "population_sum": 1.0000000000000007,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -4.166666666666666,
+                "best_P1": 0.9999154653819803,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -4.583333333333333,
+                "hi_MHz": -3.75,
+                "best_delta_MHz": -4.138888888888888,
+                "best_P1": 0.9999160229488631,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "sech": {
+          "beta": 0.0,
+          "delta_opt_MHz": -3.555555555556,
+          "trace": 1.0000000000000024,
+          "trace_error": 2.4424906541753444e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -5.84607991532117e-13,
+          "P0": 6.390965454658409e-05,
+          "P1": 0.9997687223317241,
+          "leak": 0.0001673680137317796,
+          "population_sum": 1.0000000000000024,
+          "population_error": 2.4424906541753444e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": -6.25,
+            "coarse_index": 23,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -12.5,
+                "hi_MHz": 0.0,
+                "best_delta_MHz": -3.75,
+                "best_P1": 0.9997512080193609,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -4.166666666666666,
+                "hi_MHz": -3.333333333333332,
+                "best_delta_MHz": -3.5555555555555545,
+                "best_P1": 0.9997687223317241,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        "drag": {
+          "beta": 0.7,
+          "delta_opt_MHz": 2.138888888889,
+          "trace": 0.9999999999999994,
+          "trace_error": 5.551115123125783e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.9138367673157873e-13,
+          "P0": 1.5903784319627342e-08,
+          "P1": 0.9999972567197108,
+          "leak": 2.7273765043005762e-06,
+          "population_sum": 0.9999999999999994,
+          "population_error": 5.551115123125783e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 2.083333333333334,
+                "best_P1": 0.9999964735109986,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 1.666666666666667,
+                "hi_MHz": 2.5,
+                "best_delta_MHz": 2.1388888888888893,
+                "best_P1": 0.9999972567197108,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      },
+      "drag_beta_scan": [
+        {
+          "beta": 0.4,
+          "delta_opt_MHz": -1.027777777778,
+          "trace": 0.9999999999999988,
+          "trace_error": 1.2212453270876722e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.1210752718552594e-13,
+          "P0": 6.475799093427515e-05,
+          "P1": 0.9999327774754646,
+          "leak": 2.464533599856605e-06,
+          "population_sum": 0.9999999999999988,
+          "population_error": 1.2212453270876722e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": -0.833333333333333,
+                "best_P1": 0.9999203556124041,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -1.25,
+                "hi_MHz": -0.4166666666666661,
+                "best_delta_MHz": -1.0277777777777777,
+                "best_P1": 0.9999327774754646,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.5,
+          "delta_opt_MHz": 0.027777777778,
+          "trace": 0.9999999999999958,
+          "trace_error": 4.218847493575595e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -2.0552557800460082e-13,
+          "P0": 3.392364045535164e-05,
+          "P1": 0.9999635405325377,
+          "leak": 2.5358270027083676e-06,
+          "population_sum": 0.9999999999999958,
+          "population_error": 4.218847493575595e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 0.0,
+                "best_P1": 0.9999632241331812,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": -0.4166666666666661,
+                "hi_MHz": 0.41666666666666696,
+                "best_delta_MHz": 0.027777777777778234,
+                "best_P1": 0.9999635405325377,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.6,
+          "delta_opt_MHz": 1.083333333333,
+          "trace": 1.0000000000000029,
+          "trace_error": 2.886579864025407e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.984092084583824e-13,
+          "P0": 9.7155036919678e-06,
+          "P1": 0.9999876611217928,
+          "leak": 2.6233745179946754e-06,
+          "population_sum": 1.0000000000000029,
+          "population_error": 2.886579864025407e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 1.25,
+                "best_P1": 0.9999791558641211,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 0.8333333333333339,
+                "hi_MHz": 1.666666666666667,
+                "best_delta_MHz": 1.083333333333334,
+                "best_P1": 0.9999876611217928,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.7,
+          "delta_opt_MHz": 2.138888888889,
+          "trace": 0.9999999999999994,
+          "trace_error": 5.551115123125783e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.9138367673157873e-13,
+          "P0": 1.5903784319627342e-08,
+          "P1": 0.9999972567197108,
+          "leak": 2.7273765043005762e-06,
+          "population_sum": 0.9999999999999994,
+          "population_error": 5.551115123125783e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 2.083333333333334,
+                "best_P1": 0.9999964735109986,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 1.666666666666667,
+                "hi_MHz": 2.5,
+                "best_delta_MHz": 2.1388888888888893,
+                "best_P1": 0.9999972567197108,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.75,
+          "delta_opt_MHz": 2.638888888889,
+          "trace": 1.0000000000000007,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.8689483889230584e-13,
+          "P0": 3.4439864471740945e-06,
+          "P1": 0.99999377001784,
+          "leak": 2.7859957135256497e-06,
+          "population_sum": 1.0000000000000007,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 0.0,
+            "coarse_index": 24,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": -6.25,
+                "hi_MHz": 6.25,
+                "best_delta_MHz": 2.5,
+                "best_P1": 0.9999863544636962,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 2.083333333333334,
+                "hi_MHz": 2.916666666666668,
+                "best_delta_MHz": 2.6388888888888897,
+                "best_P1": 0.99999377001784,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.8,
+          "delta_opt_MHz": 3.166666666667,
+          "trace": 0.9999999999999989,
+          "trace_error": 1.1102230246251565e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.8342194184466575e-13,
+          "P0": 1.3893237590940505e-05,
+          "P1": 0.999983258339361,
+          "leak": 2.84842304693865e-06,
+          "population_sum": 0.9999999999999989,
+          "population_error": 1.1102230246251565e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 3.3333333333333335,
+                "best_P1": 0.9999745317124321,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 2.916666666666667,
+                "hi_MHz": 3.75,
+                "best_delta_MHz": 3.166666666666667,
+                "best_P1": 0.999983258339361,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.85,
+          "delta_opt_MHz": 3.694444444444,
+          "trace": 1.0000000000000004,
+          "trace_error": 4.440892098500626e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.7903645375686174e-13,
+          "P0": 3.287776289846618e-05,
+          "P1": 0.9999642071690438,
+          "leak": 2.9150680582212694e-06,
+          "population_sum": 1.0000000000000004,
+          "population_error": 4.440892098500626e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 3.75,
+                "best_P1": 0.9999627830594583,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 3.3333333333333335,
+                "hi_MHz": 4.166666666666667,
+                "best_delta_MHz": 3.6944444444444446,
+                "best_P1": 0.9999642071690438,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 0.9,
+          "delta_opt_MHz": 4.194444444444,
+          "trace": 0.999999999999997,
+          "trace_error": 2.9976021664879227e-15,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.7472707113942106e-13,
+          "P0": 6.158157636488567e-05,
+          "P1": 0.9999354320836666,
+          "leak": 2.9863399653984165e-06,
+          "population_sum": 0.999999999999997,
+          "population_error": 2.9976021664879227e-15,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 4.166666666666667,
+                "best_P1": 0.9999352014816462,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 3.75,
+                "hi_MHz": 4.583333333333334,
+                "best_delta_MHz": 4.194444444444445,
+                "best_P1": 0.9999354320836666,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        },
+        {
+          "beta": 1.0,
+          "delta_opt_MHz": 5.194444444444,
+          "trace": 0.9999999999999993,
+          "trace_error": 6.661338147750939e-16,
+          "hermiticity_error": 0.0,
+          "min_eigenvalue": -1.663488629307122e-13,
+          "P0": 0.00015432303723312044,
+          "P1": 0.9998425352429645,
+          "leak": 3.1417198016480506e-06,
+          "population_sum": 0.9999999999999993,
+          "population_error": 6.661338147750939e-16,
+          "search": {
+            "global_boundary": false,
+            "local_edge": false,
+            "coarse_best_delta_MHz": 6.25,
+            "coarse_index": 25,
+            "coarse_points": 41,
+            "refine_points": 31,
+            "refine_rounds": 2,
+            "evaluations": 97,
+            "refinement_history": [
+              {
+                "round": 1,
+                "lo_MHz": 0.0,
+                "hi_MHz": 12.5,
+                "best_delta_MHz": 5.0,
+                "best_P1": 0.999828817981057,
+                "grid_points": 31
+              },
+              {
+                "round": 2,
+                "lo_MHz": 4.583333333333334,
+                "hi_MHz": 5.416666666666667,
+                "best_delta_MHz": 5.194444444444445,
+                "best_P1": 0.9998425352429645,
+                "grid_points": 31
+              }
+            ],
+            "search_status": "INTERIOR"
+          }
+        }
+      ]
+    }
+  }
+}

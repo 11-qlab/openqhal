@@ -1,0 +1,49 @@
+{
+  "experiment": "drift_prediction_kalman",
+  "block": "P5",
+  "config": {
+    "true_drift_rate_MHz_per_h": 0.02,
+    "sigma_process": 0.005,
+    "sigma_meas": 0.02,
+    "dt_hours": 1.0,
+    "n_hours": 720,
+    "measure_every_hours": 12,
+    "p1_threshold": 0.99,
+    "p1_curve": "P1(\u0394) = max(0.5, 0.995 - 0.001\u00b7\u0394\u00b2)"
+  },
+  "results": {
+    "fixed_24h": {
+      "n_recal": 29,
+      "mean_p1": 0.9949195322665872,
+      "min_p1": 0.9947422663968675,
+      "frac_below_thresh": 0.0,
+      "final_drift_estimate": 0.02087677167103442
+    },
+    "fixed_72h": {
+      "n_recal": 9,
+      "mean_p1": 0.9943136271632499,
+      "min_p1": 0.9928525408557077,
+      "frac_below_thresh": 0.0,
+      "final_drift_estimate": 0.01891635891400873
+    },
+    "fixed_168h": {
+      "n_recal": 4,
+      "mean_p1": 0.9915143598326991,
+      "min_p1": 0.9837288821177038,
+      "frac_below_thresh": 0.3055555555555556,
+      "final_drift_estimate": 0.018842605932143867
+    },
+    "predictive": {
+      "n_recal": 6,
+      "mean_p1": 0.9935362414990989,
+      "min_p1": 0.9902347852601869,
+      "frac_below_thresh": 0.0,
+      "final_drift_estimate": 0.01891635624598808
+    }
+  },
+  "verdict": {
+    "drift_slow_enough_for_fixed_interval": true,
+    "predictive_advantage": true
+  },
+  "timestamp_utc": "2026-12-13T18:15:57.762178+00:00"
+}

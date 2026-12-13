@@ -1,0 +1,208 @@
+{
+  "experiment": "leakage_propagation_single_cnot",
+  "block": "P2.1",
+  "input_states": [
+    "c=|0>, t=|0>",
+    "c=|0>, t=|1>",
+    "c=|1>, t=|0>",
+    "c=|1>, t=|1>",
+    "c=|2>, t=|0>",
+    "c=|2>, t=|1>"
+  ],
+  "models": [
+    "A_spectator",
+    "B_propagates"
+  ],
+  "results": {
+    "model_A": {
+      "c=|0>, t=|0>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 1.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|0>, t=|1>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 1.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|1>, t=|0>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 1.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|1>, t=|1>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 1.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|2>, t=|0>": {
+        "P_control_leak": 1.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 1.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|2>, t=|1>": {
+        "P_control_leak": 1.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 1.0,
+        "P_22": 0.0
+      }
+    },
+    "model_B": {
+      "c=|0>, t=|0>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 1.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|0>, t=|1>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 1.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|1>, t=|0>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 1.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|1>, t=|1>": {
+        "P_control_leak": 0.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 1.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      },
+      "c=|2>, t=|0>": {
+        "P_control_leak": 1.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 0.0,
+        "P_21": 1.0,
+        "P_22": 0.0
+      },
+      "c=|2>, t=|1>": {
+        "P_control_leak": 1.0,
+        "P_target_leak": 0.0,
+        "target_coherence_10": {
+          "re": 0.0,
+          "im": 0.0
+        },
+        "P_00": 0.0,
+        "P_01": 0.0,
+        "P_10": 0.0,
+        "P_11": 0.0,
+        "P_20": 1.0,
+        "P_21": 0.0,
+        "P_22": 0.0
+      }
+    }
+  },
+  "leakage_input_from_A6": {
+    "per_gate_rate": 0.00378,
+    "source": "A6 T=6 \u03b2=0.80 \u03b4=+21.39 P_leak(\u03c0)"
+  },
+  "caveat": "Two models bracket the physics; real CR CNOT lies between. P2.2 must resolve with a CR-specific pulse model.",
+  "timestamp_utc": "2026-12-13T11:34:50.838973+00:00"
+}

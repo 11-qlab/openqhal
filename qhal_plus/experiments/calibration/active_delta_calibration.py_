@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""
+Block B — Active Bayesian calibration of δ_opt.
+
+Demonstrates the self-learning loop from audit §3:
+
+    Measure (noisy P1 at chosen δ_program) →
+    Estimate (Bayesian posterior over offset) →
+    Choose next experiment (maximize Fisher information) →
+    Repeat until target uncertainty
+
+Setup:
+    - Pulse: Gaussian, T=8 ns, β=0 (from Block A)
+    - Physics: P1 = f_sim(δ_program + Δ) — cached simulator
+    - f_sim peaks at δ_physical = -20.28 MHz (from A6)
+    - Unknown to calibrator: Δ (true value 7 MHz)
+    - Goal: recover δ*_program = -20.28 − Δ = -27.28 MHz
+    - Measurement: binomial(N_shots=2000, P1)
+    - Prior: uniform over Δ ∈ [-40, 40] MHz
+
+Compares:
+    - Active selection (max Fisher info over a probe pool)
+    - Fixed sweep (evenly spaced probes)
+    - Both use the same measurement seed for fair comparison.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import binom
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from physics import (
+    gaussian_pi_pulse_amplitude, gaussian_envelope,
+    transmon_hamiltonian, integrate_density_matrix,
+)
+
+# --- physical parameters (match Block A) -----------------------------------
+
+ALPHA = -0.33 * 2.0 * np.pi
+N_DIAG = np.diag([0.0, 1.0, 2.0]).astype(complex)
+DT_NS = 0.01
+T_PULSE = 8.0
+A_NOM = gaussian_pi_pulse_amplitude(T_PULSE, T_PULSE / 6.0)
+DELTA_OPT_PHYSICS = -20.278            # from Block A6
+
+# --- calibration parameters -------------------------------------------------
+
+TRUE_OFFSET_MHz = +7.0                 # unknown to calibrator
+N_SHOTS = 2000
+N_EXPS = 20
+PRIOR_MIN, PRIOR_MAX = -40.0, 40.0
+N_GRID = 81
+
+# --- cached simulator -------------------------------------------------------
+
+_cache: dict[float, float] = {}
+
+def sim_p1(delta_MHz: float) -> float:
+    """P1 as a function of *physical* detuning. Cached."""
+    key = round(float(delta_MHz), 3)
+    if key in _cache:
+        return _cache[key]
+    delta = key * 2.0 * np.pi / 1000.0
+    def H(t):
+        OI = gaussian_envelope(t, T_PULSE, A_NOM, T_PULSE / 6.0)
+        return transmon_hamiltonian(OI, 0.0, ALPHA, 3) + delta * N_DIAG
+    rho0 = np.zeros((3, 3), dtype=complex)
+    rho0[0, 0] = 1.0
+    rho_f = integrate_density_matrix(H, rho0, T_PULSE, DT_NS,
+                                     L_ops=None, n_levels=3)
+    p1 = float(np.real(rho_f[1, 1]))
+    _cache[key] = p1
+    return p1
+
+# --- Bayesian inference -----------------------------------------------------
+
+DELTA_GRID = np.linspace(PRIOR_MIN, PRIOR_MAX, N_GRID)
+PRIOR = np.ones(N_GRID) / N_GRID
+
+
+def bayes_update(posterior: np.ndarray, probe: float,
+                 k_observed: int) -> np.ndarray:
+    """Posterior update given binomial outcome at probe."""
+    likelihood = np.empty_like(posterior)
+    for i, hyp in enumerate(DELTA_GRID):
+        p = sim_p1(probe + hyp)
+        p = float(np.clip(p, 1e-9, 1.0 - 1e-9))
+        likelihood[i] = binom.pmf(k_observed, N_SHOTS, p)
+    new = posterior * likelihood
+    s = new.sum()
+    if s <= 0 or not np.isfinite(s):
+        return posterior          # underflow guard
+    return new / s
+
+
+def fisher_info(probe: float, posterior: np.ndarray) -> float:
+    """Expected Fisher info about offset from one probe, weighted by posterior."""
+    dd = 0.5                                     # MHz, finite-difference step
+    total = 0.0
+    for i, hyp in enumerate(DELTA_GRID):
+        w = posterior[i]
+        if w < 1e-6:
+            continue
+        x = probe + hyp
+        p = sim_p1(x)
+        p_hi = sim_p1(x + dd)
+        p_lo = sim_p1(x - dd)
+        dp = (p_hi - p_lo) / (2.0 * dd)
+        p_c = float(np.clip(p, 1e-9, 1.0 - 1e-9))
+        total += w * (dp * dp) / (p_c * (1.0 - p_c))
+    return float(total * N_SHOTS)
+
+
+def summarize(posterior: np.ndarray) -> dict:
+    mean = float(np.sum(posterior * DELTA_GRID))
+    var = float(np.sum(posterior * (DELTA_GRID - mean) ** 2))
+    std = float(np.sqrt(max(var, 0.0)))
+    ent = float(-np.sum(posterior * np.log(posterior + 1e-300)))
+    delta_star_prog = DELTA_OPT_PHYSICS - mean
+    return {
+        "offset_mean_MHz": mean,
+        "offset_std_MHz": std,
+        "entropy_nats": ent,
+        "delta_star_program_MHz": float(delta_star_prog),
+    }
+
+
+# --- measurement ------------------------------------------------------------
+
+_rng = None
+
+def measure(probe: float) -> tuple[int, float]:
+    physical = probe + TRUE_OFFSET_MHz
+    p = sim_p1(physical)
+    k = int(_rng.binomial(N_SHOTS, p))
+    return k, p
+
+
+# --- strategies -------------------------------------------------------------
+
+def active_calibration(probe_pool: np.ndarray, n_exps: int) -> tuple[np.ndarray, list]:
+    posterior = PRIOR.copy()
+    history = []
+    for n in range(n_exps):
+        fims = np.array([fisher_info(p, posterior) for p in probe_pool])
+        best_i = int(np.argmax(fims))
+        best_probe = float(probe_pool[best_i])
+        k, p_true = measure(best_probe)
+        posterior = bayes_update(posterior, best_probe, k)
+        row = {"n": n + 1, "probe_MHz": best_probe,
+               "P1_expected": p_true, "k_observed": k,
+               "fisher_info": float(fims[best_i]),
+               **summarize(posterior)}
+        history.append(row)
+    return posterior, history
+
+
+def fixed_calibration(probe_pool: np.ndarray, n_exps: int) -> tuple[np.ndarray, list]:
+    posterior = PRIOR.copy()
+    history = []
+    for n in range(min(n_exps, len(probe_pool))):
+        probe = float(probe_pool[n])
+        k, p_true = measure(probe)
+        posterior = bayes_update(posterior, probe, k)
+        row = {"n": n + 1, "probe_MHz": probe,
+               "P1_expected": p_true, "k_observed": k,
+               **summarize(posterior)}
+        history.append(row)
+    return posterior, history
+
+
+# --- main -------------------------------------------------------------------
+
+def main() -> None:
+    global _rng
+    _rng = np.random.default_rng(42)
+
+    active_pool = np.linspace(-60.0, 20.0, 33)
+    fixed_pool = np.linspace(-60.0, 20.0, N_EXPS)
+
+    print("=" * 80)
+    print("Block B — Active Bayesian calibration of δ_opt")
+    print("=" * 80)
+    print(f"  Truth offset Δ_true       = {TRUE_OFFSET_MHz:+.2f} MHz (hidden)")
+    print(f"  Physics peak (from A6)    = {DELTA_OPT_PHYSICS:+.3f} MHz")
+    print(f"  Target δ*_program         = "
+          f"{DELTA_OPT_PHYSICS - TRUE_OFFSET_MHz:+.3f} MHz")
+    print(f"  N_shots per experiment    = {N_SHOTS}")
+    print(f"  Prior                     = Uniform[{PRIOR_MIN}, {PRIOR_MAX}] MHz")
+    print(f"  Active probe pool         = {len(active_pool)} candidates")
+    print(f"  Fixed probe pool          = {len(fixed_pool)} candidates")
+    print()
+
+    print("=" * 80)
+    print("ACTIVE STRATEGY")
+    print("=" * 80)
+    print(f"  {'n':>3}  {'probe':>8}  {'k':>6}  {'P1':>7}  "
+          f"{'offset':>9}  {'σ_offset':>9}  {'δ*_prog':>10}  {'FIM':>9}")
+    post_A, hist_A = active_calibration(active_pool, N_EXPS)
+    for h in hist_A:
+        print(f"  {h['n']:>3}  {h['probe_MHz']:>+8.2f}  "
+              f"{h['k_observed']:>6}  {h['P1_expected']:>7.4f}  "
+              f"{h['offset_mean_MHz']:>+9.3f}  {h['offset_std_MHz']:>9.3f}  "
+              f"{h['delta_star_program_MHz']:>+10.3f}  {h['fisher_info']:>9.2f}")
+    print()
+
+    _rng = np.random.default_rng(42)
+    print("=" * 80)
+    print("FIXED STRATEGY")
+    print("=" * 80)
+    print(f"  {'n':>3}  {'probe':>8}  {'k':>6}  {'P1':>7}  "
+          f"{'offset':>9}  {'σ_offset':>9}  {'δ*_prog':>10}")
+    post_F, hist_F = fixed_calibration(fixed_pool, N_EXPS)
+    for h in hist_F:
+        print(f"  {h['n']:>3}  {h['probe_MHz']:>+8.2f}  "
+              f"{h['k_observed']:>6}  {h['P1_expected']:>7.4f}  "
+              f"{h['offset_mean_MHz']:>+9.3f}  {h['offset_std_MHz']:>9.3f}  "
+              f"{h['delta_star_program_MHz']:>+10.3f}")
+    print()
+
+    print("=" * 80)
+    print("CONVERGENCE COMPARISON")
+    print("=" * 80)
+    print(f"  {'n':>3}  {'active σ':>10}  {'fixed σ':>10}  {'ratio':>8}")
+    for n in (1, 2, 3, 5, 8, 10, 15, 20):
+        a = hist_A[min(n - 1, len(hist_A) - 1)]["offset_std_MHz"]
+        f = hist_F[min(n - 1, len(hist_F) - 1)]["offset_std_MHz"]
+        print(f"  {n:>3}  {a:>10.4f}  {f:>10.4f}  {f/max(a,1e-9):>8.2f}")
+    print()
+
+    target = DELTA_OPT_PHYSICS - TRUE_OFFSET_MHz
+    a_final = hist_A[-1]
+    f_final = hist_F[-1]
+    print(f"  Target δ*_program        = {target:+.3f} MHz")
+    print(f"  Active final estimate    = "
+          f"{a_final['delta_star_program_MHz']:+.3f} MHz "
+          f"(σ={a_final['offset_std_MHz']:.3f})")
+    print(f"  Fixed  final estimate    = "
+          f"{f_final['delta_star_program_MHz']:+.3f} MHz "
+          f"(σ={f_final['offset_std_MHz']:.3f})")
+    print()
+
+    a_hit = next((h["n"] for h in hist_A if h["offset_std_MHz"] < 2.0), None)
+    f_hit = next((h["n"] for h in hist_F if h["offset_std_MHz"] < 2.0), None)
+    print(f"  Experiments to σ < 2 MHz: active={a_hit}  fixed={f_hit}")
+    print()
+
+    out_dir = ROOT / "experiments" / "calibration" / "results"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.datetime.now(datetime.timezone.utc)
+    outfile = out_dir / f"active_delta_{ts.strftime('%Y%m%dT%H%M%SZ')}.json"
+    artifact = {
+        "experiment": "active_delta_calibration",
+        "block": "B",
+        "config": {
+            "truth_offset_MHz": TRUE_OFFSET_MHz,
+            "physics_peak_MHz": DELTA_OPT_PHYSICS,
+            "target_delta_star_MHz": DELTA_OPT_PHYSICS - TRUE_OFFSET_MHz,
+            "n_shots": N_SHOTS, "n_exps": N_EXPS,
+            "prior_range_MHz": [PRIOR_MIN, PRIOR_MAX],
+            "n_grid": N_GRID,
+            "pulse": {"T_ns": T_PULSE, "waveform": "gaussian", "beta": 0.0},
+            "alpha_rad_per_ns": ALPHA,
+            "seed": 42,
+        },
+        "active": hist_A,
+        "fixed": hist_F,
+        "convergence": {
+            "active_n_to_sigma_2MHz": a_hit,
+            "fixed_n_to_sigma_2MHz": f_hit,
+            "final_active_std_MHz": a_final["offset_std_MHz"],
+            "final_fixed_std_MHz": f_final["offset_std_MHz"],
+        },
+        "timestamp_utc": ts.isoformat(),
+    }
+    with open(outfile, "w") as fh:
+        json.dump(artifact, fh, indent=2, allow_nan=False)
+    print(f"[OK] Artifact: {outfile.relative_to(ROOT)}")
+    print(f"     SHA256: {hashlib.sha256(outfile.read_bytes()).hexdigest()[:16]}…")
+
+
+if __name__ == "__main__":
+    main()

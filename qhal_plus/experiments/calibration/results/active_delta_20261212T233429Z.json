@@ -1,0 +1,454 @@
+{
+  "experiment": "active_delta_calibration",
+  "block": "B",
+  "config": {
+    "truth_offset_MHz": 7.0,
+    "physics_peak_MHz": -20.278,
+    "target_delta_star_MHz": -27.278,
+    "n_shots": 2000,
+    "n_exps": 20,
+    "prior_range_MHz": [
+      -40.0,
+      40.0
+    ],
+    "n_grid": 81,
+    "pulse": {
+      "T_ns": 8.0,
+      "waveform": "gaussian",
+      "beta": 0.0
+    },
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "seed": 42
+  },
+  "active": [
+    {
+      "n": 1,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1636,
+      "fisher_info": 0.6163022160193283,
+      "offset_mean_MHz": 6.386173581442543,
+      "offset_std_MHz": 1.2030912762436858,
+      "entropy_nats": 1.6038044051924079,
+      "delta_star_program_MHz": -26.66417358144254
+    },
+    {
+      "n": 2,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1656,
+      "fisher_info": 0.690439922868474,
+      "offset_mean_MHz": 5.679543787767069,
+      "offset_std_MHz": 0.8508426319662811,
+      "entropy_nats": 1.2573950848407893,
+      "delta_star_program_MHz": -25.95754378776707
+    },
+    {
+      "n": 3,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1636,
+      "fisher_info": 0.6904530592637341,
+      "offset_mean_MHz": 5.912484183635169,
+      "offset_std_MHz": 0.6939681772123376,
+      "entropy_nats": 1.053725742564574,
+      "delta_star_program_MHz": -26.190484183635167
+    },
+    {
+      "n": 4,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1640,
+      "fisher_info": 0.6904671803081681,
+      "offset_mean_MHz": 5.959238254643744,
+      "offset_std_MHz": 0.5951999913801602,
+      "entropy_nats": 0.9017147108415,
+      "delta_star_program_MHz": -26.237238254643742
+    },
+    {
+      "n": 5,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1623,
+      "fisher_info": 0.6904720977429583,
+      "offset_mean_MHz": 6.211985073648835,
+      "offset_std_MHz": 0.5341319902056536,
+      "entropy_nats": 0.7931961558506903,
+      "delta_star_program_MHz": -26.489985073648832
+    },
+    {
+      "n": 6,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1612,
+      "fisher_info": 0.6904765883653904,
+      "offset_mean_MHz": 6.531769147320223,
+      "offset_std_MHz": 0.5298470695218247,
+      "entropy_nats": 0.7728643041190566,
+      "delta_star_program_MHz": -26.80976914732022
+    },
+    {
+      "n": 7,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1601,
+      "fisher_info": 0.6904739814832389,
+      "offset_mean_MHz": 6.887807841064188,
+      "offset_std_MHz": 0.4152070812687635,
+      "entropy_nats": 0.5708252129136386,
+      "delta_star_program_MHz": -27.165807841064186
+    },
+    {
+      "n": 8,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1640,
+      "fisher_info": 0.6904668313040634,
+      "offset_mean_MHz": 6.822557802565293,
+      "offset_std_MHz": 0.41633186617290063,
+      "entropy_nats": 0.5574515058110773,
+      "delta_star_program_MHz": -27.10055780256529
+    },
+    {
+      "n": 9,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1591,
+      "fisher_info": 0.6904692795306517,
+      "offset_mean_MHz": 7.0330585127028895,
+      "offset_std_MHz": 0.2945228911772421,
+      "entropy_nats": 0.3520200722515756,
+      "delta_star_program_MHz": -27.31105851270289
+    },
+    {
+      "n": 10,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1635,
+      "fisher_info": 0.6904629715117874,
+      "offset_mean_MHz": 7.000937260784491,
+      "offset_std_MHz": 0.24404616221158526,
+      "entropy_nats": 0.26703143350138847,
+      "delta_star_program_MHz": -27.278937260784488
+    },
+    {
+      "n": 11,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1605,
+      "fisher_info": 0.690464747536843,
+      "offset_mean_MHz": 7.053144405483689,
+      "offset_std_MHz": 0.2541581293143415,
+      "entropy_nats": 0.2696921700662101,
+      "delta_star_program_MHz": -27.331144405483688
+    },
+    {
+      "n": 12,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1643,
+      "fisher_info": 0.6904626299156293,
+      "offset_mean_MHz": 7.009499848201816,
+      "offset_std_MHz": 0.1788959460954898,
+      "entropy_nats": 0.16276618933657894,
+      "delta_star_program_MHz": -27.287499848201815
+    },
+    {
+      "n": 13,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1623,
+      "fisher_info": 0.6904656303633585,
+      "offset_mean_MHz": 7.011320923909096,
+      "offset_std_MHz": 0.1564384613497546,
+      "entropy_nats": 0.12978908083310683,
+      "delta_star_program_MHz": -27.289320923909095
+    },
+    {
+      "n": 14,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1610,
+      "fisher_info": 0.6904658410120958,
+      "offset_mean_MHz": 7.026257737264179,
+      "offset_std_MHz": 0.17230908161803804,
+      "entropy_nats": 0.14359523521585466,
+      "delta_star_program_MHz": -27.304257737264177
+    },
+    {
+      "n": 15,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1637,
+      "fisher_info": 0.6904649670101508,
+      "offset_mean_MHz": 7.010311081288528,
+      "offset_std_MHz": 0.1224388120591561,
+      "entropy_nats": 0.08489127517555908,
+      "delta_star_program_MHz": -27.288311081288526
+    },
+    {
+      "n": 16,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1639,
+      "fisher_info": 0.69046620426241,
+      "offset_mean_MHz": 7.002106727801713,
+      "offset_std_MHz": 0.09038023289293212,
+      "entropy_nats": 0.05281707822719889,
+      "delta_star_program_MHz": -27.280106727801712
+    },
+    {
+      "n": 17,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1634,
+      "fisher_info": 0.6904667976414489,
+      "offset_mean_MHz": 6.999613780095846,
+      "offset_std_MHz": 0.0750507929134085,
+      "entropy_nats": 0.03868095056894931,
+      "delta_star_program_MHz": -27.277613780095844
+    },
+    {
+      "n": 18,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1656,
+      "fisher_info": 0.6904669901828723,
+      "offset_mean_MHz": 6.991923816037709,
+      "offset_std_MHz": 0.09460528861657655,
+      "entropy_nats": 0.05327120626210081,
+      "delta_star_program_MHz": -27.269923816037707
+    },
+    {
+      "n": 19,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1617,
+      "fisher_info": 0.6904672472340752,
+      "offset_mean_MHz": 6.996783773805252,
+      "offset_std_MHz": 0.0654244826426733,
+      "entropy_nats": 0.029289800972948827,
+      "delta_star_program_MHz": -27.27478377380525
+    },
+    {
+      "n": 20,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1661,
+      "fisher_info": 0.6904671623028868,
+      "offset_mean_MHz": 6.986601702950054,
+      "offset_std_MHz": 0.11562733794673463,
+      "entropy_nats": 0.07220474649052813,
+      "delta_star_program_MHz": -27.264601702950053
+    }
+  ],
+  "fixed": [
+    {
+      "n": 1,
+      "probe_MHz": -60.0,
+      "P1_expected": 0.9104549384476334,
+      "k_observed": 1840,
+      "offset_mean_MHz": 8.931342134576536,
+      "offset_std_MHz": 1.273850031913785,
+      "entropy_nats": 1.6608723215413157,
+      "delta_star_program_MHz": -29.209342134576534
+    },
+    {
+      "n": 2,
+      "probe_MHz": -55.78947368421053,
+      "P1_expected": 0.9304146330258805,
+      "k_observed": 1866,
+      "offset_mean_MHz": 8.249834862387269,
+      "offset_std_MHz": 0.9001595332329554,
+      "entropy_nats": 1.3136964742792476,
+      "delta_star_program_MHz": -28.527834862387266
+    },
+    {
+      "n": 3,
+      "probe_MHz": -51.578947368421055,
+      "P1_expected": 0.9480236677315892,
+      "k_observed": 1900,
+      "offset_mean_MHz": 8.002579317738533,
+      "offset_std_MHz": 0.7350168054540194,
+      "entropy_nats": 1.111082718220892,
+      "delta_star_program_MHz": -28.280579317738532
+    },
+    {
+      "n": 4,
+      "probe_MHz": -47.368421052631575,
+      "P1_expected": 0.9631304694405016,
+      "k_observed": 1918,
+      "offset_mean_MHz": 7.433967290422281,
+      "offset_std_MHz": 0.6403622648254895,
+      "entropy_nats": 0.9725950920765051,
+      "delta_star_program_MHz": -27.71196729042228
+    },
+    {
+      "n": 5,
+      "probe_MHz": -43.15789473684211,
+      "P1_expected": 0.9755847096246121,
+      "k_observed": 1956,
+      "offset_mean_MHz": 7.531895792650122,
+      "offset_std_MHz": 0.5845129709950826,
+      "entropy_nats": 0.879313917536946,
+      "delta_star_program_MHz": -27.80989579265012
+    },
+    {
+      "n": 6,
+      "probe_MHz": -38.94736842105263,
+      "P1_expected": 0.9852677113949466,
+      "k_observed": 1965,
+      "offset_mean_MHz": 7.224343995374464,
+      "offset_std_MHz": 0.5278881818124793,
+      "entropy_nats": 0.7809911715806639,
+      "delta_star_program_MHz": -27.502343995374464
+    },
+    {
+      "n": 7,
+      "probe_MHz": -34.73684210526316,
+      "P1_expected": 0.9920705845386012,
+      "k_observed": 1983,
+      "offset_mean_MHz": 7.149860001874469,
+      "offset_std_MHz": 0.4846970547628898,
+      "entropy_nats": 0.703348734285993,
+      "delta_star_program_MHz": -27.427860001874468
+    },
+    {
+      "n": 8,
+      "probe_MHz": -30.526315789473685,
+      "P1_expected": 0.995913938823602,
+      "k_observed": 1990,
+      "offset_mean_MHz": 7.093087184905594,
+      "offset_std_MHz": 0.4655004685517026,
+      "entropy_nats": 0.6706490198013777,
+      "delta_star_program_MHz": -27.37108718490559
+    },
+    {
+      "n": 9,
+      "probe_MHz": -26.315789473684212,
+      "P1_expected": 0.996736227082875,
+      "k_observed": 1995,
+      "offset_mean_MHz": 7.071918675380081,
+      "offset_std_MHz": 0.4537113347599807,
+      "entropy_nats": 0.6495688557638845,
+      "delta_star_program_MHz": -27.34991867538008
+    },
+    {
+      "n": 10,
+      "probe_MHz": -22.10526315789474,
+      "P1_expected": 0.9945018859132028,
+      "k_observed": 1982,
+      "offset_mean_MHz": 7.30619676543607,
+      "offset_std_MHz": 0.49889865090652263,
+      "entropy_nats": 0.715993372720547,
+      "delta_star_program_MHz": -27.58419676543607
+    },
+    {
+      "n": 11,
+      "probe_MHz": -17.894736842105267,
+      "P1_expected": 0.9892004299995576,
+      "k_observed": 1973,
+      "offset_mean_MHz": 7.453549810979311,
+      "offset_std_MHz": 0.5117706100762779,
+      "entropy_nats": 0.7309222818980539,
+      "delta_star_program_MHz": -27.73154981097931
+    },
+    {
+      "n": 12,
+      "probe_MHz": -13.684210526315795,
+      "P1_expected": 0.9808425146467669,
+      "k_observed": 1954,
+      "offset_mean_MHz": 7.619046070423192,
+      "offset_std_MHz": 0.4945065012613661,
+      "entropy_nats": 0.6934569639956022,
+      "delta_star_program_MHz": -27.89704607042319
+    },
+    {
+      "n": 13,
+      "probe_MHz": -9.473684210526315,
+      "P1_expected": 0.9694700147014143,
+      "k_observed": 1927,
+      "offset_mean_MHz": 7.803370222417733,
+      "offset_std_MHz": 0.411627947747676,
+      "entropy_nats": 0.5377781690381771,
+      "delta_star_program_MHz": -28.081370222417732
+    },
+    {
+      "n": 14,
+      "probe_MHz": -5.2631578947368425,
+      "P1_expected": 0.955139909416713,
+      "k_observed": 1917,
+      "offset_mean_MHz": 7.614953828112808,
+      "offset_std_MHz": 0.4890664844196117,
+      "entropy_nats": 0.6759915296540352,
+      "delta_star_program_MHz": -27.89295382811281
+    },
+    {
+      "n": 15,
+      "probe_MHz": -1.05263157894737,
+      "P1_expected": 0.9379452544014193,
+      "k_observed": 1872,
+      "offset_mean_MHz": 7.604589593735515,
+      "offset_std_MHz": 0.4901608683812688,
+      "entropy_nats": 0.6762455339959401,
+      "delta_star_program_MHz": -27.882589593735513
+    },
+    {
+      "n": 16,
+      "probe_MHz": 3.1578947368421026,
+      "P1_expected": 0.9179872057815014,
+      "k_observed": 1823,
+      "offset_mean_MHz": 7.720837609322372,
+      "offset_std_MHz": 0.44969911322778855,
+      "entropy_nats": 0.5967928788128831,
+      "delta_star_program_MHz": -27.998837609322372
+    },
+    {
+      "n": 17,
+      "probe_MHz": 7.368421052631575,
+      "P1_expected": 0.8954064660385488,
+      "k_observed": 1798,
+      "offset_mean_MHz": 7.543936300110363,
+      "offset_std_MHz": 0.4983359322775646,
+      "entropy_nats": 0.6906193770170859,
+      "delta_star_program_MHz": -27.821936300110362
+    },
+    {
+      "n": 18,
+      "probe_MHz": 11.578947368421055,
+      "P1_expected": 0.8703441678683264,
+      "k_observed": 1750,
+      "offset_mean_MHz": 7.33721863213109,
+      "offset_std_MHz": 0.47296514990477895,
+      "entropy_nats": 0.6402033993969964,
+      "delta_star_program_MHz": -27.61521863213109
+    },
+    {
+      "n": 19,
+      "probe_MHz": 15.78947368421052,
+      "P1_expected": 0.8429830565359387,
+      "k_observed": 1692,
+      "offset_mean_MHz": 7.210057272216495,
+      "offset_std_MHz": 0.4075944059432037,
+      "entropy_nats": 0.5151641943108332,
+      "delta_star_program_MHz": -27.488057272216494
+    },
+    {
+      "n": 20,
+      "probe_MHz": 20.0,
+      "P1_expected": 0.8134983219702212,
+      "k_observed": 1656,
+      "offset_mean_MHz": 7.045264531688774,
+      "offset_std_MHz": 0.20950146607356848,
+      "entropy_nats": 0.1883770108821795,
+      "delta_star_program_MHz": -27.32326453168877
+    }
+  ],
+  "convergence": {
+    "active_n_to_sigma_2MHz": 1,
+    "fixed_n_to_sigma_2MHz": 1,
+    "final_active_std_MHz": 0.11562733794673463,
+    "final_fixed_std_MHz": 0.20950146607356848
+  },
+  "timestamp_utc": "2026-12-12T23:34:29.620852+00:00"
+}

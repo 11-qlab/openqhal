@@ -1,0 +1,118 @@
+{
+  "experiment": "p2_qec_with_leakage",
+  "block": "P2.3-A",
+  "code": "[[9,1,3]]_css_phenomenological",
+  "config": {
+    "n_shots": 4000,
+    "n_gates_per_round": 32,
+    "n_rounds": 1,
+    "p_detect": 0.95,
+    "X_STABS": [
+      [
+        0,
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        3,
+        4,
+        6,
+        7
+      ],
+      [
+        4,
+        5,
+        7,
+        8
+      ]
+    ],
+    "Z_STABS": [
+      [
+        0,
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        3,
+        4,
+        6,
+        7
+      ],
+      [
+        4,
+        5,
+        7,
+        8
+      ]
+    ]
+  },
+  "sweep_p_leak": {
+    "0.0": {
+      "no_lru": 0.00025,
+      "with_lru": 0.00025
+    },
+    "0.001": {
+      "no_lru": 0.007,
+      "with_lru": 0.0005
+    },
+    "0.00378": {
+      "no_lru": 0.03025,
+      "with_lru": 0.00075
+    },
+    "0.01": {
+      "no_lru": 0.07775,
+      "with_lru": 0.0045
+    },
+    "0.03": {
+      "no_lru": 0.1945,
+      "with_lru": 0.00975
+    }
+  },
+  "sweep_p_pauli": {
+    "0.0": {
+      "no_lru": 0.03225,
+      "with_lru": 0.001
+    },
+    "0.001": {
+      "no_lru": 0.027,
+      "with_lru": 0.00075
+    },
+    "0.003": {
+      "no_lru": 0.027,
+      "with_lru": 0.004
+    },
+    "0.01": {
+      "no_lru": 0.05375,
+      "with_lru": 0.019
+    },
+    "0.03": {
+      "no_lru": 0.14875,
+      "with_lru": 0.11825
+    }
+  },
+  "lever_comparison": {
+    "baseline": 0.029,
+    "reduce_pauli_10x": 0.0295,
+    "reduce_leak_10x": 0.00175,
+    "add_lru": 0.0005,
+    "lever_leak": 0.02725,
+    "lever_pauli": -0.000499999999999997,
+    "lever_lru": 0.0285,
+    "verdict": "leakage dominates (Pauli lever within shot noise)"
+  },
+  "timestamp_utc": "2026-12-13T17:37:25.320541+00:00"
+}

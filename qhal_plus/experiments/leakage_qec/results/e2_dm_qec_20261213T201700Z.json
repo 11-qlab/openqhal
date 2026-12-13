@@ -1,0 +1,53 @@
+{
+  "experiment": "dm_qec_validation",
+  "block": "E2",
+  "config": {
+    "n_qubits": 5,
+    "n_levels": 3,
+    "dim": 243,
+    "eta": 0.004,
+    "n_shots": 500,
+    "p_leak_values": [
+      0.0,
+      0.001,
+      0.00378,
+      0.01
+    ],
+    "p_pauli": 0.001,
+    "code": "3-qubit repetition (Z0Z1, Z1Z2)"
+  },
+  "sweep_p_leak": {
+    "0.0": {
+      "dm": 0.018,
+      "p2_3a": 0.0
+    },
+    "0.001": {
+      "dm": 0.024,
+      "p2_3a": 0.0
+    },
+    "0.00378": {
+      "dm": 0.066,
+      "p2_3a": 0.029
+    },
+    "0.01": {
+      "dm": 0.16,
+      "p2_3a": 0.0777
+    }
+  },
+  "sweep_p_pauli": {
+    "0.0": 0.058,
+    "0.001": 0.072,
+    "0.003": 0.08,
+    "0.01": 0.12
+  },
+  "verdict": {
+    "at_a6_operating_point": {
+      "e2": 0.066,
+      "p2_3a": 0.029,
+      "rel_diff": 1.2758620689655173
+    },
+    "verdict": "DIVERGES",
+    "note": "E2 and P2.3-A differ by >20% \u2014 P2.3-A's claim that leakage dominates must be re-examined with DM simulation."
+  },
+  "timestamp_utc": "2026-12-13T20:17:00.254835+00:00"
+}

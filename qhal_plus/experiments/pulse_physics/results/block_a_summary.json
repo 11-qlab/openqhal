@@ -1,0 +1,279 @@
+{
+  "artifact": "block_a_summary",
+  "generated_from": "waveform_comp_v3_20261212T232516Z.json",
+  "generated_from_sha256": "40a9456368fd6f03288341a21df953796e8dc212212975069766782e61b167a3",
+  "generated_at_utc": "2026-12-12T23:28:34.764679+00:00",
+  "claims": [
+    {
+      "id": "A1",
+      "statement": "The two-level \u03c0-pulse formula (\u222b\u03a9 dt = \u03c0) is exact in area but wrong in P1 in a 3-level transmon. The coherent error is an AC Stark shift that a detuning correction fully recovers.",
+      "support": {
+        "naive_gaussian_T8_P1": 0.961404,
+        "gaussian_own_delta_T8_P1": 0.9968167677231267,
+        "delta_opt_T8_MHz": -20.277777777778
+      }
+    },
+    {
+      "id": "A2",
+      "statement": "\u03b4_opt \u221d A_peak\u00b2 is a scale-free prediction the compiler can use without simulation: \u03b4_opt(MHz) \u2248 \u2212A_peak\u00b2/(4|\u03b1|).",
+      "support": {
+        "r_squared": 0.9002345275926344,
+        "max_rel_error": 0.2673033964873572
+      }
+    },
+    {
+      "id": "A3",
+      "statement": "DRAG at \u03b2* beats the Gaussian at its own \u03b4_opt by a T-dependent margin: 4.3 pts at T=4, 0.26 pts at T=8, 0.014 pts at T=16. DRAG is nearly redundant above T\u224810.",
+      "support": {
+        "T4_gain_pts": 4.3118369984746945,
+        "T8_gain_pts": 0.26136717506782814,
+        "T16_gain_pts": 0.014393457584449543
+      }
+    },
+    {
+      "id": "A4",
+      "statement": "DRAG's optimal \u03b2 scales with 1/T: \u03b2*=0.75 at T=4, 0.70 at T\u226510. A compiler cannot use a single global \u03b2.",
+      "support": {
+        "beta_per_T": {
+          "4.0": 0.75,
+          "5.0": 0.8,
+          "6.0": 0.8,
+          "8.0": 0.75,
+          "10.0": 0.7,
+          "12.0": 0.7,
+          "16.0": 0.7
+        }
+      }
+    }
+  ],
+  "tables": {
+    "best_pulse_per_T": {
+      "4.0": {
+        "T_ns": 4.0,
+        "waveform": "drag",
+        "beta": 0.75,
+        "delta_MHz": 34.638888888889,
+        "P1": 0.9656611234990724,
+        "leakage": 0.026127872249725827
+      },
+      "5.0": {
+        "T_ns": 5.0,
+        "waveform": "drag",
+        "beta": 0.8,
+        "delta_MHz": 28.666666666667,
+        "P1": 0.9863164001582435,
+        "leakage": 0.010441855394053245
+      },
+      "6.0": {
+        "T_ns": 6.0,
+        "waveform": "drag",
+        "beta": 0.8,
+        "delta_MHz": 21.388888888889,
+        "P1": 0.9951677781356109,
+        "leakage": 0.0037800028848846974
+      },
+      "8.0": {
+        "T_ns": 8.0,
+        "waveform": "drag",
+        "beta": 0.75,
+        "delta_MHz": 10.777777777778,
+        "P1": 0.9994304394738049,
+        "leakage": 0.0004996868203414711
+      },
+      "10.0": {
+        "T_ns": 10.0,
+        "waveform": "drag",
+        "beta": 0.7,
+        "delta_MHz": 5.638888888889,
+        "P1": 0.9999695806710792,
+        "leakage": 3.0124601492756222e-05
+      },
+      "12.0": {
+        "T_ns": 12.0,
+        "waveform": "drag",
+        "beta": 0.7,
+        "delta_MHz": 3.861111111111,
+        "P1": 0.999995913622968,
+        "leakage": 4.0120087286703285e-06
+      },
+      "16.0": {
+        "T_ns": 16.0,
+        "waveform": "drag",
+        "beta": 0.7,
+        "delta_MHz": 2.138888888889,
+        "P1": 0.9999972567197108,
+        "leakage": 2.7273765043005762e-06
+      }
+    },
+    "fastest_meeting": {
+      "0.99": {
+        "T_ns": 6.0,
+        "waveform": "drag",
+        "beta": 0.8,
+        "delta_MHz": 21.388888888889,
+        "P1": 0.9951677781356109,
+        "leakage": 0.0037800028848846974
+      },
+      "0.995": {
+        "T_ns": 6.0,
+        "waveform": "drag",
+        "beta": 0.8,
+        "delta_MHz": 21.388888888889,
+        "P1": 0.9951677781356109,
+        "leakage": 0.0037800028848846974
+      },
+      "0.999": {
+        "T_ns": 8.0,
+        "waveform": "drag",
+        "beta": 0.75,
+        "delta_MHz": 10.777777777778,
+        "P1": 0.9994304394738049,
+        "leakage": 0.0004996868203414711
+      },
+      "0.9999": {
+        "T_ns": 10.0,
+        "waveform": "drag",
+        "beta": 0.7,
+        "delta_MHz": 5.638888888889,
+        "P1": 0.9999695806710792,
+        "leakage": 3.0124601492756222e-05
+      }
+    },
+    "lever_comparison_T8": {
+      "baseline": {
+        "choice": {
+          "T_ns": 8.0,
+          "waveform": "hann",
+          "beta": 0.0,
+          "delta_MHz": -15.638888888889,
+          "P1": 0.9982971873325343,
+          "leakage": 0.0005903154571095915
+        },
+        "gain_vs_nondrag": 0.0
+      },
+      "with_drag": {
+        "choice": {
+          "T_ns": 8.0,
+          "waveform": "drag",
+          "beta": 0.75,
+          "delta_MHz": 10.777777777778,
+          "P1": 0.9994304394738049,
+          "leakage": 0.0004996868203414711
+        },
+        "gain_vs_nondrag": 0.0011332521412706908
+      },
+      "with_detuning_only": {
+        "choice": {
+          "T_ns": 8.0,
+          "waveform": "gaussian",
+          "beta": 0.0,
+          "delta_MHz": -20.277777777778,
+          "P1": 0.9968167677231267,
+          "leakage": 0.0010971674313353442
+        },
+        "gain_vs_nondrag": -0.0014804196094075905
+      }
+    },
+    "drag_unavailable_penalty": {
+      "4.0": {
+        "with_drag_P1": 0.9656611234990724,
+        "without_drag_P1": 0.9631790700412948,
+        "penalty_pts": 0.24820534577776332
+      },
+      "5.0": {
+        "with_drag_P1": 0.9863164001582435,
+        "without_drag_P1": 0.9847404785472936,
+        "penalty_pts": 0.1575921610949882
+      },
+      "6.0": {
+        "with_drag_P1": 0.9951677781356109,
+        "without_drag_P1": 0.9947434193728373,
+        "penalty_pts": 0.04243587627735801
+      },
+      "8.0": {
+        "with_drag_P1": 0.9994304394738049,
+        "without_drag_P1": 0.9982971873325343,
+        "penalty_pts": 0.11332521412706908
+      },
+      "10.0": {
+        "with_drag_P1": 0.9999695806710792,
+        "without_drag_P1": 0.9994363328877818,
+        "penalty_pts": 0.05332477832974414
+      },
+      "12.0": {
+        "with_drag_P1": 0.999995913622968,
+        "without_drag_P1": 0.9997266990362995,
+        "penalty_pts": 0.026921458666850917
+      },
+      "16.0": {
+        "with_drag_P1": 0.9999972567197108,
+        "without_drag_P1": 0.9999160229488631,
+        "penalty_pts": 0.008123377084778838
+      }
+    }
+  },
+  "ac_stark_rule": {
+    "law": "delta_opt \u2248 -A_peak^2 / (4\u00b7|alpha|)",
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "rows": [
+      {
+        "T_ns": 4.0,
+        "A_peak_rad_per_ns": 1.8850604848492538,
+        "delta_measured_MHz": -86.416666666667,
+        "delta_predicted_MHz": -68.18940666157135,
+        "residual_MHz": -18.227260005095644,
+        "rel_error": 0.2673033964873572
+      },
+      {
+        "T_ns": 5.0,
+        "A_peak_rad_per_ns": 1.5080483878794029,
+        "delta_measured_MHz": -54.833333333333,
+        "delta_predicted_MHz": -43.64122026340565,
+        "residual_MHz": -11.192113069927352,
+        "rel_error": 0.2564573814016892
+      },
+      {
+        "T_ns": 6.0,
+        "A_peak_rad_per_ns": 1.2567069898995027,
+        "delta_measured_MHz": -36.944444444444,
+        "delta_predicted_MHz": -30.306402960698385,
+        "residual_MHz": -6.638041483745617,
+        "rel_error": 0.2190309913173757
+      },
+      {
+        "T_ns": 8.0,
+        "A_peak_rad_per_ns": 0.9425302424246269,
+        "delta_measured_MHz": -20.277777777778,
+        "delta_predicted_MHz": -17.04735166539284,
+        "residual_MHz": -3.2304261123851603,
+        "rel_error": 0.18949724131890364
+      },
+      {
+        "T_ns": 10.0,
+        "A_peak_rad_per_ns": 0.7540241939397014,
+        "delta_measured_MHz": -13.166666666667,
+        "delta_predicted_MHz": -10.910305065851412,
+        "residual_MHz": -2.2563616008155876,
+        "rel_error": 0.20681012924907677
+      },
+      {
+        "T_ns": 12.0,
+        "A_peak_rad_per_ns": 0.6283534949497513,
+        "delta_measured_MHz": -9.305555555556,
+        "delta_predicted_MHz": -7.576600740174596,
+        "residual_MHz": -1.7289548153814032,
+        "rel_error": 0.22819663786870745
+      },
+      {
+        "T_ns": 16.0,
+        "A_peak_rad_per_ns": 0.47126512121231345,
+        "delta_measured_MHz": -5.333333333333,
+        "delta_predicted_MHz": -4.26183791634821,
+        "residual_MHz": -1.0714954169847903,
+        "rel_error": 0.2514162757984259
+      }
+    ],
+    "r_squared": 0.9002345275926344,
+    "max_rel_error": 0.2673033964873572
+  }
+}

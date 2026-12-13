@@ -1,0 +1,152 @@
+{
+  "artifact": "block_c2_p4_p5_summary",
+  "version": "1.0",
+  "closes": [
+    "C2",
+    "P4",
+    "P5"
+  ],
+  "audit_sections": [
+    "\u00a74 P4 (crosstalk-aware scheduling)",
+    "\u00a74 P5 (hardware drift prediction)",
+    "\u00a73 (compiler closed loop via C2)"
+  ],
+  "generated_at_utc": "2026-12-13T18:31:05.541546+00:00",
+  "source_artifacts": {
+    "c2": "c2_scheduler_20261213T174915Z.json",
+    "p4": "p4_crosstalk_20261213T174935Z.json",
+    "p5": "p5_drift_20261213T181557Z.json"
+  },
+  "claims": [
+    {
+      "id": "C2_CLAIM_1",
+      "statement": "ASAP scheduling (pick the smallest per-gate T) produces operationally dead circuits at realistic depths. At N=1000 gates, T=4 ns gives cumulative P1 = 6.7e-16; T=16 ns gives 0.997. The scheduler must choose T from the wall-clock budget, not minimise per-gate time.",
+      "evidence": {
+        "N1000_T4_cum_P1": 6.67955481615503e-16,
+        "N1000_T16_cum_P1": 0.9972604753132874,
+        "T_knee_ns": 10.0
+      }
+    },
+    {
+      "id": "C2_CLAIM_2",
+      "statement": "The optimal T under a wall-clock budget is the largest T such that T \u00d7 layers \u2264 budget. Fidelity plateaus above T \u2248 10 ns; below that, each extra ns buys measurable fidelity. Compiler rule: T* = floor(budget / layers).",
+      "evidence": {
+        "budget_optimal_table": {
+          "N=6   (shallow)": [
+            {
+              "budget_ns": 8,
+              "T_star_ns": 4.0,
+              "cum_P1": 0.810864869451388
+            },
+            {
+              "budget_ns": 16,
+              "T_star_ns": 8.0,
+              "cum_P1": 0.9965874991370033
+            },
+            {
+              "budget_ns": 24,
+              "T_star_ns": 12.0,
+              "cum_P1": 0.9999754819882839
+            },
+            {
+              "budget_ns": 32,
+              "T_star_ns": 16.0,
+              "cum_P1": 0.9999835404311485
+            }
+          ],
+          "N=100 (medium)": [
+            {
+              "budget_ns": 136,
+              "T_star_ns": 4.0,
+              "cum_P1": 0.030372095153943415
+            },
+            {
+              "budget_ns": 272,
+              "T_star_ns": 8.0,
+              "cum_P1": 0.9446202550666775
+            },
+            {
+              "budget_ns": 408,
+              "T_star_ns": 12.0,
+              "cum_P1": 0.9995914449432322
+            },
+            {
+              "budget_ns": 544,
+              "T_star_ns": 16.0,
+              "cum_P1": 0.9997257092194011
+            }
+          ],
+          "N=1000 (deep)": [
+            {
+              "budget_ns": 1336,
+              "T_star_ns": 4.0,
+              "cum_P1": 6.67955481615503e-16
+            },
+            {
+              "budget_ns": 2672,
+              "T_star_ns": 8.0,
+              "cum_P1": 0.5656822312046821
+            },
+            {
+              "budget_ns": 4008,
+              "T_star_ns": 12.0,
+              "cum_P1": 0.995921952530332
+            },
+            {
+              "budget_ns": 5344,
+              "T_star_ns": 16.0,
+              "cum_P1": 0.9972604753132874
+            }
+          ]
+        },
+        "fidelity_knee_ns": 10.0
+      }
+    },
+    {
+      "id": "P4_CLAIM_1",
+      "statement": "Serial scheduling is Pareto-dominated by crosstalk-aware bipartite scheduling for any \u03b6 > 0. At T=16 ns, serial costs 96 ns wall for cum P1 = 0.999982; crosstalk-aware costs 64 ns for identical fidelity \u2014 33% wall saving with no fidelity cost.",
+      "evidence": {
+        "serial_T16": {
+          "wall_ns": 96.0,
+          "cum_P1": 0.9999820001349997
+        },
+        "aware_T16": {
+          "wall_ns": 64.0,
+          "cum_P1": 0.9999820001349997
+        },
+        "wall_ratio": 0.6666666666666666
+      }
+    },
+    {
+      "id": "P4_CLAIM_2",
+      "statement": "Crosstalk-aware scheduling is \u03b6-insensitive; naive parallel scheduling is \u03b6-limited. At \u03b6=0.010, parallel floors at cum P1 = 0.923 while crosstalk-aware still reaches 0.99998. The compiler should treat \u03b6 as a hard scheduling constraint (never co-schedule adjacent drives), not a soft objective.",
+      "evidence": {
+        "stress_parallel_max": 0.923,
+        "stress_aware_max": 0.999982
+      }
+    },
+    {
+      "id": "P5_CLAIM_1",
+      "statement": "Mean P1 is the wrong metric for drift-triggered calibration. A strategy can have mean P1 > 0.99 while being below threshold 30% of the time. The deciding metric is time-weighted fraction below threshold.",
+      "evidence": {
+        "fixed_168h_mean_P1": 0.9915143598326991,
+        "fixed_168h_frac_below": 0.3055555555555556
+      }
+    },
+    {
+      "id": "P5_CLAIM_2",
+      "statement": "For a transmon drifting at 0.02 MHz/h with Ramsey measurements every 12h, a Kalman-filter predictive recalibration strategy is the cheapest SAFE strategy: 6 cycles per 30 days vs 9 for fixed_72h \u2014 a 33% reduction in calibration overhead with zero time below the P1 safety threshold.",
+      "evidence": {
+        "predictive_cycles": 6,
+        "fixed_72h_cycles": 9,
+        "predictive_frac_below": 0.0,
+        "savings_fraction": 0.33333333333333337
+      }
+    }
+  ],
+  "downstream_guidance": {
+    "compiler": "C2 rule: compute T* = floor(budget / layers); do not use a fixed default. P4 rule: bipartite-colour the coupling graph before scheduling; never serialise to avoid crosstalk.",
+    "hardware_bringup": "P5 rule: measure Ramsey every 12h; recalibrate when Kalman predicts P1 < 0.99 in the next 12h.  Track frac-below-threshold, not mean P1, as the safety KPI.",
+    "paper_writing": "All three claims are directly citable. C2's 6.7e-16 number is the sharpest single sentence in the audit report."
+  }
+}

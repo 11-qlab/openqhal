@@ -1,0 +1,418 @@
+{
+  "experiment": "crosstalk_aware_scheduling",
+  "block": "P4",
+  "coupling_graph": {
+    "qubits": [
+      "q0",
+      "q1",
+      "q2"
+    ],
+    "edges": [
+      [
+        "q0",
+        "q1"
+      ],
+      [
+        "q1",
+        "q2"
+      ]
+    ]
+  },
+  "crosstalk_model": "effective_P1 = P1(T) \u00d7 exp(-\u03b6 \u00d7 n_adjacent)",
+  "scenarios": {
+    "moderate (\u03b6=0.002)": {
+      "points": [
+        {
+          "T": 4.0,
+          "schedule": "serial",
+          "wall_ns": 24.0,
+          "cum_P1": 0.8108642472391558
+        },
+        {
+          "T": 4.0,
+          "schedule": "parallel",
+          "wall_ns": 8.0,
+          "cum_P1": 0.7979936585641165
+        },
+        {
+          "T": 4.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 16.0,
+          "cum_P1": 0.8108642472391558
+        },
+        {
+          "T": 5.0,
+          "schedule": "serial",
+          "wall_ns": 30.0,
+          "cum_P1": 0.9206540538286454
+        },
+        {
+          "T": 5.0,
+          "schedule": "parallel",
+          "wall_ns": 10.0,
+          "cum_P1": 0.9060408066924192
+        },
+        {
+          "T": 5.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 20.0,
+          "cum_P1": 0.9206540538286454
+        },
+        {
+          "T": 6.0,
+          "schedule": "serial",
+          "wall_ns": 36.0,
+          "cum_P1": 0.9713559751489343
+        },
+        {
+          "T": 6.0,
+          "schedule": "parallel",
+          "wall_ns": 12.0,
+          "cum_P1": 0.9559379526430093
+        },
+        {
+          "T": 6.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 24.0,
+          "cum_P1": 0.9713559751489343
+        },
+        {
+          "T": 8.0,
+          "schedule": "serial",
+          "wall_ns": 48.0,
+          "cum_P1": 0.9965848697977233
+        },
+        {
+          "T": 8.0,
+          "schedule": "parallel",
+          "wall_ns": 16.0,
+          "cum_P1": 0.9807663971216786
+        },
+        {
+          "T": 8.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 32.0,
+          "cum_P1": 0.9965848697977233
+        },
+        {
+          "T": 10.0,
+          "schedule": "serial",
+          "wall_ns": 60.0,
+          "cum_P1": 0.99982001349946
+        },
+        {
+          "T": 10.0,
+          "schedule": "parallel",
+          "wall_ns": 20.0,
+          "cum_P1": 0.9839501904228626
+        },
+        {
+          "T": 10.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 40.0,
+          "cum_P1": 0.99982001349946
+        },
+        {
+          "T": 12.0,
+          "schedule": "serial",
+          "wall_ns": 72.0,
+          "cum_P1": 0.9999760002399987
+        },
+        {
+          "T": 12.0,
+          "schedule": "parallel",
+          "wall_ns": 24.0,
+          "cum_P1": 0.984103701235793
+        },
+        {
+          "T": 12.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 48.0,
+          "cum_P1": 0.9999760002399987
+        },
+        {
+          "T": 16.0,
+          "schedule": "serial",
+          "wall_ns": 96.0,
+          "cum_P1": 0.9999820001349997
+        },
+        {
+          "T": 16.0,
+          "schedule": "parallel",
+          "wall_ns": 32.0,
+          "cum_P1": 0.9841096058963807
+        },
+        {
+          "T": 16.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 64.0,
+          "cum_P1": 0.9999820001349997
+        }
+      ],
+      "pareto": [
+        {
+          "T": 4.0,
+          "schedule": "parallel",
+          "wall_ns": 8.0,
+          "cum_P1": 0.7979936585641165
+        },
+        {
+          "T": 5.0,
+          "schedule": "parallel",
+          "wall_ns": 10.0,
+          "cum_P1": 0.9060408066924192
+        },
+        {
+          "T": 6.0,
+          "schedule": "parallel",
+          "wall_ns": 12.0,
+          "cum_P1": 0.9559379526430093
+        },
+        {
+          "T": 8.0,
+          "schedule": "parallel",
+          "wall_ns": 16.0,
+          "cum_P1": 0.9807663971216786
+        },
+        {
+          "T": 8.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 32.0,
+          "cum_P1": 0.9965848697977233
+        },
+        {
+          "T": 10.0,
+          "schedule": "parallel",
+          "wall_ns": 20.0,
+          "cum_P1": 0.9839501904228626
+        },
+        {
+          "T": 10.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 40.0,
+          "cum_P1": 0.99982001349946
+        },
+        {
+          "T": 12.0,
+          "schedule": "parallel",
+          "wall_ns": 24.0,
+          "cum_P1": 0.984103701235793
+        },
+        {
+          "T": 12.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 48.0,
+          "cum_P1": 0.9999760002399987
+        },
+        {
+          "T": 16.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 64.0,
+          "cum_P1": 0.9999820001349997
+        }
+      ]
+    },
+    "stress  (\u03b6=0.010)": {
+      "points": [
+        {
+          "T": 4.0,
+          "schedule": "serial",
+          "wall_ns": 24.0,
+          "cum_P1": 0.8108642472391558
+        },
+        {
+          "T": 4.0,
+          "schedule": "parallel",
+          "wall_ns": 8.0,
+          "cum_P1": 0.7485220413269594
+        },
+        {
+          "T": 4.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 16.0,
+          "cum_P1": 0.8108642472391558
+        },
+        {
+          "T": 5.0,
+          "schedule": "serial",
+          "wall_ns": 30.0,
+          "cum_P1": 0.9206540538286454
+        },
+        {
+          "T": 5.0,
+          "schedule": "parallel",
+          "wall_ns": 10.0,
+          "cum_P1": 0.8498708064563443
+        },
+        {
+          "T": 5.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 20.0,
+          "cum_P1": 0.9206540538286454
+        },
+        {
+          "T": 6.0,
+          "schedule": "serial",
+          "wall_ns": 36.0,
+          "cum_P1": 0.9713559751489343
+        },
+        {
+          "T": 6.0,
+          "schedule": "parallel",
+          "wall_ns": 12.0,
+          "cum_P1": 0.8966745788203125
+        },
+        {
+          "T": 6.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 24.0,
+          "cum_P1": 0.9713559751489343
+        },
+        {
+          "T": 8.0,
+          "schedule": "serial",
+          "wall_ns": 48.0,
+          "cum_P1": 0.9965848697977233
+        },
+        {
+          "T": 8.0,
+          "schedule": "parallel",
+          "wall_ns": 16.0,
+          "cum_P1": 0.9199637838718757
+        },
+        {
+          "T": 8.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 32.0,
+          "cum_P1": 0.9965848697977233
+        },
+        {
+          "T": 10.0,
+          "schedule": "serial",
+          "wall_ns": 60.0,
+          "cum_P1": 0.99982001349946
+        },
+        {
+          "T": 10.0,
+          "schedule": "parallel",
+          "wall_ns": 20.0,
+          "cum_P1": 0.9229501979058585
+        },
+        {
+          "T": 10.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 40.0,
+          "cum_P1": 0.99982001349946
+        },
+        {
+          "T": 12.0,
+          "schedule": "serial",
+          "wall_ns": 72.0,
+          "cum_P1": 0.9999760002399987
+        },
+        {
+          "T": 12.0,
+          "schedule": "parallel",
+          "wall_ns": 24.0,
+          "cum_P1": 0.9230941918158692
+        },
+        {
+          "T": 12.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 48.0,
+          "cum_P1": 0.9999760002399987
+        },
+        {
+          "T": 16.0,
+          "schedule": "serial",
+          "wall_ns": 96.0,
+          "cum_P1": 0.9999820001349997
+        },
+        {
+          "T": 16.0,
+          "schedule": "parallel",
+          "wall_ns": 32.0,
+          "cum_P1": 0.9230997304170211
+        },
+        {
+          "T": 16.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 64.0,
+          "cum_P1": 0.9999820001349997
+        }
+      ],
+      "pareto": [
+        {
+          "T": 4.0,
+          "schedule": "parallel",
+          "wall_ns": 8.0,
+          "cum_P1": 0.7485220413269594
+        },
+        {
+          "T": 5.0,
+          "schedule": "parallel",
+          "wall_ns": 10.0,
+          "cum_P1": 0.8498708064563443
+        },
+        {
+          "T": 6.0,
+          "schedule": "parallel",
+          "wall_ns": 12.0,
+          "cum_P1": 0.8966745788203125
+        },
+        {
+          "T": 6.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 24.0,
+          "cum_P1": 0.9713559751489343
+        },
+        {
+          "T": 8.0,
+          "schedule": "parallel",
+          "wall_ns": 16.0,
+          "cum_P1": 0.9199637838718757
+        },
+        {
+          "T": 8.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 32.0,
+          "cum_P1": 0.9965848697977233
+        },
+        {
+          "T": 10.0,
+          "schedule": "parallel",
+          "wall_ns": 20.0,
+          "cum_P1": 0.9229501979058585
+        },
+        {
+          "T": 10.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 40.0,
+          "cum_P1": 0.99982001349946
+        },
+        {
+          "T": 12.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 48.0,
+          "cum_P1": 0.9999760002399987
+        },
+        {
+          "T": 16.0,
+          "schedule": "crosstalk_aware",
+          "wall_ns": 64.0,
+          "cum_P1": 0.9999820001349997
+        }
+      ]
+    }
+  },
+  "verdict": {
+    "serial_dominated_by": "crosstalk_aware",
+    "wall_reduction_ratio": 0.6666666666666666,
+    "pareto_optimal_schedules": [
+      "parallel",
+      "crosstalk_aware"
+    ],
+    "compiler_recommendation": "bipartite_coloring_not_serialization"
+  },
+  "timestamp_utc": "2026-12-13T17:49:35.385426+00:00"
+}

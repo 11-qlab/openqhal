@@ -1,0 +1,68 @@
+{
+  "artifact": "block_g_summary",
+  "version": "1.0",
+  "closes": [
+    "G1",
+    "G2"
+  ],
+  "audit_section": "\u00a72.G (Automatic pulse discovery) / \u00a74.P1",
+  "generated_at_utc": "2026-12-13T19:52:42.583893+00:00",
+  "source_artifacts": {
+    "g1": "g1_fourier_robust_20261213T183742Z.json",
+    "g2": "g2_validation_20261213T192930Z.json"
+  },
+  "claims": [
+    {
+      "id": "G_CLAIM_1",
+      "statement": "A 6-parameter Fourier-modulated Gaussian pulse family strictly outperforms the DRAG family at T=6 ns, \u03b4_calib=+21.39 MHz, by 0.44\u20130.56 points of P1 depending on operating point.  The gain is robust: it survives leave-one-out cross-validation with a generalization gap of only 0.03 points.",
+      "evidence": {
+        "in_sample_mean_gain_pts": 0.004920059916046826,
+        "loo_cv_mean_gain_pts": 0.0046107533521884125,
+        "loo_gap_pts": 0.0003093065638584136,
+        "adversarial_gain_pts": 0.005613989432133093
+      }
+    },
+    {
+      "id": "G_CLAIM_2",
+      "statement": "Robust optimization is NOT the mechanism.  Optimizing Fourier coefficients on the nominal point alone converges to essentially the same waveform as optimizing on the full uncertainty cloud (coefficient difference < 0.02), and both achieve the same cloud-mean P1 to within 0.001 pts.  The Fourier family is intrinsically robust.",
+      "evidence": {
+        "delta_cloud_pts": 1.479500505907616e-05,
+        "delta_adversarial_pts": 7.517124368838779e-05,
+        "nominal_coeffs_I": [
+          0.13118077954392693,
+          0.1002804907764363,
+          -0.1615921615558839
+        ],
+        "nominal_coeffs_Q": [
+          -0.38994116248685273,
+          0.16045883117095405,
+          0.08062747880207391
+        ],
+        "robust_coeffs_I": [
+          0.11987883423812565,
+          0.10069463145320193,
+          -0.17554614664346926
+        ],
+        "robust_coeffs_Q": [
+          -0.3825154958469955,
+          0.17564707775554955,
+          0.07630570667853048
+        ]
+      }
+    },
+    {
+      "id": "G_CLAIM_3",
+      "statement": "The discovered waveform is physically realizable: \u03a9_I stays non-negative (min +0.016, max +1.54), and the |\u03a9_Q|/|\u03a9_I| peak ratio is 0.26 \u2014 a DRAG-like quadrature amplitude but with a non-DRAG spectral shape.  No phase flips, no clipping required at typical DAC limits.",
+      "evidence": {
+        "envI_min": 0.01547419269726698,
+        "envI_max": 1.5411284548113766,
+        "envQ_peak_ratio": 0.2618563143796699
+      }
+    }
+  ],
+  "downstream_guidance": {
+    "compiler": "Block C should offer the Fourier family as a fourth pulse family alongside Gaussian, Hann, Sech, DRAG.  Use Fourier at T=6 ns for +0.49 pts; verify at other T before recommending globally (G3 follow-up).",
+    "audit_correction": "Audit \u00a72.G 'prioritize robustness' is half-correct. Robust performance IS achievable and desirable, but achievable by enriching the pulse family, not by robustifying the optimization objective.  The compiler team should invest in waveform families, not in robust optimization infrastructure.",
+    "open_question": "Does Fourier's advantage persist at other T?  At T=4 ns the DRAG benefit is largest (A6: 4.3 pts over Gaussian); if Fourier captures the same mechanism plus more, its advantage should be \u2265 4 pts there.  At T=16 ns, DRAG benefit is < 0.01 pts, so Fourier advantage may vanish. This is the natural G3 experiment."
+  }
+}

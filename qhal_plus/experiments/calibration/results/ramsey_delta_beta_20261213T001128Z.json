@@ -1,0 +1,80 @@
+{
+  "experiment": "ramsey_delta_beta_calibration",
+  "block": "B5",
+  "config": {
+    "truth": {
+      "offset_MHz": 7.0,
+      "beta": 0.5
+    },
+    "pulse": {
+      "T_pi_ns": 8.0,
+      "sigma_pi_ns": 1.3333333333333333,
+      "A_pi_nom": 0.9425302424246269
+    },
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "tau_range_ns": [
+      0.0,
+      150.0
+    ],
+    "n_tau": 60,
+    "n_shots": 1000,
+    "seed": 42
+  },
+  "part_A": {
+    "delta_est_MHz": 7.586263020833335,
+    "contrast": 0.01566730605894231,
+    "error_MHz": 0.5862630208333348
+  },
+  "part_B": {
+    "0.3": {
+      "delta_est_MHz": 7.586263020833335,
+      "contrast": 0.015721114108498583
+    },
+    "0.5": {
+      "delta_est_MHz": 7.586263020833335,
+      "contrast": 0.015788765202490902
+    },
+    "0.7": {
+      "delta_est_MHz": 7.586263020833335,
+      "contrast": 0.015772492244520844
+    },
+    "0.9": {
+      "delta_est_MHz": 7.586263020833335,
+      "contrast": 0.01588053168325764
+    }
+  },
+  "part_C": {
+    "beta_scan": {
+      "0.2": {
+        "P1_at_probe_tau": 0.7237306905859487
+      },
+      "0.3": {
+        "P1_at_probe_tau": 0.739050110635256
+      },
+      "0.4": {
+        "P1_at_probe_tau": 0.7540113316329946
+      },
+      "0.5": {
+        "P1_at_probe_tau": 0.7685853293259367
+      },
+      "0.6": {
+        "P1_at_probe_tau": 0.7827439405123139
+      },
+      "0.7": {
+        "P1_at_probe_tau": 0.796459973874344
+      },
+      "0.8": {
+        "P1_at_probe_tau": 0.8097073155973163
+      }
+    },
+    "best_beta": 0.8,
+    "probe_tau_ns": 22.736420441699334
+  },
+  "vs_b3_b4": {
+    "b3_sigma_delta": 14.9,
+    "b3_sigma_beta": 0.26,
+    "b4_sigma_delta": 16.9,
+    "b4_sigma_beta": 0.29
+  },
+  "timestamp_utc": "2026-12-13T00:11:28.071624+00:00"
+}

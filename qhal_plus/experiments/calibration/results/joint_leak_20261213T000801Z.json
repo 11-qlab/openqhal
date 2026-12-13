@@ -1,0 +1,664 @@
+{
+  "experiment": "joint_leakage_calibration",
+  "block": "B4",
+  "observable": "P_leak = P(|2>)",
+  "config": {
+    "truth": {
+      "offset_MHz": 7.0,
+      "beta": 0.5
+    },
+    "pulse": {
+      "T_ns": 8.0,
+      "A_rad_per_ns": 0.9425302424246269
+    },
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "n_shots": 20000,
+    "n_exps": 20,
+    "probe_candidates": [
+      [
+        -40.0,
+        0.0
+      ],
+      [
+        -30.0,
+        0.25
+      ],
+      [
+        -20.0,
+        0.5
+      ],
+      [
+        -10.0,
+        0.75
+      ],
+      [
+        0.0,
+        0.5
+      ],
+      [
+        10.0,
+        0.25
+      ],
+      [
+        20.0,
+        0.0
+      ],
+      [
+        30.0,
+        0.5
+      ]
+    ],
+    "fixed_schedule": [
+      [
+        -40.0,
+        0.0
+      ],
+      [
+        -40.0,
+        0.25
+      ],
+      [
+        -40.0,
+        0.5
+      ],
+      [
+        -40.0,
+        0.75
+      ],
+      [
+        -30.0,
+        0.0
+      ],
+      [
+        -30.0,
+        0.25
+      ],
+      [
+        -30.0,
+        0.5
+      ],
+      [
+        -30.0,
+        0.75
+      ],
+      [
+        -20.0,
+        0.0
+      ],
+      [
+        -20.0,
+        0.25
+      ],
+      [
+        -20.0,
+        0.5
+      ],
+      [
+        -20.0,
+        0.75
+      ],
+      [
+        -10.0,
+        0.0
+      ],
+      [
+        -10.0,
+        0.25
+      ],
+      [
+        -10.0,
+        0.5
+      ],
+      [
+        -10.0,
+        0.75
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.25
+      ],
+      [
+        0.0,
+        0.5
+      ],
+      [
+        0.0,
+        0.75
+      ]
+    ],
+    "seed": 42
+  },
+  "active": {
+    "history": [
+      {
+        "n": 1,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 115,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.3328333580322447,
+        "offset_mean_MHz": 5.443389227775242,
+        "offset_std_MHz": 17.95247926018017,
+        "beta_mean": 0.4980752448954335,
+        "beta_std": 0.29961928887953776,
+        "delta_beta_corr": 0.9878167807341246
+      },
+      {
+        "n": 2,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 154,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.6682501533985956,
+        "offset_mean_MHz": 7.320066342824058,
+        "offset_std_MHz": 16.9858040329539,
+        "beta_mean": 0.479776590493887,
+        "beta_std": 0.2877921472225481,
+        "delta_beta_corr": 0.9901891811054476
+      },
+      {
+        "n": 3,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 169,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.8164571972114367,
+        "offset_mean_MHz": 8.704025757794156,
+        "offset_std_MHz": 16.7585413535012,
+        "beta_mean": 0.47530704746018904,
+        "beta_std": 0.28393356307991546,
+        "delta_beta_corr": 0.9906347095265231
+      },
+      {
+        "n": 4,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 133,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.9307708362867846,
+        "offset_mean_MHz": 8.469129195806651,
+        "offset_std_MHz": 16.90867380375466,
+        "beta_mean": 0.47838152971930925,
+        "beta_std": 0.2856177282368603,
+        "delta_beta_corr": 0.9908529518365073
+      },
+      {
+        "n": 5,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 153,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.916859865486733,
+        "offset_mean_MHz": 8.805833828769792,
+        "offset_std_MHz": 16.91939012454814,
+        "beta_mean": 0.4789791086111974,
+        "beta_std": 0.2854440554336609,
+        "delta_beta_corr": 0.9909479446536793
+      },
+      {
+        "n": 6,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 126,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.9480824237590686,
+        "offset_mean_MHz": 8.37418056639623,
+        "offset_std_MHz": 16.946225580890115,
+        "beta_mean": 0.47915556748837124,
+        "beta_std": 0.286086476439387,
+        "delta_beta_corr": 0.9912417788753843
+      },
+      {
+        "n": 7,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 150,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.910098466327914,
+        "offset_mean_MHz": 8.615735192239397,
+        "offset_std_MHz": 16.977443786052508,
+        "beta_mean": 0.4801366344159407,
+        "beta_std": 0.28615613757788844,
+        "delta_beta_corr": 0.9912156542460522
+      },
+      {
+        "n": 8,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 133,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.9337703402144886,
+        "offset_mean_MHz": 8.386283588984536,
+        "offset_std_MHz": 16.958065444389934,
+        "beta_mean": 0.4793735819777845,
+        "beta_std": 0.2862123201293952,
+        "delta_beta_corr": 0.991438399059178
+      },
+      {
+        "n": 9,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 127,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.912629337485186,
+        "offset_mean_MHz": 8.04444233825649,
+        "offset_std_MHz": 16.901830803677594,
+        "beta_mean": 0.47787482176266055,
+        "beta_std": 0.28606659698558906,
+        "delta_beta_corr": 0.9917473149089194
+      },
+      {
+        "n": 10,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 129,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.8777342672104234,
+        "offset_mean_MHz": 7.818474003430341,
+        "offset_std_MHz": 16.852999817902408,
+        "beta_mean": 0.47697349626466834,
+        "beta_std": 0.2858341947864213,
+        "delta_beta_corr": 0.9919893697767108
+      },
+      {
+        "n": 11,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 134,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.851561816417218,
+        "offset_mean_MHz": 7.731685411839808,
+        "offset_std_MHz": 16.827290342782682,
+        "beta_mean": 0.4766956741246343,
+        "beta_std": 0.28565106772638754,
+        "delta_beta_corr": 0.9921211274485998
+      },
+      {
+        "n": 12,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 126,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.839589901425088,
+        "offset_mean_MHz": 7.538649020579474,
+        "offset_std_MHz": 16.794658283388582,
+        "beta_mean": 0.47610507876251085,
+        "beta_std": 0.28549853867881275,
+        "delta_beta_corr": 0.9923547405232024
+      },
+      {
+        "n": 13,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 118,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.816804158439463,
+        "offset_mean_MHz": 7.224896482740014,
+        "offset_std_MHz": 16.79706112546143,
+        "beta_mean": 0.47462630966651637,
+        "beta_std": 0.2860794591258283,
+        "delta_beta_corr": 0.9926238707064688
+      },
+      {
+        "n": 14,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 128,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.7949789501275957,
+        "offset_mean_MHz": 7.08701174164954,
+        "offset_std_MHz": 16.80876157446163,
+        "beta_mean": 0.4737649231311878,
+        "beta_std": 0.286536299849902,
+        "delta_beta_corr": 0.9927282986264813
+      },
+      {
+        "n": 15,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 125,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.7893680293285987,
+        "offset_mean_MHz": 6.915525398198091,
+        "offset_std_MHz": 16.81183737886672,
+        "beta_mean": 0.47277066591483063,
+        "beta_std": 0.2870392363256454,
+        "delta_beta_corr": 0.9928139160079501
+      },
+      {
+        "n": 16,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 120,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.7818374008804656,
+        "offset_mean_MHz": 6.741781462922112,
+        "offset_std_MHz": 16.761413405496782,
+        "beta_mean": 0.4726084347918039,
+        "beta_std": 0.28694245752484293,
+        "delta_beta_corr": 0.9928929877269259
+      },
+      {
+        "n": 17,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 146,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.763674054053302,
+        "offset_mean_MHz": 6.818556437251973,
+        "offset_std_MHz": 16.843726372978832,
+        "beta_mean": 0.47155992804040425,
+        "beta_std": 0.28773563287992004,
+        "delta_beta_corr": 0.9928806343060672
+      },
+      {
+        "n": 18,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 128,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.784971685782193,
+        "offset_mean_MHz": 6.721643448025008,
+        "offset_std_MHz": 16.835162370892128,
+        "beta_mean": 0.47099051532186315,
+        "beta_std": 0.2879603113193041,
+        "delta_beta_corr": 0.9929096502244196
+      },
+      {
+        "n": 19,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 150,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.7799277768673765,
+        "offset_mean_MHz": 6.876875176829952,
+        "offset_std_MHz": 16.91099013704509,
+        "beta_mean": 0.47086990942183715,
+        "beta_std": 0.2883450093880201,
+        "delta_beta_corr": 0.9929352481283344
+      },
+      {
+        "n": 20,
+        "probe_delta_MHz": 30.0,
+        "probe_beta": 0.5,
+        "k_observed": 129,
+        "P_leak_true": 0.00681990051238797,
+        "logdet_FIM": 3.8010706139775485,
+        "offset_mean_MHz": 6.759521366847289,
+        "offset_std_MHz": 16.93013325452295,
+        "beta_mean": 0.4696664549590514,
+        "beta_std": 0.2889699198853355,
+        "delta_beta_corr": 0.9929579977460892
+      }
+    ],
+    "final": {
+      "offset_mean_MHz": 6.759521366847289,
+      "offset_std_MHz": 16.93013325452295,
+      "beta_mean": 0.4696664549590514,
+      "beta_std": 0.2889699198853355,
+      "delta_beta_corr": 0.9929579977460892
+    }
+  },
+  "fixed": {
+    "history": [
+      {
+        "n": 1,
+        "probe_delta_MHz": -40.0,
+        "probe_beta": 0.0,
+        "k_observed": 1,
+        "P_leak_true": 7.834120133440286e-05,
+        "offset_mean_MHz": -6.857432695479651,
+        "offset_std_MHz": 20.491716047098542,
+        "beta_mean": 0.5706659344954498,
+        "beta_std": 0.29153299536423877,
+        "delta_beta_corr": 0.4337957886447321
+      },
+      {
+        "n": 2,
+        "probe_delta_MHz": -40.0,
+        "probe_beta": 0.25,
+        "k_observed": 0,
+        "P_leak_true": 7.834120133440286e-05,
+        "offset_mean_MHz": -11.269226577931878,
+        "offset_std_MHz": 19.955840864137535,
+        "beta_mean": 0.6241402174535591,
+        "beta_std": 0.282570622242924,
+        "delta_beta_corr": 0.4770331990892869
+      },
+      {
+        "n": 3,
+        "probe_delta_MHz": -40.0,
+        "probe_beta": 0.5,
+        "k_observed": 2,
+        "P_leak_true": 7.834120133440286e-05,
+        "offset_mean_MHz": -4.85986924921344,
+        "offset_std_MHz": 19.837333451345454,
+        "beta_mean": 0.5416989608662327,
+        "beta_std": 0.29310146095559625,
+        "delta_beta_corr": 0.5859401430632014
+      },
+      {
+        "n": 4,
+        "probe_delta_MHz": -40.0,
+        "probe_beta": 0.75,
+        "k_observed": 0,
+        "P_leak_true": 7.834120133440286e-05,
+        "offset_mean_MHz": -7.918620026002598,
+        "offset_std_MHz": 19.833208737253237,
+        "beta_mean": 0.5860046632210434,
+        "beta_std": 0.2916682399806621,
+        "delta_beta_corr": 0.553177892337694
+      },
+      {
+        "n": 5,
+        "probe_delta_MHz": -30.0,
+        "probe_beta": 0.0,
+        "k_observed": 7,
+        "P_leak_true": 0.0001598423857608756,
+        "offset_mean_MHz": 6.531683517179367,
+        "offset_std_MHz": 18.156297076992523,
+        "beta_mean": 0.4593213364376532,
+        "beta_std": 0.2740252787821062,
+        "delta_beta_corr": 0.9643760935476455
+      },
+      {
+        "n": 6,
+        "probe_delta_MHz": -30.0,
+        "probe_beta": 0.25,
+        "k_observed": 3,
+        "P_leak_true": 0.0001598423857608756,
+        "offset_mean_MHz": 6.35577842712178,
+        "offset_std_MHz": 18.093928457451383,
+        "beta_mean": 0.45951433577240336,
+        "beta_std": 0.2745904565986897,
+        "delta_beta_corr": 0.9713822094415521
+      },
+      {
+        "n": 7,
+        "probe_delta_MHz": -30.0,
+        "probe_beta": 0.5,
+        "k_observed": 5,
+        "P_leak_true": 0.0001598423857608756,
+        "offset_mean_MHz": 7.7370381033500095,
+        "offset_std_MHz": 17.640289541126304,
+        "beta_mean": 0.458027518421636,
+        "beta_std": 0.2717915556826217,
+        "delta_beta_corr": 0.9774899169331533
+      },
+      {
+        "n": 8,
+        "probe_delta_MHz": -30.0,
+        "probe_beta": 0.75,
+        "k_observed": 1,
+        "P_leak_true": 0.0001598423857608756,
+        "offset_mean_MHz": 6.167910902321953,
+        "offset_std_MHz": 18.031629409057587,
+        "beta_mean": 0.4597411528412072,
+        "beta_std": 0.2751806366034267,
+        "delta_beta_corr": 0.9784904732214531
+      },
+      {
+        "n": 9,
+        "probe_delta_MHz": -20.0,
+        "probe_beta": 0.0,
+        "k_observed": 7,
+        "P_leak_true": 0.00032411628312229644,
+        "offset_mean_MHz": 6.747241631398472,
+        "offset_std_MHz": 17.88873991749371,
+        "beta_mean": 0.46328314456113606,
+        "beta_std": 0.2757930097685246,
+        "delta_beta_corr": 0.9826727683469831
+      },
+      {
+        "n": 10,
+        "probe_delta_MHz": -20.0,
+        "probe_beta": 0.25,
+        "k_observed": 4,
+        "P_leak_true": 0.00032411628312229644,
+        "offset_mean_MHz": 4.6628797730390605,
+        "offset_std_MHz": 17.706470806062338,
+        "beta_mean": 0.44837082145352625,
+        "beta_std": 0.27416258853139064,
+        "delta_beta_corr": 0.9834377619755794
+      },
+      {
+        "n": 11,
+        "probe_delta_MHz": -20.0,
+        "probe_beta": 0.5,
+        "k_observed": 6,
+        "P_leak_true": 0.00032411628312229644,
+        "offset_mean_MHz": 4.610111108815956,
+        "offset_std_MHz": 17.629503732512337,
+        "beta_mean": 0.4477003342924086,
+        "beta_std": 0.2741323155289063,
+        "delta_beta_corr": 0.9850921887974731
+      },
+      {
+        "n": 12,
+        "probe_delta_MHz": -20.0,
+        "probe_beta": 0.75,
+        "k_observed": 5,
+        "P_leak_true": 0.00032411628312229644,
+        "offset_mean_MHz": 3.9539199448659668,
+        "offset_std_MHz": 17.522562768301608,
+        "beta_mean": 0.4429439403720269,
+        "beta_std": 0.27333760295004333,
+        "delta_beta_corr": 0.9859493598985394
+      },
+      {
+        "n": 13,
+        "probe_delta_MHz": -10.0,
+        "probe_beta": 0.0,
+        "k_observed": 11,
+        "P_leak_true": 0.0006395500279296054,
+        "offset_mean_MHz": 2.938862475974015,
+        "offset_std_MHz": 17.021688759829647,
+        "beta_mean": 0.43080485101878574,
+        "beta_std": 0.26943555224404225,
+        "delta_beta_corr": 0.9872536394263673
+      },
+      {
+        "n": 14,
+        "probe_delta_MHz": -10.0,
+        "probe_beta": 0.25,
+        "k_observed": 15,
+        "P_leak_true": 0.0006395500279296054,
+        "offset_mean_MHz": 5.338822475643608,
+        "offset_std_MHz": 17.385054321943336,
+        "beta_mean": 0.4565616550621468,
+        "beta_std": 0.27500394290327285,
+        "delta_beta_corr": 0.9893636793304463
+      },
+      {
+        "n": 15,
+        "probe_delta_MHz": -10.0,
+        "probe_beta": 0.5,
+        "k_observed": 5,
+        "P_leak_true": 0.0006395500279296054,
+        "offset_mean_MHz": 0.6712488404938561,
+        "offset_std_MHz": 16.124974042939133,
+        "beta_mean": 0.4054615045833219,
+        "beta_std": 0.2607604575874477,
+        "delta_beta_corr": 0.9885643461870458
+      },
+      {
+        "n": 16,
+        "probe_delta_MHz": -10.0,
+        "probe_beta": 0.75,
+        "k_observed": 17,
+        "P_leak_true": 0.0006395500279296054,
+        "offset_mean_MHz": 3.730279022466231,
+        "offset_std_MHz": 16.838107943855622,
+        "beta_mean": 0.4378401822987276,
+        "beta_std": 0.2702372958136328,
+        "delta_beta_corr": 0.9903698305089126
+      },
+      {
+        "n": 17,
+        "probe_delta_MHz": 0.0,
+        "probe_beta": 0.0,
+        "k_observed": 30,
+        "P_leak_true": 0.0012197360508625094,
+        "offset_mean_MHz": 9.532144257137572,
+        "offset_std_MHz": 17.651550199002045,
+        "beta_mean": 0.514980701109164,
+        "beta_std": 0.2796553768402331,
+        "delta_beta_corr": 0.9923176920548678
+      },
+      {
+        "n": 18,
+        "probe_delta_MHz": 0.0,
+        "probe_beta": 0.25,
+        "k_observed": 18,
+        "P_leak_true": 0.0012197360508625094,
+        "offset_mean_MHz": 4.23294635919722,
+        "offset_std_MHz": 16.36507649330141,
+        "beta_mean": 0.4431809512854212,
+        "beta_std": 0.2673067216492229,
+        "delta_beta_corr": 0.9920671497819636
+      },
+      {
+        "n": 19,
+        "probe_delta_MHz": 0.0,
+        "probe_beta": 0.5,
+        "k_observed": 23,
+        "P_leak_true": 0.0012197360508625094,
+        "offset_mean_MHz": 3.796203762073036,
+        "offset_std_MHz": 16.0579344094539,
+        "beta_mean": 0.43693759311362135,
+        "beta_std": 0.26447334759714286,
+        "delta_beta_corr": 0.9925013524528936
+      },
+      {
+        "n": 20,
+        "probe_delta_MHz": 0.0,
+        "probe_beta": 0.75,
+        "k_observed": 26,
+        "P_leak_true": 0.0012197360508625094,
+        "offset_mean_MHz": 5.027244092106747,
+        "offset_std_MHz": 16.24411812420356,
+        "beta_mean": 0.45317625706471987,
+        "beta_std": 0.26714747099361946,
+        "delta_beta_corr": 0.9930666116454491
+      }
+    ],
+    "final": {
+      "offset_mean_MHz": 5.027244092106747,
+      "offset_std_MHz": 16.24411812420356,
+      "beta_mean": 0.45317625706471987,
+      "beta_std": 0.26714747099361946,
+      "delta_beta_corr": 0.9930666116454491
+    }
+  },
+  "comparison_to_b3": {
+    "b3_corr_active": 0.936,
+    "b3_corr_fixed": 0.999,
+    "b3_sigma_beta_active": 0.259,
+    "b3_sigma_beta_fixed": 0.178
+  },
+  "timestamp_utc": "2026-12-13T00:08:01.818397+00:00"
+}
