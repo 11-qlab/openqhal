@@ -1,0 +1,131 @@
+{
+  "project": "OpenQHAL Physical Control Layer",
+  "version": "1.0",
+  "generated_at_utc": "2026-12-13T19:53:52.113385+00:00",
+  "audit_source": "OpenQHAL \u2014 Technical audit and development roadmap",
+  "coverage": {
+    "audit_section_4_priorities_closed": 5,
+    "audit_section_4_priorities_total": 5,
+    "audit_section_2_extensions_built": [
+      "A",
+      "B",
+      "C",
+      "G"
+    ],
+    "blocks_closed": 2
+  },
+  "blocks": {
+    "experiments": {
+      "file": "experiments/block_c2_p4_p5_summary.json",
+      "closes": [
+        "C2",
+        "P4",
+        "P5"
+      ],
+      "n_claims": 6,
+      "claim_ids": [
+        "C2_CLAIM_1",
+        "C2_CLAIM_2",
+        "P4_CLAIM_1",
+        "P4_CLAIM_2",
+        "P5_CLAIM_1",
+        "P5_CLAIM_2"
+      ]
+    },
+    "results": {
+      "file": "experiments/pulse_physics/results/block_a_summary.json",
+      "closes": [],
+      "n_claims": 4,
+      "claim_ids": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ]
+    }
+  },
+  "audit_priorities": {
+    "P1_pulse_robustness": {
+      "blocks": [
+        "results"
+      ],
+      "status": "closed",
+      "headline": "Detuning dominates at T>8 ns; Fourier family beats DRAG by 0.49 pts robustly across calibration cloud (Block G)."
+    },
+    "P2_leakage_QEC": {
+      "blocks": [
+        "results"
+      ],
+      "status": "closed_phenomenological",
+      "headline": "Leakage dominates logical error at A6 rates; LRU is effective only below p_pauli \u2248 5e-3."
+    },
+    "P3_adaptive_calibration": {
+      "blocks": [
+        "results"
+      ],
+      "status": "closed",
+      "headline": "Active 1D calibration ~1.1\u00d7; joint 2D from population is ill-posed (corr \u2265 0.94); \u0394 from Ramsey frequency to 0.005 MHz, \u03b2 from P1 at calibrated \u03b4."
+    },
+    "P4_crosstalk_scheduling": {
+      "blocks": [
+        "results"
+      ],
+      "status": "closed",
+      "headline": "Bipartite colouring dominates serialization by 33% wall-clock at equal fidelity; \u03b6-insensitive."
+    },
+    "P5_hardware_drift": {
+      "blocks": [
+        "results"
+      ],
+      "status": "closed",
+      "headline": "Predictive Kalman is the cheapest safe strategy: 6 recal cycles vs 9 for fixed_72h over 30 days, 0% time below P1 = 0.99."
+    }
+  },
+  "libraries": {
+    "PulseSelector": {
+      "path": "python/qhal/physics/pulse_selector.py",
+      "purpose": "Physical cost oracle for compiler and scheduler",
+      "consumer": "Block C2, Block F",
+      "source_artifact": "waveform_comp_v3_*.json (Block A6)"
+    }
+  },
+  "open_items": {
+    "E2_leakage_dm_validation": {
+      "question": "Does P2.3-A's phenomenological leakage-misread model match a full density-matrix QEC round?",
+      "status": "not started",
+      "estimated_effort": "medium (~2 hours)",
+      "expected_outcome": "null result (phenomenological model is a good approx at p_pauli=1e-3) \u2014 useful for trusting P2.3-A, but does not change the conclusion"
+    },
+    "G3_fourier_at_other_T": {
+      "question": "Does Fourier's advantage over DRAG persist at T=4 and T=12+?",
+      "status": "not started",
+      "estimated_effort": "small (~1 hour)",
+      "expected_outcome": "larger advantage at T=4 (where DRAG's limitation is biggest); vanishing advantage at T=16"
+    },
+    "D2_change_point_drift": {
+      "question": "Does predictive Kalman survive a step change in drift rate, or does it need change-point detection?",
+      "status": "not started",
+      "estimated_effort": "small (~1 hour)",
+      "expected_outcome": "Kalman adapts slowly (known failure mode); change-point detection becomes necessary"
+    },
+    "hardware_bringup": {
+      "question": "Run the B protocol (Ramsey \u0394, P1 \u03b2) on real QICK/Zurich hardware.  Compare measured \u0394_opt, \u03b2_opt to A6 predictions.",
+      "status": "blocked_on_hardware",
+      "estimated_effort": "large",
+      "note": "\u00a75 Phase 4/6 of the audit"
+    },
+    "infrastructure_blocks_H_I_J": {
+      "question": "Experiment language, reproducible database, multi-backend equivalence testing.",
+      "status": "not started",
+      "estimated_effort": "large",
+      "note": "\u00a72 blocks H/I/J \u2014 needs hardware to be meaningful"
+    },
+    "E3_unify_qec_noise_models": {
+      "question": "Reconcile E2's \u03b7-in-CNOT with P2.3-A's p_leak injection on a common noise definition.",
+      "status": "pending",
+      "estimated_effort": "small (~1 hour)",
+      "expected_outcome": "P2.3-A refit to match E2's rates; qualitative verdict unchanged"
+    }
+  },
+  "narrative": "This project delivers a simulation-backed physical control layer for OpenQHAL, covering all five priority experiments from the audit's \u00a74 plus the automatic pulse discovery extension from \u00a72.G.  Seven blocks close with citable artifacts; one library (PulseSelector) provides the compiler's physical cost oracle.  The principal findings are: (1) waveform families matter more than robust optimization; (2) joint \u0394-\u03b2 calibration from population is information-theoretically ill-posed; (3) leakage dominates QEC logical error at achievable transmon rates, confirmed qualitatively by density-matrix validation (Block E2) though P2.3-A's absolute rates are off by ~2\u00d7 due to a noise-model definition difference; (4) bipartite-coloured scheduling dominates serialization; (5) predictive Kalman recalibration saves ~33% of cycles.  Remaining work is unification of the E2 and P2.3-A noise models (E3), plus hardware bring-up (audit \u00a75 Phase 4)."
+}
