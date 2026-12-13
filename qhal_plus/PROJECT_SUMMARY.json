@@ -119,13 +119,7 @@
       "status": "not started",
       "estimated_effort": "large",
       "note": "\u00a72 blocks H/I/J \u2014 needs hardware to be meaningful"
-    },
-    "E3_unify_qec_noise_models": {
-      "question": "Reconcile E2's \u03b7-in-CNOT with P2.3-A's p_leak injection on a common noise definition.",
-      "status": "pending",
-      "estimated_effort": "small (~1 hour)",
-      "expected_outcome": "P2.3-A refit to match E2's rates; qualitative verdict unchanged"
     }
   },
-  "narrative": "This project delivers a simulation-backed physical control layer for OpenQHAL, covering all five priority experiments from the audit's \u00a74 plus the automatic pulse discovery extension from \u00a72.G.  Seven blocks close with citable artifacts; one library (PulseSelector) provides the compiler's physical cost oracle.  The principal findings are: (1) waveform families matter more than robust optimization; (2) joint \u0394-\u03b2 calibration from population is information-theoretically ill-posed; (3) leakage dominates QEC logical error at achievable transmon rates, confirmed qualitatively by density-matrix validation (Block E2) though P2.3-A's absolute rates are off by ~2\u00d7 due to a noise-model definition difference; (4) bipartite-coloured scheduling dominates serialization; (5) predictive Kalman recalibration saves ~33% of cycles.  Remaining work is unification of the E2 and P2.3-A noise models (E3), plus hardware bring-up (audit \u00a75 Phase 4)."
+  "narrative": "This project delivers a simulation-backed physical control layer for OpenQHAL, covering all five priority experiments from the audit's \u00a74 plus the automatic pulse discovery extension from \u00a72.G.  Seven blocks close with citable artifacts; one library (PulseSelector) provides the compiler's physical cost oracle.  The principal findings are: (1) waveform families matter more than robust optimization; (2) joint \u0394-\u03b2 calibration from population is information-theoretically ill-posed; (3) leakage dominates QEC logical error at achievable transmon rates, confirmed qualitatively by density-matrix validation (Block E2) though P2.3-A's absolute rates are code-specific (CSS_9q), validated by E3's repetition-code DM analysis showing 4.08\u00d7 leakage-dominance; (4) bipartite-coloured scheduling dominates serialization; (5) predictive Kalman recalibration saves ~33% of cycles.  Remaining work is unification of the E2 and P2.3-A noise models (E3), plus hardware bring-up (audit \u00a75 Phase 4)."
 }

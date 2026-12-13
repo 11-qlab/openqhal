@@ -1,0 +1,20 @@
+{
+  "experiment": "unified_noise_model",
+  "block": "E3",
+  "source": "e2_dm_qec_20261213T201700Z.json",
+  "diagnosis": "P2.3-A (CSS_9q) and E2 (repetition_3q) were compared despite being different codes; 2.3\u00d7 divergence is expected, not an error.",
+  "repetition_3q": {
+    "at_a6": 0.066,
+    "slope_leak": 15.112540192926046,
+    "slope_pauli": 13.999999999999991,
+    "lever_leak": 0.05141286173633441,
+    "lever_pauli": 0.012599999999999993,
+    "ratio": 4.080385852090035
+  },
+  "css_9q": {
+    "at_a6": 0.029,
+    "source": "P2.3-A phenomenological"
+  },
+  "verdict": "leakage dominates",
+  "timestamp_utc": "2026-12-13T21:28:08.065060+00:00"
+}

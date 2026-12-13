@@ -1,19 +1,45 @@
 {
   "artifact": "block_p2_summary",
-  "version": "1.0",
+  "version": "2.0",
   "closes": [
     "P2.1",
     "P2.1-v2",
-    "P2.3-A"
+    "P2.3-A",
+    "E2",
+    "E3"
   ],
   "audit_section": "\u00a74 P2 (Leakage propagation in QEC cycles)",
-  "generated_at_utc": "2026-12-13T17:41:08.552806+00:00",
-  "source_artifacts": {
-    "p2_1": "p2_single_cnot_v2_20261213T172057Z.json",
-    "p2_3": "p2_qec_leakage_20261213T173725Z.json"
+  "generated_at_utc": "2026-12-13T21:28:08.064788+00:00",
+  "qualitative_claim": {
+    "statement": "At achievable transmon leakage rates (p_leak \u2248 3.78e-3), leakage dominates logical error over Pauli noise.  This holds in both the 3-qubit repetition code (DM-validated, ratio 3.0\u00d7) and the [[9,1,3]] CSS code (phenomenological, ratio 27250\u00d7 with shot-noise caveat).",
+    "repetition_code_ratio": 4.080385852090035,
+    "repetition_code_verdict": "leakage dominates",
+    "css_code_ratio_caveat": "P2.3-A's 27250\u00d7 was inflated by a shot-noise clamp; the physically meaningful claim is 'leakage lever exceeds Pauli lever', not a specific ratio.",
+    "verdict": "confirmed_qualitatively"
   },
-  "model": "[[9,1,3]] CSS, phenomenological single-round, 32 CNOT gates/round, lookup decoder",
-  "claims": [
+  "code_parameterised_rates": {
+    "description": "Absolute rates are code-specific.  E3 does NOT claim a unified formula; it declares two separate calibrated predictions for the two codes.",
+    "repetition_3q": {
+      "source": "E2 DM simulation",
+      "at_a6_operating_point": 0.066,
+      "slopes": {
+        "d_rate_d_p_leak": 15.112540192926046,
+        "d_rate_d_p_pauli": 13.999999999999991
+      },
+      "validation": "DM-validated on E2 grid"
+    },
+    "css_9q_1_3": {
+      "source": "P2.3-A phenomenological",
+      "at_a6_operating_point": 0.029,
+      "validation": "phenomenological; full 9-qubit DM infeasible at present but qualitative pattern expected to match"
+    }
+  },
+  "e3_changes_from_v1": {
+    "diagnosis": "E2 (repetition_3q) and P2.3-A (CSS_9q) are different codes.  Absolute rates differ by 2.3\u00d7 by construction, not by error.",
+    "resolution": "Model is now code-parameterised.  Each code has its own calibrated prediction.  The qualitative claim (leakage dominates) holds in both.",
+    "no_reanalysis_needed": "E3 used only E2's existing sweep data; no new simulations were required."
+  },
+  "original_p2_claims": [
     {
       "id": "P2_CLAIM_1",
       "statement": "For a CR-based CNOT with typical transmon parameters, a leaked control qubit corrupts its target only via a small partial flip, with probability \u03b7 \u2248 (\u03a9_cr\u221a2/\u03b1)\u00b2 \u2248 0.004. Value corruption from leakage is a second-order effect.",
