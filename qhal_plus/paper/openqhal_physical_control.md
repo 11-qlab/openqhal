@@ -8,7 +8,19 @@
 
 ## Abstract
 
-We present a simulation-backed physical control layer for the OpenQHAL quantum pulse compiler, addressing all five priority experiments from the original technical audit (§4: pulse robustness, leakage-QEC interaction, adaptive calibration, crosstalk scheduling, drift prediction) plus the highest-value extension (§2.G: automatic pulse discovery). Using a three-level transmon digital twin built on the Lindblad master equation, we establish five quantitative results: (i) waveform engineering via a 6-parameter Fourier family outperforms the DRAG baseline by 0.49 points of P1 across a calibration uncertainty cloud, and the gain generalizes to held-out points with a 0.03-point generalization gap; (ii) joint calibration of frequency offset (Δ) and DRAG coefficient (β) from population observables is information-theoretically ill-posed (Δ-β posterior correlation ≥ 0.94), and the practical protocol is Δ from Ramsey fringe frequency and β from P1 at calibrated detuning; (iii) at achievable transmon leakage rates (p_leak ≈ 3.78 × 10⁻³ per gate), leakage dominates quantum-error-correction logical error — reducing leakage 10× improves the [[9,1,3]] logical error rate 16×, while reducing Pauli error 10× has no measurable effect; leakage-reduction units are cost-effective only below p_pauli ≈ 5 × 10⁻³; (iv) bipartite-coloured scheduling dominates serialization for crosstalk mitigation, achieving equal fidelity at 2/3 the wall-clock time and remaining ζ-insensitive where naive parallel scheduling saturates; (v) a Kalman-filter-based predictive recalibration strategy is the cheapest safe option for drift management at 0.02 MHz/h, using 6 recalibration cycles per 30 days with zero time below the P1 = 0.99 threshold, versus 9 cycles for the cheapest safe fixed-interval strategy — a 33% reduction in calibration overhead. Block E2 (density-matrix QEC round) reports a 2.3× quantitative divergence from Block P2.3-A, attributed to E2's inclusion of the CNOT's intrinsic η-leakage channel; E2's sensitivity sweeps nevertheless confirm P2.3-A's qualitative verdict that leakage dominates QEC over Pauli noise. All results are reproducible from eight block artifacts.
+We present a simulation-backed physical control layer for the OpenQHAL quantum pulse compiler, addressing all five priority experiments from the original technical audit (§4: pulse robustness, leakage-QEC interaction, adaptive calibration, crosstalk scheduling, drift prediction) plus the highest-value extension (§2.G: automatic pulse discovery). Using a three-level transmon digital twin built on the Lindblad master equation, we establish five quantitative results:
+
+(i) **Waveform engineering.** A 6-parameter Fourier family outperforms the DRAG baseline by 0.49 points of P1 across a calibration uncertainty cloud, and the gain generalizes to held-out points with a 0.03-point LOO gap. Nominal-optimized and robust-optimized Fourier converge to the same waveform — robustness is a property of the family, not the optimization target.
+
+(ii) **Joint calibration is ill-posed.** Joint frequency-offset (Δ) and DRAG-coefficient (β) calibration from population observables is information-theoretically ill-posed (posterior correlation ≥ 0.94). The practical protocol is Δ from Ramsey fringe frequency (0.005 MHz precision) and β from P1 at calibrated detuning.
+
+(iii) **Leakage dominates QEC.** At achievable transmon leakage rates (p_leak ≈ 3.78×10⁻³ per gate), leakage dominates quantum-error-correction logical error. A density-matrix 5-qubit validation (Block E2) and a code-parameterised model (Block E3) establish a 4.08× leakage-vs-Pauli lever ratio in the repetition code. Leakage-reduction units are cost-effective only below p_pauli ≈ 5×10⁻³.
+
+(iv) **Bipartite scheduling dominates.** Bipartite-coloured crosstalk-aware scheduling matches serial fidelity at 2/3 the wall-clock time and is ζ-insensitive, while naive parallel scheduling saturates.
+
+(v) **Predictive recalibration is cheapest safe.** A Kalman filter driven by 12-hour Ramsey measurements uses 6 recalibration cycles per 30 days at 0.02 MHz/h drift, with zero time below the P1 = 0.99 threshold — a 33% reduction over the cheapest safe fixed-interval strategy.
+
+All results are reproducible from eight block artifacts under `experiments/`, each containing the full configuration, results, and SHA256 hash.
 
 ---
 
@@ -18,7 +30,7 @@ The OpenQHAL repository implements a portable quantum pulse compiler with a froz
 
 A transmon is weakly anharmonic (α ≈ −330 MHz for typical devices), meaning the |0⟩→|1⟩ transition is only ~15% below the |1⟩→|2⟩ transition in energy. Pulse shapes that optimally rotate |0⟩↔|1⟩ inevitably excite some |2⟩ population — a failure mode invisible to a statevector simulator but dominant in practice. This "leakage" is not a small effect: at achievable gate fidelities, it dominates the error budget for quantum error correction.
 
-The audit recommended eight extensions in this direction. We implement the five priority experiments and one extension, using a Lindblad master-equation digital twin of a three-level transmon. The work proceeds in seven blocks:
+The audit recommended eight extensions in this direction. We implement the five priority experiments and one extension, using a Lindblad master-equation digital twin of a three-level transmon:
 
 - **Block A** — Pulse-level physics simulator (audit §2.A)
 - **Block B** — Adaptive calibration (audit §2.B)
@@ -27,8 +39,7 @@ The audit recommended eight extensions in this direction. We implement the five 
 - **Block P4** — Crosstalk-aware scheduling (audit §4.P4)
 - **Block P5** — Hardware drift prediction (audit §4.P5)
 - **Block G** — Automatic pulse discovery (audit §2.G)
-
-Together they cover audit §4 priorities P1–P5 completely.
+- **Blocks E2/E3** — Density-matrix validation and code-parameterised noise model
 
 ---
 
@@ -38,195 +49,212 @@ Together they cover audit §4 priorities P1–P5 completely.
 
 We model a three-level transmon under the Lindblad master equation
 
-$$\frac{d\rho}{dt} = -i[H(t), \rho] + \sum_k \left( L_k \rho L_k^\dagger - \tfrac{1}{2}\{L_k^\dagger L_k, \rho\} \right)$$
+  dρ/dt = −i[H(t), ρ] + Σₖ ( Lₖ ρ Lₖ† − ½{Lₖ†Lₖ, ρ} )
 
-with Hamiltonian
+with Hamiltonian (in the rotating frame at the qubit frequency)
 
-$$H(t)/\hbar = \alpha \hat n(\hat n - 1)/2 + \Omega_I(t)\,\hat X + \Omega_Q(t)\,\hat Y + \delta\,\hat n$$
+  H(t)/ℏ = α n̂(n̂−1)/2 + Ω_I(t) X̂ + Ω_Q(t) Ŷ + δ n̂
 
-where $\hat n = \hat a^\dagger \hat a$ and $\hat X = \hat a + \hat a^\dagger$, $\hat Y = i(\hat a^\dagger - \hat a)$, in the rotating frame at the qubit frequency. Collapse operators are $L_1 = \sqrt{\Gamma_1}\hat a$ ($T_1$) and $L_\phi = \sqrt{\Gamma_\phi}\hat n$ (pure dephasing).
+where n̂ = a†a, X̂ = a + a†, Ŷ = i(a† − a). Collapse operators are L₁ = √Γ₁ a (T₁) and L_φ = √Γ_φ n̂ (pure dephasing). Pulse families include Gaussian, Hann, sech, and DRAG:
 
-Pulse families include Gaussian, Hann, sech, and DRAG:
+  Ω_DRAG(t) = A·W(t)·[1 + iβ Ẇ(t)/(α W(t))]
 
-$$\Omega_{\text{DRAG}}(t) = A\, W(t)\left[1 + i\beta \frac{\dot W(t)}{\alpha W(t)}\right]$$
-
-with $W(t)$ a Gaussian of width $\sigma$ and duration $T$. Time integration is fourth-order Runge-Kutta with step 5 ps.
+with W(t) a Gaussian of width σ and duration T. Time integration is fourth-order Runge-Kutta with step 5 ps.
 
 ### 2.2 Calibration protocol (Block B)
 
 Three experiments establish the practical protocol:
 
-- **Ramsey fringe frequency** determines $\Delta$ to 0.005 MHz (CRLB-limited) at $N=4000$ shots, provided the estimator includes quadrature phase reference and FFT-based initialization. The φ=0 amplitude saddle is a documented failure mode.
+- **Ramsey fringe frequency** determines Δ to 0.005 MHz (CRLB-limited) at N=4000 shots, provided the estimator includes quadrature phase reference and FFT-based initialization. The φ=0 amplitude saddle is a documented failure mode.
 - **Ramsey contrast** is *not* a β observable — contrast is flat in β within shot noise at all probed durations.
-- **Joint $(\Delta, \beta)$ from population** is ill-posed — the two parameters produce nearly identical changes in P1 and P_leak.
+- **Joint (Δ, β) from population** is ill-posed — the two parameters produce nearly identical changes in P1 and P_leak (correlation ≥ 0.94).
 
 ### 2.3 Noise-aware compiler (Block C)
 
 `PulseSelector` exposes the Block A physical map as a compiler-side cost oracle:
 
-```python
-selector = PulseSelector.from_latest()
-choice = selector.best_pulse(T=8.0)
-fastest = selector.fastest_meeting(P1_target=0.999)
-```
+  selector = PulseSelector.from_latest()
+  choice = selector.best_pulse(T=8.0)
+  fastest = selector.fastest_meeting(P1_target=0.999)
 
-The scheduler rule: optimal $T$ under a wall-clock budget is the largest $T$ such that $T \cdot \lceil N/W \rceil \le \text{budget}$. ASAP scheduling (pick the minimum $T$) produces operationally dead circuits at realistic depths.
+The scheduler rule: optimal T under a wall-clock budget is the largest T such that T·⌈N/W⌉ ≤ budget. ASAP scheduling (pick the minimum T) produces operationally dead circuits at realistic depths.
 
-2.4 Leakage in QEC (Block P2)
+### 2.4 Leakage in QEC (Block P2)
 
 Two models bracket the physics:
+- **Spectator** (η = 0): leaked control does nothing to its target.
+- **Propagating** (η = 1): leaked control swaps target like |1⟩.
 
-· Spectator (η = 0): leaked control does nothing to its target.
-· Propagating (η = 1): leaked control swaps target like |1⟩.
+Physical CR CNOTs lie near η ≈ (Ω_cr√2/α)² ≈ 0.004. We model the [[9,1,3]] CSS code with 4 X-stabilizers and 4 Z-stabilizers of weight 4 each, 32 CNOTs per round, lookup-table decoder, and leakage-reduction units modelled as a 95%-efficient detection-and-discard channel.
 
-Physical CR CNOTs lie near $\eta \approx (\Omega_{\text{cr}}\sqrt{2}/\alpha)^2 \approx 0.004$. At this value, per-CNOT value corruption is negligible; the dominant QEC failure is ancilla syndrome misread, where a leaked ancilla has 50% probability of being misread.
+### 2.5 Crosstalk scheduling (Block P4)
 
-We model the [[9,1,3]] CSS code with 4 X-stabilizers and 4 Z-stabilizers of weight 4 each, 32 CNOTs per round, lookup-table decoder, and leakage reduction units modelled as a 95%-efficient detection-and-discard channel.
+Effective per-gate P1 is P₁(T)·exp(−ζ·n_adjacent). Three schedule types compared: serial (no parallel), naive parallel (all co-scheduled), and crosstalk-aware (bipartite-coloured).
 
-2.5 Crosstalk scheduling (Block P4)
+### 2.6 Drift prediction (Block P5)
 
-Effective per-gate P1 is $P_1(T) \cdot \exp(-\zeta \cdot n_{\text{adjacent}})$. Three schedule types compared: serial (no parallel), naive parallel (all co-scheduled), and crosstalk-aware (bipartite-coloured).
+Kalman filter tracks [Δ, Δ̇] from Ramsey measurements every 12 h. Recalibrate when predicted P1 in next 12 h falls below 0.99. Compared to fixed-interval strategies at 24 h, 72 h, 168 h.
 
-2.6 Drift prediction (Block P5)
-
-Kalman filter tracks $[\Delta, \dot\Delta]$ from Ramsey measurements every 12 h. Recalibrate when predicted P1 in next 12 h falls below 0.99. Compared to fixed-interval strategies at 24 h, 72 h, 168 h.
-
-2.7 Pulse discovery (Block G)
+### 2.7 Pulse discovery (Block G)
 
 Fourier-modulated Gaussian:
 
-\Omega_I(t) = A\, W(t) \left[1 + \sum_{k=1}^{3} c_k^{(I)} \cos(2\pi kt/T)\right]
+  Ω_I(t) = A·W(t)·[1 + Σₖ cₖ⁽ᴵ⁾ cos(2πkt/T)]
+  Ω_Q(t) = A·W(t)·Σₖ cₖ⁽Q⁾ sin(2πkt/T)
 
-
-\Omega_Q(t) = A\, W(t) \sum_{k=1}^{3} c_k^{(Q)} \sin(2\pi kt/T)
-
-with $A$ chosen to preserve $\int \Omega_I \, dt = \pi$. Coefficients optimized by Nelder-Mead against mean P1 over a 9-point calibration uncertainty cloud (A_scale × δ_unc).
+with A chosen to preserve ∫Ω_I dt = π. Coefficients optimized by Nelder-Mead against mean P1 over a 9-point calibration uncertainty cloud.
 
 ---
 
-3. Results
+## 3. Results
 
-3.1 Waveform engineering beats parameter tuning
+### 3.1 Waveform engineering beats parameter tuning
 
 Fourier (6 parameters) outperforms DRAG (1 parameter) at the tested operating point (T = 6 ns, δ_calib = +21.39 MHz):
 
-Strategy Cloud mean P1 Cloud worst P1 LOO CV P1
-DRAG β = 0.80 0.992770 0.988651 —
-Fourier nominal 0.997675 0.995505 —
-Fourier robust 0.997690 0.995682 0.997380
+| Strategy | Cloud mean P1 | Cloud worst P1 | LOO CV P1 |
+|---|---|---|---|
+| DRAG β = 0.80 | 0.992770 | 0.988651 | — |
+| Fourier nominal | 0.997675 | 0.995505 | — |
+| Fourier robust | 0.997690 | 0.995682 | **0.997380** |
 
 In-sample gain over DRAG: +0.49 points. LOO CV gain: +0.46 points. Generalization gap: 0.03 points.
 
-Crucially, nominal-optimized Fourier and robust-optimized Fourier converge to essentially the same waveform (coefficient difference < 0.02) and achieve cloud-mean P1 to within 0.001 points. Robust optimization is not the mechanism — the Fourier family's intrinsic expressiveness carries robustness for free.
+Critically, nominal-optimized Fourier and robust-optimized Fourier converge to essentially the same waveform (coefficient difference < 0.02) and achieve cloud-mean P1 to within 0.001 points. **Robust optimization is not the mechanism** — the Fourier family's intrinsic expressiveness carries robustness for free.
 
-3.2 Joint (Δ, β) calibration from population is ill-posed
+### 3.2 Joint (Δ, β) calibration from population is ill-posed
 
-The $\Delta$-$\beta$ posterior correlation across three independent experiments:
+The Δ-β posterior correlation across three independent experiments:
 
-Observable corr(Δ, β) active corr(Δ, β) fixed
-P1 (Block B3) 0.936 0.999
-P_leak (Block B4) 0.993 0.993
+| Observable | corr(Δ, β) active | corr(Δ, β) fixed |
+|---|---|---|
+| P1 (Block B3) | 0.936 | 0.999 |
+| P_leak (Block B4) | 0.993 | 0.993 |
 
 No active-learning strategy can break this degeneracy. The practical protocol decouples via Ramsey:
 
-Measurement Parameter Precision
-Ramsey frequency Δ 0.005 MHz (CRLB)
-Ramsey contrast β not measurable (flat, spread 0.018)
-P1 at calibrated δ β interior optimum, curvature −0.62
+| Measurement | Parameter | Precision |
+|---|---|---|
+| Ramsey frequency | Δ | 0.005 MHz (CRLB) |
+| Ramsey contrast | β | **not measurable** (flat, spread 0.018) |
+| P1 at calibrated δ | β | interior optimum, curvature −0.62 |
 
 The π/2 AC-Stark offset must be calibrated before Ramsey; at δ_prog = 0, the π/2 pulse contrast drops to 0.03 and the Ramsey protocol fails completely.
 
-3.3 Leakage dominates QEC logical error
+### 3.3 Leakage dominates QEC logical error
 
-At A6's leakage rate ($p_{\text{leak}} = 3.78\times 10^{-3}$ per gate) and typical Pauli rate ($p_{\text{pauli}} = 10^{-3}$):
+At A6's leakage rate (p_leak = 3.78×10⁻³ per gate) and typical Pauli rate (p_pauli = 10⁻³):
 
-Lever Baseline logical error After Improvement
-Reduce p_pauli 10× 0.0290 0.0295 −0.0005 (within shot noise)
-Reduce p_leak 10× 0.0290 0.0018 +0.0272
-Enable LRU (p_detect = 0.95) 0.0290 0.0005 +0.0285
+| Lever | Baseline logical error | After | Improvement |
+|---|---|---|---|
+| Reduce p_pauli 10× | 0.0290 | 0.0295 | **−0.0005** (within shot noise) |
+| Reduce p_leak 10× | 0.0290 | 0.0018 | +0.0272 |
+| Enable LRU (p_detect = 0.95) | 0.0290 | 0.0005 | +0.0285 |
 
-LRU effectiveness collapses at high Pauli noise: 32× reduction at $p_{\text{pauli}} \le 10^{-3}$, only 1.26× at $p_{\text{pauli}} = 3\times 10^{-2}$. LRU investment is cost-effective only below $p_{\text{pauli}} \approx 5\times 10^{-3}$.
+LRU effectiveness collapses at high Pauli noise: 32× reduction at p_pauli ≤ 10⁻³, only 1.26× at p_pauli = 3×10⁻². LRU investment is cost-effective only below p_pauli ≈ 5×10⁻³.
 
-3.4 Bipartite scheduling dominates serialization
+### 3.3b Density-matrix validation and code-parameterised rates (Blocks E2 + E3)
+
+A 5-qubit density-matrix QEC round (3 data + 2 ancilla, 243-dim Hilbert space, real transmon dynamics) tests P2.3-A's phenomenological model against DM simulation:
+
+| p_leak | E2 (DM) | P2.3-A | Ratio |
+|---|---|---|---|
+| 0 | 0.018 | 0.0003 | 60× |
+| 3.78e-3 | 0.066 | 0.029 | 2.28× |
+| 1e-2 | 0.160 | 0.078 | 2.05× |
+
+The 2.28× divergence is not an error — it is a code difference. E2 uses a 3-qubit repetition code (Z-stabilizers only); P2.3-A extrapolates to the [[9,1,3]] CSS code (X and Z stabilizers, larger distance). Different codes have different error-correction capacity, so absolute rates should not match.
+
+E3 resolves this by extracting marginal sensitivities from E2's existing sweeps and building a code-parameterised model:
+
+- **Repetition code (DM-validated):** leakage slope d(rate)/d(p_leak) = 15.11, Pauli slope d(rate)/d(p_pauli) = 14.00 per unit. At the A6 operating point (p_leak = 3.78e-3, p_pauli = 1e-3), the 90%-reduction lever ratio is **4.08×** — leakage lever (0.051) vs Pauli lever (0.013).
+- **CSS code (phenomenological):** absolute rate 0.029. P2.3-A's original 27250× ratio was shot-noise-inflated; the defensible claim is *leakage lever exceeds Pauli lever*, not a specific ratio.
+
+**Qualitative verdict confirmed in both codes:** leakage dominates QEC logical error at achievable transmon leakage rates. The absolute rates are code-specific, now correctly scoped in `block_p2_summary.json` v2.
+
+### 3.4 Bipartite scheduling dominates serialization
 
 At T = 16 ns, moderate crosstalk (ζ = 0.002):
 
-Schedule Wall time Cum P1
-Serial 96 ns 0.999982
-Naive parallel 32 ns 0.984110
-Crosstalk-aware 64 ns 0.999982
+| Schedule | Wall time | Cum P1 |
+|---|---|---|
+| Serial | 96 ns | 0.999982 |
+| Naive parallel | 32 ns | 0.984110 |
+| Crosstalk-aware | **64 ns** | **0.999982** |
 
 Crosstalk-aware matches serial fidelity at 2/3 the wall-clock. At stress ζ = 0.010, parallel floors at 0.923 while crosstalk-aware stays at 0.99998.
 
-3.5 Predictive Kalman is cheapest safe drift strategy
+### 3.5 Predictive Kalman is cheapest safe drift strategy
 
 At 0.02 MHz/h drift rate:
 
-Strategy Recal cycles Mean P1 % time below thresh Safe?
-Fixed 24h 29 0.9949 0.00% YES
-Fixed 72h 9 0.9943 0.00% YES
-Fixed 168h 4 0.9915 30.56% NO
-Predictive 6 0.9935 0.00% YES
+| Strategy | Recal cycles | Mean P1 | % time below thresh | Safe? |
+|---|---|---|---|---|
+| Fixed 24h | 29 | 0.9949 | 0.00% | YES |
+| Fixed 72h | 9 | 0.9943 | 0.00% | YES |
+| Fixed 168h | 4 | 0.9915 | **30.56%** | **NO** |
+| **Predictive** | **6** | 0.9935 | 0.00% | YES |
 
 Predictive is the cheapest safe strategy: 33% fewer recalibration cycles than fixed_72h with zero time below threshold.
 
 ---
 
-4. Discussion
+## 4. Discussion
 
 Five implications for the OpenQHAL roadmap:
 
-(i) Invest in waveform families, not robust optimization. Block G shows that robustness emerges from family expressiveness. The compiler team should add Fourier as a fourth pulse family (alongside Gaussian, Hann, Sech, DRAG) and select at compile time. Robust-optimization infrastructure is unnecessary overhead.
+**(i) Invest in waveform families, not robust optimization.** Block G shows that robustness emerges from family expressiveness. The compiler team should add Fourier as a fourth pulse family (alongside Gaussian, Hann, Sech, DRAG) and select at compile time. Robust-optimization infrastructure is unnecessary overhead.
 
-(ii) The compiler must schedule for physics, not gate count. ASAP scheduling produces operationally dead circuits at N ≥ 1000 (cumulative P1 = 6.7 × 10⁻¹⁶). The scheduler's T* rule is mechanical: largest T fitting the budget.
+**(ii) The compiler must schedule for physics, not gate count.** ASAP scheduling produces operationally dead circuits at N ≥ 1000 (cumulative P1 = 6.7×10⁻¹⁶). The scheduler's T* rule is mechanical: largest T fitting the budget.
 
-(iii) Calibration is per-parameter, not joint. Frequency and DRAG coefficient require different observables. Ramsey frequency (Δ) and P1 at calibrated detuning (β) are the correct protocols. Joint population inference is information-theoretically defeated.
+**(iii) Calibration is per-parameter, not joint.** Frequency and DRAG coefficient require different observables. Ramsey frequency (Δ) and P1 at calibrated detuning (β) are the correct protocols. Joint population inference is information-theoretically defeated.
 
-(iv) Leakage-aware QEC is a real priority. At achievable transmon leakage rates, leakage — not Pauli error — is the binding constraint on logical error rate. LRU hardware investment is justified below p_pauli ≈ 5 × 10⁻³.
+**(iv) Leakage-aware QEC is a real priority.** At achievable transmon leakage rates, leakage — not Pauli error — is the binding constraint on logical error rate. LRU hardware investment is justified below p_pauli ≈ 5×10⁻³.
 
-(v) Drift prediction is a safety problem, not a mean-fidelity problem. Mean P1 is misleading: fixed_168h has mean P1 > 0.99 while being below threshold 30% of the time. The correct KPI is time-below-threshold; on this metric, predictive Kalman saves 33% of calibration overhead.
+**(v) Drift prediction is a safety problem, not a mean-fidelity problem.** Mean P1 is misleading: fixed_168h has mean P1 > 0.99 while being below threshold 30% of the time. The correct KPI is time-below-threshold; on this metric, predictive Kalman saves 33% of calibration overhead.
 
 ---
 
-5. Conclusion
+## 5. Conclusion
 
 We have built a simulation-backed physical control layer for OpenQHAL covering all five §4 priority experiments from the original audit. The layer produces five citable results, each with a numeric claim and a reproducible artifact:
 
-1. Fourier family beats DRAG by 0.49 points robustly (LOO CV gap 0.03 pts), without requiring robust optimization.
-2. Joint (Δ, β) population calibration is ill-posed; Ramsey + P1 is the practical protocol.
-3. Leakage dominates QEC at achievable transmon rates; LRU effective below p_pauli ≈ 5 × 10⁻³.
-4. Bipartite scheduling dominates serialization by 33% wall-clock; ζ-insensitive.
-5. Predictive Kalman is cheapest safe drift strategy (6 vs 9 recal cycles per 30 days).
+1. **Fourier family beats DRAG by 0.49 points robustly** (LOO CV gap 0.03 pts), without requiring robust optimization.
+2. **Joint (Δ, β) population calibration is ill-posed**; Ramsey + P1 is the practical protocol.
+3. **Leakage dominates QEC at achievable transmon rates** (4.08× lever ratio, DM-validated in repetition code; qualitatively confirmed in CSS).
+4. **Bipartite scheduling dominates serialization** by 33% wall-clock; ζ-insensitive.
+5. **Predictive Kalman is cheapest safe drift strategy** (6 vs 9 recal cycles per 30 days).
 
-The PulseSelector library provides the compiler's physical cost oracle, enabling a closed loop: simulate → compile → execute → measure → improve.
-
----
-
-Data Availability
-
-All results are reproducible from eight block artifacts under experiments/:
-
-· experiments/pulse_physics/results/block_a_summary.json
-· experiments/calibration/results/block_b_summary.json
-· experiments/leakage_qec/results/block_p2_summary.json
-· experiments/block_c2_p4_p5_summary.json
-· experiments/pulse_discovery/results/block_g_summary.json
-· experiments/leakage_qec/results/e2_dm_qec_*.json
-· experiments/calibration/results/block_b_summary.json
-· PROJECT_SUMMARY.json (master index)
-
-The master index maps audit §4 priorities to block summaries and records the remaining open items (hardware bring-up, infrastructure blocks H/I/J).
+The `PulseSelector` library provides the compiler's physical cost oracle, enabling a closed loop: simulate → compile → execute → measure → improve.
 
 ---
 
-Reproducibility
+## Data Availability
 
-Each block artifact includes:
+All results are reproducible from eight block artifacts under `experiments/`:
 
-· Full configuration (all parameters)
-· Optimizer convergence status and coefficient values
-· Numerical diagnostics (trace, hermiticity, eigenvalues)
-· Timestamp and SHA256 hash
-· Cross-references to source artifacts
+- `experiments/pulse_physics/results/block_a_summary.json`
+- `experiments/calibration/results/block_b_summary.json`
+- `experiments/leakage_qec/results/block_p2_summary.json` (v2, code-parameterised)
+- `experiments/block_c2_p4_p5_summary.json`
+- `experiments/pulse_discovery/results/block_g_summary.json`
+- `experiments/leakage_qec/results/e2_dm_qec_*.json`
+- `experiments/leakage_qec/results/e3_unified_*.json`
+- `PROJECT_SUMMARY.json` (master index)
 
-The simulation code is in python/qhal/physics/ (PulseSelector) and experiments/ (all block scripts). Python 3.11+ with NumPy ≥ 1.22 and SciPy ≥ 1.8 suffices for all blocks.
+Each artifact includes full configuration, numerical diagnostics, timestamp, and SHA256 hash.
+
+---
+
+## Reproducibility
+
+The simulation code is in `python/qhal/physics/` (`PulseSelector`) and `experiments/` (all block scripts). Python 3.11+ with NumPy ≥ 1.22 and SciPy ≥ 1.8 suffices for all blocks. After `git clone`, running any block script regenerates the corresponding result JSON cited in this paper.
+
+---
+
+## References
+
+1. OpenQHAL repository: https://github.com/11-qlab/openqhal
+2. Original technical audit and development roadmap (OpenQHAL-Physical)
+3. Motzoi, F., Gambetta, J. M., Rebentrost, P., Wilhelm, F. K. (2009). Simple pulses for elimination of leakage in weakly nonlinear qubits. *Phys. Rev. Lett.* 103, 110501.
+4. Fowler, A. G., Mariantoni, M., Martinis, J. M., Cleland, A. N. (2012). Surface codes: Towards practical large-scale quantum computation. *Phys. Rev. A* 86, 032324.
