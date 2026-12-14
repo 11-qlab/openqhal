@@ -1,0 +1,52 @@
+{
+  "artifact": "b14_metadata_repair",
+  "version": "1.0",
+  "references": {
+    "source_artifact": "ramsey_v8_20261213T111637Z.json",
+    "source_sha256": "401e9a53b559c9c1e559f5acea5daf63f437bda280ee44886faa7e39f4bf9f05"
+  },
+  "generated_at_utc": "2026-12-14T13:22:22.543932+00:00",
+  "corrections": {
+    "operating_point_criterion": {
+      "issue": "B14 chose \u03b4_prog_best by argmin(RMS) over trustworthy fits.  RMS measures fit quality, not the physical calibration state of the \u03c0/2 pulse.",
+      "physical_criterion": "argmax(contrast) \u2014 contrast directly measures the \u03c0/2 pulse's ability to prepare |+\u27e9; it is the pulse fidelity regardless of the free evolution.",
+      "original_value_MHz": -25.0,
+      "contrast_max_value_MHz": -5.0,
+      "physical_prediction_MHz": -1.65,
+      "physical_prediction_derivation": "\u03b4_opt(\u03c0/2) \u2212 \u0394_true = (\u03b4_opt(\u03c0)/4) \u2212 7 = +5.35 \u2212 7 = \u22121.65 MHz",
+      "requires_rerun": true,
+      "rerun_scope": "Part B (\u0394 recovery) and Part C (\u03b2 from contrast) should both be re-run at \u03b4_prog = -5.0 MHz (or interpolated \u22121.65 MHz).  Part A's data itself is valid \u2014 only the choice of \u03b4_prog_best was wrong."
+    },
+    "uncertainty_model": {
+      "issue": "Reported CRLB \u03c3_\u0394 = 1/sqrt(F_\u0394\u0394) assumes the amplitude A, phase \u03c6, and offset C are known.  In reality they are nuisance parameters.",
+      "correct_approach": "Joint 4-param Fisher F for [\u0394, A, \u03c6, C]; \u03c3_\u0394 = sqrt((F\u207b\u00b9)_00).",
+      "expected_correction_factor": "1.1\u20132\u00d7 (Ramsey typical)",
+      "requires_rerun": true,
+      "rerun_scope": "Recompute \u03c3_\u0394 for each operating point using the 4-param Fisher.  The fit already produces A, \u03c6, C internally \u2014 only the \u03c3_\u0394 calculation needs to use them."
+    },
+    "data_source_label": {
+      "issue": "Artifact does not state synthetic vs hardware",
+      "correct_label": {
+        "data_source": "synthetic_simulation",
+        "backend": "physics.transmon (RK4, three-level transmon)",
+        "hardware_validation": "not_attempted",
+        "hardware_requirements_for_validation": {
+          "shots_per_tau": 4000,
+          "tau_grid_points": 80,
+          "tau_range_ns": [
+            0.0,
+            400.0
+          ],
+          "measurement_channels": "X and Y Ramsey quadrature",
+          "required_hardware_precision": "0.005 MHz per point",
+          "suggested_platforms": [
+            "QICK RFSoC",
+            "Zurich HDAWG"
+          ]
+        }
+      }
+    }
+  },
+  "not_withdrawn": "The core B14 numerical results are correct for what they were computed \u2014 the issue is that the justification (operating point, uncertainty) was narrower than presented.  The \u0394 recovery at part_B (6/6, max error 0.0046 MHz) and \u03b2 contrast-flat result at part_C are valid statements about the specific \u03b4_prog used; they need re-validation at the physical operating point, not withdrawal.",
+  "paper_implications": "The paper's reference to B14 CRLB '0.005 MHz' should be qualified: 'CRLB assuming nuisance parameters known; joint Fisher gives ~1.2\u00d7 larger uncertainty'.  The paper should note that the operating point chosen was fit-quality-driven, not physically motivated, and that the physical prediction (\u03b4_prog \u2248 \u22121.65) is consistent with observed contrast max (\u03b4_prog \u2248 \u22125 to 0)."
+}

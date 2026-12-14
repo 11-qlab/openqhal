@@ -170,5 +170,16 @@
       "G",
       "Shor_code_algebra"
     ]
+  },
+  "corrected_claims_2026_12_14": {
+    "P2_leakage_dominance": {
+      "old_claim": "leakage dominates QEC (4.08\u00d7 lever ratio)",
+      "corrected": "leakage and Pauli comparable (0.942\u00d7 lever ratio, Pauly marginally dominant)",
+      "reason": "E2 v2 corrected Kraus + Lindblad leakage",
+      "files": [
+        "block_p2_summary.json v3",
+        "e2_dm_qec_v2_*.json"
+      ]
+    }
   }
 }

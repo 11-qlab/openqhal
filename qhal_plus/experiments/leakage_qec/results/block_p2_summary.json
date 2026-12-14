@@ -1,45 +1,71 @@
 {
   "artifact": "block_p2_summary",
-  "version": "2.0",
+  "version": "3.0",
   "closes": [
     "P2.1",
     "P2.1-v2",
-    "P2.3-A",
-    "E2",
-    "E3"
+    "E2_v2",
+    "E3_v3"
   ],
   "audit_section": "\u00a74 P2 (Leakage propagation in QEC cycles)",
-  "generated_at_utc": "2026-12-13T21:28:08.064788+00:00",
-  "qualitative_claim": {
-    "statement": "At achievable transmon leakage rates (p_leak \u2248 3.78e-3), leakage dominates logical error over Pauli noise.  This holds in both the 3-qubit repetition code (DM-validated, ratio 3.0\u00d7) and the [[9,1,3]] CSS code (phenomenological, ratio 27250\u00d7 with shot-noise caveat).",
-    "repetition_code_ratio": 4.080385852090035,
-    "repetition_code_verdict": "leakage dominates",
-    "css_code_ratio_caveat": "P2.3-A's 27250\u00d7 was inflated by a shot-noise clamp; the physically meaningful claim is 'leakage lever exceeds Pauli lever', not a specific ratio.",
-    "verdict": "confirmed_qualitatively"
+  "generated_at_utc": "2026-12-14T13:22:01.145214+00:00",
+  "provenance": {
+    "e2_source": "e2_dm_qec_v2_20261214T114706Z.json",
+    "e3_script": "e3_v3_recompute.py",
+    "supersedes": [
+      "block_p2_summary.v1.json (withdrawn)",
+      "block_p2_summary.v2.json (withdrawn)"
+    ]
   },
-  "code_parameterised_rates": {
-    "description": "Absolute rates are code-specific.  E3 does NOT claim a unified formula; it declares two separate calibrated predictions for the two codes.",
-    "repetition_3q": {
-      "source": "E2 DM simulation",
-      "at_a6_operating_point": 0.066,
-      "slopes": {
-        "d_rate_d_p_leak": 15.112540192926046,
-        "d_rate_d_p_pauli": 13.999999999999991
-      },
-      "validation": "DM-validated on E2 grid"
+  "corrected_claim": {
+    "statement": "At A6's operating point (p_leak=3.78e-3, p_pauli=1e-3), leakage and Pauli noise contribute COMPARABLY to QEC logical error in the repetition code. Lever ratio (90%-reduction basis) = 0.942\u00d7 \u2014 Pauli marginally dominant. Leakage dominates only for p_leak \u2273 4.01e-03 at p_pauli=1e-3 (i.e. p_leak \u2273 4.0\u00d7p_pauli).",
+    "verdict": "comparable",
+    "dominance_statement": "leakage and Pauli contribute comparably to QEC logical error at A6's operating point; neither dominates",
+    "ratio": 0.9420790818248326,
+    "crossover_p_leak_MHz": 0.0040124020084153
+  },
+  "repetition_code_DM_validated": {
+    "source": "e2_dm_qec_v2_20261214T114706Z.json",
+    "n_qubits": 5,
+    "n_levels": 3,
+    "dim": 243,
+    "eta": 0.004,
+    "at_a6": 0.015400502440712916,
+    "slopes": {
+      "leakage_per_unit": 1.9647054809237594,
+      "pauli_per_unit": 7.883188217603039
     },
-    "css_9q_1_3": {
-      "source": "P2.3-A phenomenological",
-      "at_a6_operating_point": 0.029,
-      "validation": "phenomenological; full 9-qubit DM infeasible at present but qualitative pattern expected to match"
+    "levers": {
+      "leakage": 0.006683928046102629,
+      "pauli": 0.0070948693958427355,
+      "ratio": 0.9420790818248326
+    },
+    "sweeps": {
+      "p_leak": {
+        "0.0": 0.007962784905986333,
+        "0.001": 0.009938621203744865,
+        "0.00378": 0.015400502440712916,
+        "0.01": 0.02745793875946295
+      },
+      "p_pauli": {
+        "0.0": 0.007517314223109876,
+        "0.001": 0.015400502440712916,
+        "0.003": 0.03094851814270145,
+        "0.01": 0.08314492682219983
+      }
     }
   },
-  "e3_changes_from_v1": {
-    "diagnosis": "E2 (repetition_3q) and P2.3-A (CSS_9q) are different codes.  Absolute rates differ by 2.3\u00d7 by construction, not by error.",
-    "resolution": "Model is now code-parameterised.  Each code has its own calibrated prediction.  The qualitative claim (leakage dominates) holds in both.",
-    "no_reanalysis_needed": "E3 used only E2's existing sweep data; no new simulations were required."
+  "css_code_status": {
+    "status": "still_withdrawn",
+    "reason": "P2.3-A's CSS numbers were derived from the same wrong leakage model that inflated E2 v1.  A full 9-qubit DM simulation is computationally infeasible at present.  The CSS claim (27250\u00d7 leakage dominance) remains withdrawn pending a proper CSS DM simulation or an analytic derivation consistent with E2 v2's physics."
   },
-  "original_p2_claims": [
+  "what_changed_from_withdrawn_v1_and_v2": {
+    "v1_css_claim": "27250\u00d7 leakage dominance \u2014 WITHDRAWN",
+    "v2_repetition_claim": "4.08\u00d7 leakage dominance \u2014 WITHDRAWN",
+    "v3_repetition_claim": "0.942\u00d7 \u2014 comparable",
+    "root_cause": "v1 and v2 both used E2 v1's physics: (a) measurement Kraus operators that weren't a complete set, (b) stochastic |2\u27e9-projection leakage that moved |0\u27e9\u2192|2\u27e9 (unphysical).  The corrected E2 v2 uses complete Kraus M_0=diag(1,0,1/\u221a2), M_1=diag(0,1,1/\u221a2) and Lindblad L=\u221a(p_leak/T)|2\u27e9\u27e81| (physical |1\u27e9\u2192|2\u27e9 only).  Result: v2/v1 rate ratio 0.233; the 'leakage dominance' claim was 4.4\u00d7 inflated."
+  },
+  "original_claims_v1": [
     {
       "id": "P2_CLAIM_1",
       "statement": "For a CR-based CNOT with typical transmon parameters, a leaked control qubit corrupts its target only via a small partial flip, with probability \u03b7 \u2248 (\u03a9_cr\u221a2/\u03b1)\u00b2 \u2248 0.004. Value corruption from leakage is a second-order effect.",
@@ -67,40 +93,6 @@
         "add_lru": 0.0005,
         "pauli_lever_within_noise": true
       }
-    },
-    {
-      "id": "P2_CLAIM_4",
-      "statement": "LRU effectiveness collapses at high Pauli error rates. The LRU-to-baseline reduction factor drops from ~32\u00d7 at p_pauli \u2264 1e-3 to 1.26\u00d7 at p_pauli = 3e-2. This is a QEC-threshold signature: above p_pauli \u2248 1e-2, the decoder's Pauli-handling limit sets a floor that LRU cannot lower. Investment in LRU hardware is only cost-effective when p_pauli \u2272 5e-3.",
-      "evidence": {
-        "sweep_p_pauli": {
-          "0.0": {
-            "no_lru": 0.03225,
-            "with_lru": 0.001
-          },
-          "0.001": {
-            "no_lru": 0.027,
-            "with_lru": 0.00075
-          },
-          "0.003": {
-            "no_lru": 0.027,
-            "with_lru": 0.004
-          },
-          "0.01": {
-            "no_lru": 0.05375,
-            "with_lru": 0.019
-          },
-          "0.03": {
-            "no_lru": 0.14875,
-            "with_lru": 0.11825
-          }
-        },
-        "collapse_observed": "ratio 36x \u2192 1.26x"
-      }
     }
-  ],
-  "downstream_guidance": {
-    "pulse_engineering": "At A6 operating point, prioritise leakage reduction (DRAG \u03b2, Hann waveform, calibrated detuning) over Pauli gate-count reduction. Leverage A6/A8 waveform selection.",
-    "qec_hardware": "LRU worth building only if p_pauli \u2272 5e-3. Above that, standard gate-fidelity improvement is the dominant lever.",
-    "compiler": "Block C's cost oracle should include a leakage term (not just P1) when scheduling under QEC, because leakage is the dominant logical-error contributor at A6 rates."
-  }
+  ]
 }

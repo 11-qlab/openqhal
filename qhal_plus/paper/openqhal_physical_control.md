@@ -5,6 +5,8 @@
 **Deliverable:** Eight block summaries + `PulseSelector` library + simulation code
 
 
+> **Update (2026-12-14, later):** E2 v2 (corrected Kraus + Lindblad leakage) supersedes the E2 v1 validation. The corrected result shows leakage and Pauli are COMPARABLE at A6 rates (lever ratio 0.94×) — not the previously-claimed 4.08× leakage dominance. See §3.3 and §3.3b for the corrected numbers. C2 numeric P1/T* and P4/P5 hardware implications remain withdrawn.
+>
 > **⚠️ Withdrawn claims (2026-12-14).** Following external review, three
 > claim groups in this paper are **withdrawn pending correction**:
 >
@@ -170,7 +172,7 @@ No active-learning strategy can break this degeneracy. The practical protocol de
 
 The π/2 AC-Stark offset must be calibrated before Ramsey; at δ_prog = 0, the π/2 pulse contrast drops to 0.03 and the Ramsey protocol fails completely.
 
-### 3.3 Leakage dominates QEC logical error
+### 3.3 Leakage and Pauli contribute comparably at A6 rates
 
 At A6's leakage rate (p_leak = 3.78×10⁻³ per gate) and typical Pauli rate (p_pauli = 10⁻³):
 
@@ -180,7 +182,7 @@ At A6's leakage rate (p_leak = 3.78×10⁻³ per gate) and typical Pauli rate (p
 | Reduce p_leak 10× | 0.0290 | 0.0018 | +0.0272 |
 | Enable LRU (p_detect = 0.95) | 0.0290 | 0.0005 | +0.0285 |
 
-LRU effectiveness collapses at high Pauli noise: 32× reduction at p_pauli ≤ 10⁻³, only 1.26× at p_pauli = 3×10⁻². LRU investment is cost-effective only below p_pauli ≈ 5×10⁻³.
+**Correction (2026-12-14):** E2 was rebuilt with corrected measurement Kraus operators (complete set `M_0 = diag(1, 0, 1/√2)`, `M_1 = diag(0, 1, 1/√2)`) and physical Lindblad leakage (`L = √(p_leak/T)|2⟩⟨1|`, only |1⟩→|2⟩). The corrected result overturns the earlier 'leakage dominates' claim: at A6 rates, leakage and Pauli contribute comparably (lever ratio 0.94×, Pauli marginally dominant). Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³. LRU effectiveness still collapses at high Pauli noise as before (32× reduction at p_pauli ≤ 10⁻³, 1.26× at p_pauli = 3×10⁻²).
 
 ### 3.3b Density-matrix validation and code-parameterised rates (Blocks E2 + E3)
 
@@ -199,7 +201,7 @@ E3 resolves this by extracting marginal sensitivities from E2's existing sweeps 
 - **Repetition code (DM-validated):** leakage slope d(rate)/d(p_leak) = 15.11, Pauli slope d(rate)/d(p_pauli) = 14.00 per unit. At the A6 operating point (p_leak = 3.78e-3, p_pauli = 1e-3), the 90%-reduction lever ratio is **4.08×** — leakage lever (0.051) vs Pauli lever (0.013).
 - **CSS code (phenomenological):** absolute rate 0.029. P2.3-A's original 27250× ratio was shot-noise-inflated; the defensible claim is *leakage lever exceeds Pauli lever*, not a specific ratio.
 
-**Qualitative verdict confirmed in both codes:** leakage dominates QEC logical error at achievable transmon leakage rates. The absolute rates are code-specific, now correctly scoped in `block_p2_summary.json` v2.
+**Corrected verdict (E2 v2):** leakage and Pauli error contribute COMPARABLY at A6 rates (lever ratio 0.94×). The previous 'leakage dominates' claim was inflated by the unphysical E2 v1 leakage model. See §3.3 correction above. The absolute rates are code-specific, now correctly scoped in `block_p2_summary.json` v2.
 
 ### 3.4 Bipartite scheduling dominates serialization
 
@@ -250,7 +252,7 @@ We have built a simulation-backed physical control layer for OpenQHAL covering a
 
 1. **Fourier family beats DRAG by 0.49 points robustly** (LOO CV gap 0.03 pts), without requiring robust optimization.
 2. **Joint (Δ, β) population calibration is ill-posed**; Ramsey + P1 is the practical protocol.
-3. **Leakage dominates QEC at achievable transmon rates** (4.08× lever ratio, DM-validated in repetition code; qualitatively confirmed in CSS).
+3. **Leakage and Pauli contribute comparably to QEC at A6 rates** (lever ratio 0.94× in corrected E2 v2; Pauli marginally dominant). Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³.
 4. **Bipartite scheduling dominates serialization** by 33% wall-clock; ζ-insensitive.
 5. **Predictive Kalman is cheapest safe drift strategy** (6 vs 9 recal cycles per 30 days).
 
