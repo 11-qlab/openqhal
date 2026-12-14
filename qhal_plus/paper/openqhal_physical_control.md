@@ -4,6 +4,35 @@
 **Repository:** https://github.com/11-qlab/openqhal
 **Deliverable:** Eight block summaries + `PulseSelector` library + simulation code
 
+
+> **⚠️ Withdrawn claims (2026-12-14).** Following external review, three
+> claim groups in this paper are **withdrawn pending correction**:
+>
+> 1. **§3.3b E2/E3 leakage validation** — the E2 density-matrix simulation
+>    used measurement Kraus operators that do not form a complete set
+>    (`M_0†M_0 + M_1†M_1 ≠ I_3`), injected leakage via stochastic |2⟩-projection
+>    instead of a physical Lindblad channel, and used insufficient shot
+>    counts for the quoted precision. All numeric results in §3.3b are
+>    retracted.
+> 2. **§3.4 / C2 circuit fidelity** — the C2 scheduler used state-transfer
+>    fidelity `P1 = ⟨1|ρ|1⟩` as a per-gate fidelity proxy and multiplied
+>    these to obtain a circuit-level fidelity. This is not valid — the
+>    product of per-gate state-transfer fidelities is not a circuit
+>    fidelity. The *qualitative* claim that ASAP scheduling produces
+>    operationally dead circuits stands; the *numeric* P1 values and T*
+>    thresholds are provisional.
+> 3. **§3.4 P4 and §3.5 P5 hardware implications** — both are simulation
+>    results with parameters (crosstalk ζ, drift rate) that have not been
+>    measured on any device. They should not be cited as hardware
+>    recommendations.
+>
+> **Not withdrawn:** Block A pulse physics (A1–A6), Block B calibration
+> protocol, Block G Fourier pulse discovery, and the Shor code algebra.
+> These are independent of the issues above.
+>
+> See `WITHDRAWN.md` at repository root for the full accounting and the
+> correction plan.
+
 ---
 
 ## Abstract

@@ -121,5 +121,54 @@
       "note": "\u00a72 blocks H/I/J \u2014 needs hardware to be meaningful"
     }
   },
-  "narrative": "This project delivers a simulation-backed physical control layer for OpenQHAL, covering all five priority experiments from the audit's \u00a74 plus the automatic pulse discovery extension from \u00a72.G.  Seven blocks close with citable artifacts; one library (PulseSelector) provides the compiler's physical cost oracle.  The principal findings are: (1) waveform families matter more than robust optimization; (2) joint \u0394-\u03b2 calibration from population is information-theoretically ill-posed; (3) leakage dominates QEC logical error at achievable transmon rates, confirmed qualitatively by density-matrix validation (Block E2) though P2.3-A's absolute rates are code-specific (CSS_9q), validated by E3's repetition-code DM analysis showing 4.08\u00d7 leakage-dominance; (4) bipartite-coloured scheduling dominates serialization; (5) predictive Kalman recalibration saves ~33% of cycles.  Remaining work is unification of the E2 and P2.3-A noise models (E3), plus hardware bring-up (audit \u00a75 Phase 4)."
+  "narrative": "This project delivered a reproducible simulation-backed research layer answering the five priority experiments from the audit's \u00a74, plus partial work on extensions A, B, C, G. Following external review on 2026-12-14, three claim groups are WITHDRAWN pending correction: (1) E2/E3 leakage-validation (measurement Kraus operators form an incomplete set; leakage injection is not a physical Lindblad channel; shot count insufficient); (2) C2's circuit-fidelity interpretation (state-transfer P1 is not gate fidelity and does not multiply to circuit fidelity); (3) hardware-level implications of P4/P5 (simulation-only parameters, not measured on any device).  Block A (pulse physics), Block B (calibration protocol), Block G (Fourier pulse discovery), and the Shor code algebra are NOT withdrawn \u2014 they are independent of the issues above and stand.  See WITHDRAWN.md for the full accounting.  The audit's \u00a78 goal (evolve OpenQHAL into a self-calibrating platform) remains unfulfilled: the C++ compiler was never modified.",
+  "withdrawn_claims": {
+    "date": "2026-12-14",
+    "reason": "physics_engine_and_methodology_corrections",
+    "items": [
+      {
+        "id": "E2_E3_leakage_validation",
+        "files": [
+          "experiments/leakage_qec/e2_dm_qec_*.json",
+          "experiments/leakage_qec/e3_unified_*.json",
+          "experiments/leakage_qec/results/block_p2_summary.json"
+        ],
+        "issues": [
+          "measurement_Kraus_not_a_complete_set",
+          "leakage_injection_not_physical_Lindblad",
+          "insufficient_shot_count"
+        ],
+        "status": "pending_rebuild"
+      },
+      {
+        "id": "C2_circuit_fidelity_interpretation",
+        "files": [
+          "experiments/compile/c2_scheduler_*.json"
+        ],
+        "issues": [
+          "state_transfer_fidelity_not_gate_fidelity",
+          "product_of_state_fidelities_not_circuit_fidelity"
+        ],
+        "status": "qualitative_claim_stands_numeric_provisional"
+      },
+      {
+        "id": "P4_P5_hardware_implications",
+        "files": [
+          "experiments/crosstalk/p4_*.json",
+          "experiments/drift/p5_*.json"
+        ],
+        "issues": [
+          "simulation_only_crosstalk_not_measured",
+          "simulation_only_drift_not_measured"
+        ],
+        "status": "simulation_only_no_hardware_claim"
+      }
+    ],
+    "not_withdrawn": [
+      "A",
+      "B",
+      "G",
+      "Shor_code_algebra"
+    ]
+  }
 }
