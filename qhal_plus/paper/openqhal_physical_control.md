@@ -45,7 +45,7 @@ We present a simulation-backed physical control layer for the OpenQHAL quantum p
 
 (ii) **Joint calibration is ill-posed.** Joint frequency-offset (Δ) and DRAG-coefficient (β) calibration from population observables is information-theoretically ill-posed (posterior correlation ≥ 0.94). The practical protocol is Δ from Ramsey fringe frequency (0.005 MHz precision) and β from P1 at calibrated detuning.
 
-(iii) **Leakage dominates QEC.** At achievable transmon leakage rates (p_leak ≈ 3.78×10⁻³ per gate), leakage dominates quantum-error-correction logical error. A density-matrix 5-qubit validation (Block E2) and a code-parameterised model (Block E3) establish a 4.08× leakage-vs-Pauli lever ratio in the repetition code. Leakage-reduction units are cost-effective only below p_pauli ≈ 5×10⁻³.
+(iii) **Leakage and Pauli comparability in QEC.** At achievable transmon leakage rates (p_leak ≈ 3.78×10⁻³ per gate) and typical Pauli error (p_pauli ≈ 10⁻³), leakage and Pauli error contribute **comparably** to quantum-error-correction logical error. A corrected density-matrix 5-qubit validation (Block E2 v2) with complete Kraus operators (M₀ = diag(1, 0, 1/√2), M₁ = diag(0, 1, 1/√2)) and physical Lindblad leakage (L = √(p_leak/T)|2⟩⟨1|) establishes a **0.94×** leak/Pauli lever ratio in the repetition code — Pauli marginally dominant at A6's operating point. Leakage dominates only for p_leak ≳ 4×10⁻³ (p_leak/p_pauli ≳ 4). Earlier claims of a 4.08× or 27250× leakage advantage were withdrawn as artifacts of an unphysical leakage model.
 
 (iv) **Bipartite scheduling dominates.** Bipartite-coloured crosstalk-aware scheduling matches serial fidelity at 2/3 the wall-clock time and is ζ-insensitive, while naive parallel scheduling saturates.
 
