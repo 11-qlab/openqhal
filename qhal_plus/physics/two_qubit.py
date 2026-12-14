@@ -39,6 +39,11 @@ def _lift_2level_to_3level(op_2x2: np.ndarray) -> np.ndarray:
     out = np.zeros((3, 3), dtype=complex)
     m, n = op_2x2.shape
     out[:m, :n] = op_2x2
+    # Physical lift: identity on |2>.  Without this, Pauli X/Y/Z lift
+    # as singular (rank-2) operators that annihilate |2> instead of
+    # leaving it invariant.
+    if m == 2 and n == 2:
+        out[2, 2] = 1.0
     return out
 
 
