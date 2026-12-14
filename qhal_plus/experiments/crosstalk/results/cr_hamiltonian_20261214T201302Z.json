@@ -1,0 +1,103 @@
+{
+  "experiment": "cr_hamiltonian_crosstalk",
+  "block": "A-CR",
+  "config": {
+    "omega_0_GHz": 5.0,
+    "omega_1_GHz": 5.2,
+    "delta_GHz": 0.20000000000000018,
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "T_pi_ns": 6.0,
+    "dt_ns": 0.005
+  },
+  "part_1_simultaneous_drive": [
+    {
+      "J_MHz": 0.0,
+      "P_11": 3.1700995568876346e-15,
+      "P_comp": 0.9999999999999578,
+      "leakage": 4.218847493575595e-14
+    },
+    {
+      "J_MHz": 0.5,
+      "P_11": 3.122434937523363e-15,
+      "P_comp": 0.9999999999999563,
+      "leakage": 4.374278717023117e-14
+    },
+    {
+      "J_MHz": 1.0,
+      "P_11": 3.094748648827347e-15,
+      "P_comp": 0.9999999999999567,
+      "leakage": 4.3298697960381105e-14
+    },
+    {
+      "J_MHz": 2.0,
+      "P_11": 3.0992022248601424e-15,
+      "P_comp": 0.9999999999999585,
+      "leakage": 4.1522341120980855e-14
+    },
+    {
+      "J_MHz": 5.0,
+      "P_11": 3.58973440625887e-15,
+      "P_comp": 0.999999999999957,
+      "leakage": 4.296563105299356e-14
+    },
+    {
+      "J_MHz": 10.0,
+      "P_11": 5.9708650006796755e-15,
+      "P_comp": 0.999999999999958,
+      "leakage": 4.196643033083092e-14
+    }
+  ],
+  "part_2_cross_resonance": [
+    {
+      "J_MHz": 0.0,
+      "T_CR_ns": 200.0,
+      "A_cr_rad_per_ns": 0.03770120969698508,
+      "P1_q1": 0.0,
+      "P1_q0": 1.7271481451648338e-12
+    },
+    {
+      "J_MHz": 0.5,
+      "T_CR_ns": 200.0,
+      "A_cr_rad_per_ns": 0.03770120969698508,
+      "P1_q1": 0.0,
+      "P1_q0": 1.7271481451648338e-12
+    },
+    {
+      "J_MHz": 1.0,
+      "T_CR_ns": 200.0,
+      "A_cr_rad_per_ns": 0.03770120969698508,
+      "P1_q1": 0.0,
+      "P1_q0": 1.7271481451648338e-12
+    },
+    {
+      "J_MHz": 2.0,
+      "T_CR_ns": 200.0,
+      "A_cr_rad_per_ns": 0.03770120969698508,
+      "P1_q1": 0.0,
+      "P1_q0": 1.7271481451648338e-12
+    },
+    {
+      "J_MHz": 5.0,
+      "T_CR_ns": 200.0,
+      "A_cr_rad_per_ns": 0.03770120969698508,
+      "P1_q1": 0.0,
+      "P1_q0": 1.7271481451648338e-12
+    },
+    {
+      "J_MHz": 10.0,
+      "T_CR_ns": 200.0,
+      "A_cr_rad_per_ns": 0.03770120969698508,
+      "P1_q1": 0.0,
+      "P1_q0": 1.7271481451648338e-12
+    }
+  ],
+  "verdict": {
+    "verdict": "CR mechanism not visible",
+    "note": "P1_q1 at J=10 MHz is only 0.000e+00 \u2014 the CR interaction is too weak at these parameters for the target to respond measurably.",
+    "P1_q1_at_J_0": 0.0,
+    "P1_q1_at_J_10MHz": 0.0,
+    "ratio": 0.0
+  },
+  "physical_scaling": "CR rate \u221d \u03a9_d \u00b7 J / \u0394  (standard cross-resonance theory)",
+  "timestamp_utc": "2026-12-14T20:13:02.525913+00:00"
+}
