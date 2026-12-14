@@ -25,14 +25,35 @@ from .transmon import _lowering, gaussian_envelope, gaussian_derivative
 _X = np.array([[0, 1], [1, 0]], dtype=complex)
 _Z = np.array([[1, 0], [0, -1]], dtype=complex)
 _I2 = np.eye(2, dtype=complex)
+_I3 = np.eye(3, dtype=complex)
+
+
+def _lift_2level_to_3level(op_2x2: np.ndarray) -> np.ndarray:
+    """Lift a 2x2 qubit operator into 3-level qutrit space.
+
+    Pads the top-left 2x2 block with the operator, zeros elsewhere.
+    This makes the operator act on {|0>, |1>} and leave |2> invariant
+    (as the identity requires) — the |2>↔|2> entry is 0 for traceless
+    Pauli operators.
+    """
+    out = np.zeros((3, 3), dtype=complex)
+    m, n = op_2x2.shape
+    out[:m, :n] = op_2x2
+    return out
 
 
 def _embed_2q(op_2x2: np.ndarray, on_qubit: int) -> np.ndarray:
-    """Embed a 2x2 operator as a 9x9 operator on (q0, q1), 3 levels each."""
+    """Embed a 2x2 qubit operator as a 9x9 operator on (q0 ⊗ q1), 3 levels each.
+
+    Fixed 2026-12-14: previous version did np.kron(2x2, 2x2) which produced
+    a 4x4 matrix in a 9-dim Hilbert space.  Now lifts each 2x2 to 3x3 first,
+    then krons 3x3 ⊗ 3x3 = 9x9.
+    """
+    op_3 = _lift_2level_to_3level(op_2x2)
     if on_qubit == 0:
-        return np.kron(op_2x2, _I2)
+        return np.kron(op_3, _I3)
     elif on_qubit == 1:
-        return np.kron(_I2, op_2x2)
+        return np.kron(_I3, op_3)
     raise ValueError("qubit must be 0 or 1")
 
 
