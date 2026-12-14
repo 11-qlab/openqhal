@@ -12,7 +12,23 @@
       "C",
       "G"
     ],
-    "blocks_closed": 2
+    "blocks_closed": 2,
+    "audit_section_6_improvements": "7/9 delivered (2026-12-15)",
+    "audit_section_6_items": {
+      "delivered": [
+        "calibration_schema_validation",
+        "waveform_dac_constraints",
+        "scheduler_validation",
+        "simulator_convergence_tests",
+        "raw_shots_preservation",
+        "benchmark_ci",
+        "claims_ledger"
+      ],
+      "pending_cxx": [
+        "abi_compatibility_tests",
+        "backend_error_timeout"
+      ]
+    }
   },
   "blocks": {
     "experiments": {

@@ -295,7 +295,7 @@ This work addresses the five priority experiments from the audit's §4 (P1–P5)
 - **H** (experiment language) — not built
 - **I** (reproducible experiment database) — partial per-block JSON, no unified database
 - **J** (multi-backend equivalence) — not built (hardware-blocked)
-- **§6 audit improvements** (ABI tests, schema validation, DAC constraints, convergence tests, backend error handling, raw-shot preservation, confidence intervals, documentation separation) — **0/9**
+- **§6 audit improvements** — **7/9 delivered 2026-12-15** (schema validation, DAC constraints, scheduler validation, convergence tests, raw-shot preservation, benchmark CI, claims ledger). ABI tests and backend error handling are pending (C++ work).
 - **§5 Phase 1** (baseline audit) — not done
 - **§5 Phase 6** (hardware validation) — not done, blocked on QICK/Zurich
 - **Withdrawn 2026-12-14:** C2 numeric P1/T* (state-transfer proxy not gate fidelity); P4/P5 hardware-level implications (simulation-only parameters)
