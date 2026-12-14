@@ -1,0 +1,234 @@
+{
+  "experiment": "ramsey_v9_corrected",
+  "block": "B14_v9",
+  "supersedes": [
+    "ramsey_v8_*.json (withdrawn operating point)"
+  ],
+  "data_source": "synthetic_simulation",
+  "hardware_validation": "not_attempted",
+  "hardware_requirements": {
+    "shots_per_tau": 4000,
+    "tau_grid_points": 80,
+    "tau_range_ns": [
+      0.0,
+      400.0
+    ],
+    "measurement_channels": [
+      "X_ramsey",
+      "Y_ramsey"
+    ],
+    "hardware_precision_target_MHz": 0.005
+  },
+  "config": {
+    "T_cal_ns": 6.0,
+    "delta_pi_opt_MHz": 21.39,
+    "beta_ref": 0.8,
+    "tau_grid_ns": [
+      0.0,
+      400.0,
+      80
+    ],
+    "n_shots": 4000,
+    "nyquist_MHz": 98.75,
+    "rms_good": 0.02,
+    "min_contrast": 0.3
+  },
+  "part_A": {
+    "-50.0": {
+      "delta_phys_MHz": -43.0,
+      "fit_delta_MHz": -43.0024219480447,
+      "err_MHz": 0.002421948044698752,
+      "contrast": 0.9396622751587941,
+      "rms": 0.005894605608436731,
+      "trustworthy": true
+    },
+    "-37.0": {
+      "delta_phys_MHz": -30.0,
+      "fit_delta_MHz": -30.001919904746735,
+      "err_MHz": 0.0019199047467353125,
+      "contrast": 0.9723007035015288,
+      "rms": 0.006431685056765614,
+      "trustworthy": true
+    },
+    "-25.0": {
+      "delta_phys_MHz": -18.0,
+      "fit_delta_MHz": -17.997919489036253,
+      "err_MHz": 0.002080510963747173,
+      "contrast": 0.989676564557578,
+      "rms": 0.004806954699139497,
+      "trustworthy": true
+    },
+    "-20.0": {
+      "delta_phys_MHz": -13.0,
+      "fit_delta_MHz": -12.999662971501754,
+      "err_MHz": 0.0003370284982455729,
+      "contrast": 0.9939845012126126,
+      "rms": 0.005220208839412572,
+      "trustworthy": true
+    },
+    "-15.0": {
+      "delta_phys_MHz": -8.0,
+      "fit_delta_MHz": -8.001510792326162,
+      "err_MHz": 0.0015107923261616918,
+      "contrast": 0.9964006306477081,
+      "rms": 0.0052485836733072,
+      "trustworthy": true
+    },
+    "-10.0": {
+      "delta_phys_MHz": -3.0,
+      "fit_delta_MHz": -3.000820979771355,
+      "err_MHz": 0.0008209797713552014,
+      "contrast": 0.9978634614133167,
+      "rms": 0.0053527627288246695,
+      "trustworthy": true
+    },
+    "-5.0": {
+      "delta_phys_MHz": 2.0,
+      "fit_delta_MHz": 2.002152011322015,
+      "err_MHz": 0.002152011322015035,
+      "contrast": 0.9982310058365199,
+      "rms": 0.0055111444134221,
+      "trustworthy": true
+    },
+    "0.0": {
+      "delta_phys_MHz": 7.0,
+      "fit_delta_MHz": 7.000725154615917,
+      "err_MHz": 0.0007251546159166011,
+      "contrast": 0.9977922288085302,
+      "rms": 0.005188833038121952,
+      "trustworthy": true
+    }
+  },
+  "operating_point_criterion": "argmax_contrast",
+  "delta_prog_best_MHz": -5.0,
+  "physical_prediction_MHz": -1.65,
+  "part_B": {
+    "7.0": {
+      "delta_phys_MHz": 2.0,
+      "fit_f_MHz": 1.9989394150006519,
+      "delta_est_MHz": 6.998939415000652,
+      "err_MHz": -0.0010605849993483574,
+      "sign_correct": true,
+      "contrast": 0.9977938635806042,
+      "rms": 0.005715832169277162,
+      "trustworthy": true,
+      "sigma_delta_joint_MHz": 0.0017805793770996644,
+      "sigma_delta_diag_MHz": 0.0008714023172564138
+    },
+    "-7.0": {
+      "delta_phys_MHz": -12.0,
+      "fit_f_MHz": -12.003066960558542,
+      "delta_est_MHz": -7.003066960558542,
+      "err_MHz": -0.0030669605585416093,
+      "sign_correct": true,
+      "contrast": 0.9946141367968891,
+      "rms": 0.0055382607501361005,
+      "trustworthy": true,
+      "sigma_delta_joint_MHz": 0.001756355480236568,
+      "sigma_delta_diag_MHz": 0.0007154381856616029
+    },
+    "20.0": {
+      "delta_phys_MHz": 15.0,
+      "fit_f_MHz": 14.999868543214044,
+      "delta_est_MHz": 19.999868543214042,
+      "err_MHz": -0.00013145678595805066,
+      "sign_correct": true,
+      "contrast": 0.9948555070848915,
+      "rms": 0.005545889226782929,
+      "trustworthy": true,
+      "sigma_delta_joint_MHz": 0.0017806674905525646,
+      "sigma_delta_diag_MHz": 0.0008982714632059696
+    },
+    "-20.0": {
+      "delta_phys_MHz": -25.0,
+      "fit_f_MHz": -24.999429380702125,
+      "delta_est_MHz": -19.999429380702125,
+      "err_MHz": 0.0005706192978749414,
+      "sign_correct": true,
+      "contrast": 0.9812281415914073,
+      "rms": 0.005471212836184896,
+      "trustworthy": true,
+      "sigma_delta_joint_MHz": 0.0018123224897383977,
+      "sigma_delta_diag_MHz": 4.927535969180667e-05
+    },
+    "35.0": {
+      "delta_phys_MHz": 30.0,
+      "fit_f_MHz": 29.998661212202645,
+      "delta_est_MHz": 34.99866121220265,
+      "err_MHz": -0.001338787797351415,
+      "sign_correct": true,
+      "contrast": 0.9897532043626837,
+      "rms": 0.005289234072009749,
+      "trustworthy": true,
+      "sigma_delta_joint_MHz": 0.0018076343568343657,
+      "sigma_delta_diag_MHz": 0.0009097759550153577
+    },
+    "-35.0": {
+      "delta_phys_MHz": -40.0,
+      "fit_f_MHz": -39.998520881931064,
+      "delta_est_MHz": -34.998520881931064,
+      "err_MHz": 0.0014791180689357475,
+      "sign_correct": true,
+      "contrast": 0.9500780146768052,
+      "rms": 0.005944872358787085,
+      "trustworthy": true,
+      "sigma_delta_joint_MHz": 0.0019087480339673114,
+      "sigma_delta_diag_MHz": 3.920035041977081e-05
+    }
+  },
+  "part_C": {
+    "beta_scan": [
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.7999999999999999,
+      0.8999999999999999,
+      0.9999999999999999,
+      1.0999999999999999,
+      1.1999999999999997
+    ],
+    "p1": [
+      0.9448881623660084,
+      0.966976008412439,
+      0.9827616087049238,
+      0.9921521776886252,
+      0.9951677763112017,
+      0.9919373473510137,
+      0.9826923123722956,
+      0.9677579701307024,
+      0.9475429892865568
+    ],
+    "contrast": [
+      0.9889892547805404,
+      0.9923172429114113,
+      0.9954166676686265,
+      0.9969424527120678,
+      0.9979212590173511,
+      0.9987890448026023,
+      0.999364405119105,
+      0.999200217862196,
+      0.9983371071311707
+    ],
+    "trustworthy": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "beta_from_P1": 0.7999999999999999,
+    "beta_from_contrast": 0.9999999999999999,
+    "contrast_spread": 0.01037515033856451
+  },
+  "corrections_from_v8": {
+    "operating_point": "v8 used argmin(RMS) = -25 MHz (fit-quality criterion). v9 uses argmax(contrast) = -5.0 MHz (physical criterion). Physical prediction: ~-1.65 MHz.",
+    "uncertainty": "v8 computed CRLB \u03c3_\u0394 with only F_\u0394\u0394, assuming A, \u03c6, C known. v9 computes 4-param joint Fisher for [\u0394, A, \u03c6, C] and uses \u03c3_\u0394 = sqrt((F\u207b\u00b9)_00).",
+    "data_source_label": "v9 explicitly labels data_source=synthetic_simulation and lists hardware validation requirements."
+  },
+  "timestamp_utc": "2026-12-14T14:54:15.569562+00:00"
+}

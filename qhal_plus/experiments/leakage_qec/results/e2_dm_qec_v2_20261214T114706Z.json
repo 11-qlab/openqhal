@@ -1,0 +1,255 @@
+{
+  "experiment": "dm_qec_validation_v2",
+  "block": "E2_v2",
+  "supersedes": "e2_dm_qec_validation.py (withdrawn 2026-12-14)",
+  "config": {
+    "n_qubits": 5,
+    "n_levels": 3,
+    "dim": 243,
+    "eta": 0.004,
+    "T_gate_ns": 6.0,
+    "p_leak_sweep": [
+      0.0,
+      0.001,
+      0.00378,
+      0.01
+    ],
+    "p_pauli_fixed": 0.001,
+    "p_pauli_sweep": [
+      0.0,
+      0.001,
+      0.003,
+      0.01
+    ],
+    "measurement_method": "exact_dm_probability_no_sampling"
+  },
+  "corrections_from_v1": {
+    "kraus_operators": {
+      "v1": "M_0 = |0\u27e9\u27e80| + 0.5|0\u27e9\u27e82|, M_1 = |1\u27e9\u27e81| + 0.5|1\u27e9\u27e82| (incomplete)",
+      "v2": "M_0 = diag(1, 0, 1/\u221a2), M_1 = diag(0, 1, 1/\u221a2) (complete)"
+    },
+    "leakage_channel": {
+      "v1": "stochastic |2\u27e9-projection of all non-|2\u27e9 population",
+      "v2": "Lindblad L = \u221a(p_leak/T_gate) |2\u27e9\u27e81| (only |1\u27e9\u2192|2\u27e9)"
+    },
+    "shot_count": {
+      "v1": "250 Monte-Carlo samples per grid point",
+      "v2": "exact DM probability (no shot noise)"
+    }
+  },
+  "sweep_p_leak": {
+    "0.0": {
+      "P_logical_error": 0.007962784905986333,
+      "trace_of_rho": 0.9999999999999989,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.9999999999999989,
+          "p_no_error": 0.9920372150940137,
+          "p_error_given_outcome": 0.007962784905986342
+        },
+        "01": {
+          "prob": 0.0,
+          "p_no_error": 0.0
+        },
+        "10": {
+          "prob": 0.0,
+          "p_no_error": 0.0
+        },
+        "11": {
+          "prob": 0.0,
+          "p_no_error": 0.0
+        }
+      }
+    },
+    "0.001": {
+      "P_logical_error": 0.009938621203744865,
+      "trace_of_rho": 0.999999999999999,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.9980029708691519,
+          "p_no_error": 0.9920372275087495,
+          "p_error_given_outcome": 0.007962772491250547
+        },
+        "01": {
+          "prob": 0.0009980258464793658,
+          "p_no_error": 0.0026431639015073822,
+          "p_error_given_outcome": 0.9973568360984926
+        },
+        "10": {
+          "prob": 0.000998005246021668,
+          "p_no_error": 0.0026432184607256596,
+          "p_error_given_outcome": 0.9973567815392743
+        },
+        "11": {
+          "prob": 9.980383460098643e-07,
+          "p_no_error": 0.002643129916991952,
+          "p_error_given_outcome": 0.997356870083008
+        }
+      }
+    },
+    "0.00378": {
+      "P_logical_error": 0.015400502440712916,
+      "trace_of_rho": 0.9999999999999992,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.99248259692842,
+          "p_no_error": 0.9920372540260297,
+          "p_error_given_outcome": 0.007962745973970287
+        },
+        "01": {
+          "prob": 0.003751646143154943,
+          "p_no_error": 0.002632192045411125,
+          "p_error_given_outcome": 0.9973678079545889
+        },
+        "10": {
+          "prob": 0.003751575703981932,
+          "p_no_error": 0.0026322414671595957,
+          "p_error_given_outcome": 0.9973677585328404
+        },
+        "11": {
+          "prob": 1.418122444217779e-05,
+          "p_no_error": 0.0026321791337873875,
+          "p_error_given_outcome": 0.9973678208662126
+        }
+      }
+    },
+    "0.01": {
+      "P_logical_error": 0.02745793875946295,
+      "trace_of_rho": 0.9999999999999992,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.9802965110252791,
+          "p_no_error": 0.9920372715974081,
+          "p_error_given_outcome": 0.007962728402591934
+        },
+        "01": {
+          "prob": 0.009802803723845425,
+          "p_no_error": 0.002607899193031484,
+          "p_error_given_outcome": 0.9973921008069685
+        },
+        "10": {
+          "prob": 0.009802660195852148,
+          "p_no_error": 0.0026079373772111606,
+          "p_error_given_outcome": 0.9973920626227888
+        },
+        "11": {
+          "prob": 9.802505502233257e-05,
+          "p_no_error": 0.0026078916042500053,
+          "p_error_given_outcome": 0.99739210839575
+        }
+      }
+    }
+  },
+  "sweep_p_pauli": {
+    "0.0": {
+      "P_logical_error": 0.007517314223109876,
+      "trace_of_rho": 0.9999999999999992,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.9924826857768894,
+          "p_no_error": 1.0,
+          "p_error_given_outcome": 0.0
+        },
+        "01": {
+          "prob": 0.003751566684291824,
+          "p_no_error": 0.0,
+          "p_error_given_outcome": 1.0
+        },
+        "10": {
+          "prob": 0.0037515666842918246,
+          "p_no_error": 0.0,
+          "p_error_given_outcome": 1.0
+        },
+        "11": {
+          "prob": 1.4180854526227165e-05,
+          "p_no_error": 0.0,
+          "p_error_given_outcome": 1.0
+        }
+      }
+    },
+    "0.001": {
+      "P_logical_error": 0.015400502440712916,
+      "trace_of_rho": 0.9999999999999992,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.99248259692842,
+          "p_no_error": 0.9920372540260297,
+          "p_error_given_outcome": 0.007962745973970287
+        },
+        "01": {
+          "prob": 0.003751646143154943,
+          "p_no_error": 0.002632192045411125,
+          "p_error_given_outcome": 0.9973678079545889
+        },
+        "10": {
+          "prob": 0.003751575703981932,
+          "p_no_error": 0.0026322414671595957,
+          "p_error_given_outcome": 0.9973677585328404
+        },
+        "11": {
+          "prob": 1.418122444217779e-05,
+          "p_no_error": 0.0026321791337873875,
+          "p_error_given_outcome": 0.9973678208662126
+        }
+      }
+    },
+    "0.003": {
+      "P_logical_error": 0.03094851814270145,
+      "trace_of_rho": 0.9999999999999992,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.99248241949333,
+          "p_no_error": 0.9763326415290441,
+          "p_error_given_outcome": 0.023667358470955913
+        },
+        "01": {
+          "prob": 0.0037518047990327437,
+          "p_no_error": 0.007781482551694228,
+          "p_error_given_outcome": 0.9922185174483058
+        },
+        "10": {
+          "prob": 0.003751593744342421,
+          "p_no_error": 0.007781920317215154,
+          "p_error_given_outcome": 0.9922180796827849
+        },
+        "11": {
+          "prob": 1.4181963294010595e-05,
+          "p_no_error": 0.0077813680413002006,
+          "p_error_given_outcome": 0.9922186319586997
+        }
+      }
+    },
+    "0.01": {
+      "P_logical_error": 0.08314492682219983,
+      "trace_of_rho": 0.9999999999999994,
+      "per_syndrome": {
+        "00": {
+          "prob": 0.9924818012246142,
+          "p_no_error": 0.9236136864480603,
+          "p_error_given_outcome": 0.0763863135519397
+        },
+        "01": {
+          "prob": 0.003752357340505919,
+          "p_no_error": 0.024644303354549802,
+          "p_error_given_outcome": 0.9753556966454502
+        },
+        "10": {
+          "prob": 0.0037516568959139194,
+          "p_no_error": 0.024648904513314935,
+          "p_error_given_outcome": 0.9753510954866851
+        },
+        "11": {
+          "prob": 1.4184538965289767e-05,
+          "p_no_error": 0.024643094514765734,
+          "p_error_given_outcome": 0.9753569054852342
+        }
+      }
+    }
+  },
+  "comparison_to_withdrawn_v1": {
+    "v1_value_at_A6_operating_point": 0.066,
+    "v2_value_at_A6_operating_point": 0.015400502440712916,
+    "ratio": 0.2333409460714078
+  },
+  "timestamp_utc": "2026-12-14T11:47:06.959409+00:00"
+}
