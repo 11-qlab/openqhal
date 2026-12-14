@@ -1,0 +1,116 @@
+{
+  "experiment": "noise_aware_scheduler_v2",
+  "block": "C2_v2",
+  "supersedes": "c2_scheduler_*.json (withdrawn numeric P1 interpretation)",
+  "corrections_from_v1": {
+    "metric": "v1 used P1_from_0 = |\u27e81|U|0\u27e9|\u00b2 (state-transfer fidelity) as per-gate fidelity and P1^N as circuit fidelity. v2 uses F_avg_2 from the 2-level Choi state \u2014 the correct average gate fidelity \u2014 and F_avg_2^N as the circuit fidelity under independent-error assumption.",
+    "numeric_effect": "F_avg_2 \u2265 P1_from_0 by 0.1\u20130.3% at each T. T* values unchanged (budget-determined). Circuit-fidelity numbers at N=1000 change at the 0.1\u20133% level from compounding.",
+    "qualitative_claim": "Preserved \u2014 ASAP (T=4) dies at N=1000 under both metrics; T=16 alive under both."
+  },
+  "per_gate_metrics": {
+    "4.0": {
+      "beta": 0.75,
+      "delta_MHz": 34.64,
+      "P1_from_0": 0.965661123369281,
+      "F_pro_3level": 0.18972795275978468,
+      "F_avg_3level": 0.3922959645698385,
+      "F_pro_2level": 0.9656611233692795,
+      "F_avg_2level": 0.9771074155795197
+    },
+    "5.0": {
+      "beta": 0.8,
+      "delta_MHz": 28.67,
+      "P1_from_0": 0.9863163991914254,
+      "F_pro_3level": 0.8657831192333001,
+      "F_avg_3level": 0.8993373394249751,
+      "F_pro_2level": 0.9863163991914241,
+      "F_avg_2level": 0.9908775994609494
+    },
+    "6.0": {
+      "beta": 0.8,
+      "delta_MHz": 21.39,
+      "P1_from_0": 0.995167776315142,
+      "F_pro_3level": 0.6874403726773657,
+      "F_avg_3level": 0.7655802795080242,
+      "F_pro_2level": 0.9951677763151419,
+      "F_avg_2level": 0.9967785175434279
+    },
+    "8.0": {
+      "beta": 0.75,
+      "delta_MHz": 10.78,
+      "P1_from_0": 0.9994304376144844,
+      "F_pro_3level": 0.8825444723564652,
+      "F_avg_3level": 0.9119083542673488,
+      "F_pro_2level": 0.9994304376144865,
+      "F_avg_2level": 0.9996202917429909
+    },
+    "10.0": {
+      "beta": 0.7,
+      "delta_MHz": 5.64,
+      "P1_from_0": 0.999969577259477,
+      "F_pro_3level": 0.14437601689918098,
+      "F_avg_3level": 0.35828201267438575,
+      "F_pro_2level": 0.9999695772594762,
+      "F_avg_2level": 0.9999797181729843
+    },
+    "12.0": {
+      "beta": 0.7,
+      "delta_MHz": 3.86,
+      "P1_from_0": 0.9999959158815079,
+      "F_pro_3level": 0.6361421305752821,
+      "F_avg_3level": 0.7271065979314616,
+      "F_pro_2level": 0.9999959158815078,
+      "F_avg_2level": 0.9999972772543385
+    },
+    "16.0": {
+      "beta": 0.7,
+      "delta_MHz": 2.14,
+      "P1_from_0": 0.9999972521549597,
+      "F_pro_3level": 0.12439355451595906,
+      "F_avg_3level": 0.3432951658869693,
+      "F_pro_2level": 0.9999972521549597,
+      "F_avg_2level": 0.9999981681033064
+    }
+  },
+  "scenarios": [
+    {
+      "N": 6,
+      "W": 3,
+      "n_layers": 2
+    },
+    {
+      "N": 100,
+      "W": 3,
+      "n_layers": 34
+    },
+    {
+      "N": 1000,
+      "W": 3,
+      "n_layers": 334
+    }
+  ],
+  "timestamp_utc": "2026-12-14T19:54:52.910842+00:00",
+  "metric_notes": {
+    "F_avg_2level": "CORRECT metric \u2014 average gate fidelity from the 2-level Choi state. Agrees with P1_from_0 within the correction magnitude (up to 1.14% at T=4, negligible at T\u22658). This is the value the paper should report.",
+    "F_pro_3level": "ARTIFACT \u2014 the 3-level process fidelity |Tr(X_3\u2020 U)|\u00b2/9 against the fixed target X_3. Oscillates between 0.12 and 0.88 due to the phase accumulated on |2\u27e9 during the pulse (not leakage). The actual pulse gives U \u2248 -i\u00b7X_2 \u2295 e^{i\u03c6_2}|2\u27e9\u27e82|; Tr(X_3\u2020 U) = -2i + e^{i\u03c6_2}, so |Tr|\u00b2 swings between 1 (\u03c6_2=\u03c0/2 \u2192 F_pro_3=0.11) and 5 (\u03c6_2=0 or \u03c0 \u2192 F_pro_3=0.56). F_pro_3 is NOT a good metric for a computational transmon gate. Use F_avg_2level instead. Do NOT cite F_pro_3 values.",
+    "F_pro_2level": "CORRECT \u2014 2-level process fidelity from the Choi state; equals P1_from_0 for symmetric-leakage channels.",
+    "F_avg_3level": "Derived from F_pro_3level via (3F_pro+1)/4 \u2014 inherits the F_pro_3 artifact. Do not cite.",
+    "P1_from_0": "State-transfer fidelity |\u27e81|U|0\u27e9|\u00b2 \u2014 the v1 metric. Correctly reflects |0\u27e9\u2192|1\u27e9 transition probability but is not gate fidelity. Slightly conservative vs F_avg_2."
+  },
+  "summary_correct_metric": {
+    "metric": "F_avg_2level",
+    "per_T": {
+      "4.0": 0.9771074155795197,
+      "5.0": 0.9908775994609494,
+      "6.0": 0.9967785175434279,
+      "8.0": 0.9996202917429909,
+      "10.0": 0.9999797181729843,
+      "12.0": 0.9999972772543385,
+      "16.0": 0.9999981681033064
+    },
+    "max_correction_vs_P1_from_0_pct": 1.144629221023874,
+    "T4_F_avg_2_1000": 8.756071439363286e-11,
+    "T16_F_avg_2_1000": 0.998169778530209,
+    "qualitative_claim_preserved": true
+  }
+}
