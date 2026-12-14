@@ -50,16 +50,26 @@ def drag_envelope(t: float, T: float, A: float, sigma: float,
 
 def transmon_hamiltonian(Omega_I: float, Omega_Q: float, alpha: float,
                          n_levels: int = 3) -> np.ndarray:
+    """n-level transmon Hamiltonian in the RWA frame at ω_q.
+
+    Level energies (Duffing): E_k = (alpha/2)·k(k−1)
+        k=0: 0   k=1: 0   k=2: alpha   k=3: 3·alpha   k=4: 6·alpha
+
+    Drive: H_drive = (Omega_I/2)(a + a†) + i·(Omega_Q/2)(a − a†)
+
+    Note: fixed 2026-12-15 — the previous version set E[2]=alpha but
+    left E[3]=E[4]=0, so n_levels=5 gave diag(0,0,alpha,0,0) instead
+    of diag(0,0,alpha,3alpha,6alpha).  3-level results were unaffected
+    (E[0..2] identical); 5-level was wrong.
+    """
     a = _lowering(n_levels)
     a_dag = a.conj().T
+    n = a_dag @ a
 
-    E = np.zeros(n_levels, dtype=float)
-    if n_levels >= 3:
-        E[2] = alpha
-    H_static = np.diag(E).astype(complex)
-
+    H_static = 0.5 * alpha * (n @ (n - np.eye(n_levels)))
     H_drive = 0.5 * (Omega_I * (a + a_dag) + 1j * Omega_Q * (a - a_dag))
     return H_static + H_drive
+
 
 
 def integrate_unitary(H_func: Callable[[float], np.ndarray],

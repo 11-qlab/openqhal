@@ -1,0 +1,103 @@
+{
+  "experiment": "five_level_transmon_reoptimization",
+  "block": "A-5level_v2",
+  "fixes_v1": "v1 compared 5-level using A6's 3-level optima \u2014 unfair. v2 re-optimizes \u03b2, \u03b4 for 5-level at each T then compares.",
+  "eigenvalue_check": {
+    "eigs_5level": [
+      -12.440706908215581,
+      -6.220353454107789,
+      -2.073451151369265,
+      0.0,
+      0.0
+    ],
+    "expected": [
+      0,
+      0,
+      -2.0734511513692637,
+      -6.220353454107791,
+      -12.440706908215581
+    ],
+    "match": true
+  },
+  "a6_optima_at_5level": {
+    "4.0": {
+      "P1_3": 0.9656611233407563,
+      "P1_5": 0.9235424533915154,
+      "P2_5": 0.07334645128011685,
+      "P34_5": 6.184945480233864e-06
+    },
+    "6.0": {
+      "P1_3": 0.9951677763112018,
+      "P1_5": 0.9872365369711975,
+      "P2_5": 0.01245475226152287,
+      "P34_5": 2.018200453574996e-07
+    },
+    "8.0": {
+      "P1_3": 0.9994304376139325,
+      "P1_5": 0.9980406763072099,
+      "P2_5": 0.0019298012817310418,
+      "P34_5": 1.1617215876258482e-08
+    },
+    "12.0": {
+      "P1_3": 0.999995915881508,
+      "P1_5": 0.9999920379834091,
+      "P2_5": 2.4288928408808863e-06,
+      "P34_5": 8.742972203596787e-12
+    },
+    "16.0": {
+      "P1_3": 0.9999972521549575,
+      "P1_5": 0.9999959906923765,
+      "P2_5": 2.8090630482708736e-06,
+      "P34_5": 1.5567870274506318e-12
+    }
+  },
+  "reopt_5level": {
+    "4.0": {
+      "beta_5level_opt": 0.8500000000000001,
+      "delta_5level_opt_MHz": 33.21142857142857,
+      "P1_5level_opt": 0.9364816734684526,
+      "P1_3level_at_A6_opt": 0.9656611233407563,
+      "P1_5level_at_A6_opt": 0.9235424533915154,
+      "P1_3level_at_5opt": 0.9549393604228371
+    },
+    "6.0": {
+      "beta_5level_opt": 0.9,
+      "delta_5level_opt_MHz": 24.24714285714286,
+      "P1_5level_opt": 0.9890735510875066,
+      "P1_3level_at_A6_opt": 0.9951677763112018,
+      "P1_5level_at_A6_opt": 0.9872365369711975,
+      "P1_3level_at_5opt": 0.9935594031084293
+    },
+    "8.0": {
+      "beta_5level_opt": 0.8500000000000001,
+      "delta_5level_opt_MHz": 13.637142857142862,
+      "P1_5level_opt": 0.9981475048650967,
+      "P1_3level_at_A6_opt": 0.9994304376139325,
+      "P1_5level_at_A6_opt": 0.9980406763072099,
+      "P1_3level_at_5opt": 0.9990596293055941
+    },
+    "12.0": {
+      "beta_5level_opt": 0.8500000000000001,
+      "delta_5level_opt_MHz": 6.717142857142861,
+      "P1_5level_opt": 0.9998901734348711,
+      "P1_3level_at_A6_opt": 0.999995915881508,
+      "P1_5level_at_A6_opt": 0.9999920379834091,
+      "P1_3level_at_5opt": 0.9998850376134704
+    },
+    "16.0": {
+      "beta_5level_opt": 0.9500000000000001,
+      "delta_5level_opt_MHz": 4.997142857142862,
+      "P1_5level_opt": 0.999861346009526,
+      "P1_3level_at_A6_opt": 0.9999972521549575,
+      "P1_5level_at_A6_opt": 0.9999959906923765,
+      "P1_3level_at_5opt": 0.9998667995418915
+    }
+  },
+  "verdict": {
+    "verdict": "5-level required",
+    "note": "Even after re-optimization, 5-level falls short of 3-level by up to 0.0292 in P1. 3-level model significantly overestimates what 5-level can achieve. All 3-level A6 results need revisiting with 5-level simulation.",
+    "max_neg_diff": -0.029179449872303698,
+    "max_pos_diff": -0.00010574244663696941
+  },
+  "timestamp_utc": "2026-12-14T20:42:22.120469+00:00"
+}

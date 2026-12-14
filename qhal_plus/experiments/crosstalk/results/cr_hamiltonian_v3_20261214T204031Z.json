@@ -1,0 +1,111 @@
+{
+  "experiment": "cr_hamiltonian_crosstalk_v3",
+  "block": "A-CR_v2",
+  "fixes_v1": "v1 used absolute frequencies with baseband drives (5 GHz off-resonance \u2192 P1=0). v2 uses RWA frame at \u03c9\u2080; q0 resonant, q1 detuned by \u0394=200 MHz.",
+  "config": {
+    "T_pi_ns": 6.0,
+    "sigma_pi_ns": 1.0,
+    "alpha_MHz": -330.0,
+    "delta_MHz": 200.0,
+    "J_grid_MHz": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      5.0,
+      10.0
+    ],
+    "dt_ns": 0.005
+  },
+  "part_1_simultaneous_drive": [
+    {
+      "J_MHz": 0.0,
+      "P_11": 0.8245576931004125,
+      "P_comp": 0.9285947641467505,
+      "leakage": 0.07140523585324954
+    },
+    {
+      "J_MHz": 0.5,
+      "P_11": 0.8238173518017892,
+      "P_comp": 0.9288375256243785,
+      "leakage": 0.07116247437562151
+    },
+    {
+      "J_MHz": 1.0,
+      "P_11": 0.8230678899179763,
+      "P_comp": 0.9290786752684405,
+      "leakage": 0.07092132473155954
+    },
+    {
+      "J_MHz": 2.0,
+      "P_11": 0.821541690656113,
+      "P_comp": 0.9295561511099215,
+      "leakage": 0.07044384889007849
+    },
+    {
+      "J_MHz": 5.0,
+      "P_11": 0.8167465001242542,
+      "P_comp": 0.9309502170123616,
+      "leakage": 0.06904978298763842
+    },
+    {
+      "J_MHz": 10.0,
+      "P_11": 0.8080440115960846,
+      "P_comp": 0.93314740429816,
+      "leakage": 0.06685259570183999
+    }
+  ],
+  "part_2_cross_resonance": [
+    {
+      "J_MHz": 0.0,
+      "P1_q1": 0.0,
+      "P1_q0": 0.9999414566473245,
+      "P_11": 0.0,
+      "T_CR_ns": 200.0
+    },
+    {
+      "J_MHz": 0.5,
+      "P1_q1": 0.0,
+      "P1_q0": 0.9999414566473245,
+      "P_11": 0.0,
+      "T_CR_ns": 200.0
+    },
+    {
+      "J_MHz": 1.0,
+      "P1_q1": 0.0,
+      "P1_q0": 0.9999414566473245,
+      "P_11": 0.0,
+      "T_CR_ns": 200.0
+    },
+    {
+      "J_MHz": 2.0,
+      "P1_q1": 0.0,
+      "P1_q0": 0.9999414566473245,
+      "P_11": 0.0,
+      "T_CR_ns": 200.0
+    },
+    {
+      "J_MHz": 5.0,
+      "P1_q1": 0.0,
+      "P1_q0": 0.9999414566473245,
+      "P_11": 0.0,
+      "T_CR_ns": 200.0
+    },
+    {
+      "J_MHz": 10.0,
+      "P1_q1": 0.0,
+      "P1_q0": 0.9999414566473245,
+      "P_11": 0.0,
+      "T_CR_ns": 200.0
+    }
+  ],
+  "verdict": {
+    "verdict": "drives not calibrated",
+    "note": "Even at J=0 the simultaneous drive fails to reach |11\u27e9 (P|11\u27e9=0.825). The \u03c0 pulses on the two qubits are not independent \u2014 check the q1 modulation phase.",
+    "P1_q1_at_J_0": 0.0,
+    "P1_q1_at_J_10MHz": 0.0,
+    "P11_at_J_0": 0.8245576931004125,
+    "P11_at_J_10MHz": 0.8080440115960846
+  },
+  "timestamp_utc": "2026-12-14T20:40:31.860939+00:00"
+}
