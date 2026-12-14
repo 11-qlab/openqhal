@@ -184,24 +184,28 @@ At A6's leakage rate (p_leak = 3.78×10⁻³ per gate) and typical Pauli rate (p
 
 **Correction (2026-12-14):** E2 was rebuilt with corrected measurement Kraus operators (complete set `M_0 = diag(1, 0, 1/√2)`, `M_1 = diag(0, 1, 1/√2)`) and physical Lindblad leakage (`L = √(p_leak/T)|2⟩⟨1|`, only |1⟩→|2⟩). The corrected result overturns the earlier 'leakage dominates' claim: at A6 rates, leakage and Pauli contribute comparably (lever ratio 0.94×, Pauli marginally dominant). Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³. LRU effectiveness still collapses at high Pauli noise as before (32× reduction at p_pauli ≤ 10⁻³, 1.26× at p_pauli = 3×10⁻²).
 
-### 3.3b Density-matrix validation and code-parameterised rates (Blocks E2 + E3)
+### 3.3b Density-matrix QEC validation (corrected, E2 v2)
 
-A 5-qubit density-matrix QEC round (3 data + 2 ancilla, 243-dim Hilbert space, real transmon dynamics) tests P2.3-A's phenomenological model against DM simulation:
+A 5-qubit density-matrix QEC round (3 data + 2 ancilla, 243-dim Hilbert space) with **corrected physics** — complete measurement Kraus operators `M_0 = diag(1, 0, 1/√2)`, `M_1 = diag(0, 1, 1/√2)` (satisfying `M_0†M_0 + M_1†M_1 = I_3`) and physical Lindblad leakage `L = √(p_leak/T)|2⟩⟨1|` (only |1⟩→|2⟩) — gives:
 
-| p_leak | E2 (DM) | P2.3-A | Ratio |
+| p_leak | E2 v2 (DM) | withdrawn v1 | ratio |
 |---|---|---|---|
-| 0 | 0.018 | 0.0003 | 60× |
-| 3.78e-3 | 0.066 | 0.029 | 2.28× |
-| 1e-2 | 0.160 | 0.078 | 2.05× |
+| 0 | 0.0080 | 0.018 | 0.44 |
+| 1e-3 | 0.0099 | 0.024 | 0.41 |
+| 3.78e-3 | **0.0154** | 0.066 | **0.23** |
+| 1e-2 | 0.0275 | 0.160 | 0.17 |
 
-The 2.28× divergence is not an error — it is a code difference. E2 uses a 3-qubit repetition code (Z-stabilizers only); P2.3-A extrapolates to the [[9,1,3]] CSS code (X and Z stabilizers, larger distance). Different codes have different error-correction capacity, so absolute rates should not match.
+The corrected rate at A6's operating point (p_leak = 3.78e-3, p_pauli = 1e-3) is **0.0154**, **4.3× smaller** than the withdrawn v1 value (0.066). The v1 numbers were inflated by the unphysical stochastic |2⟩-projection leakage model (which moved |0⟩ → |2⟩) and the incomplete Kraus operators.
 
-E3 resolves this by extracting marginal sensitivities from E2's existing sweeps and building a code-parameterised model:
+**Marginal sensitivities at A6** (E3 v3 recompute):
 
-- **Repetition code (DM-validated):** leakage slope d(rate)/d(p_leak) = 15.11, Pauli slope d(rate)/d(p_pauli) = 14.00 per unit. At the A6 operating point (p_leak = 3.78e-3, p_pauli = 1e-3), the 90%-reduction lever ratio is **4.08×** — leakage lever (0.051) vs Pauli lever (0.013).
-- **CSS code (phenomenological):** absolute rate 0.029. P2.3-A's original 27250× ratio was shot-noise-inflated; the defensible claim is *leakage lever exceeds Pauli lever*, not a specific ratio.
+- Leakage slope `d(rate)/d(p_leak) = 1.965 / unit`
+- Pauli slope `d(rate)/d(p_pauli) = 7.883 / unit`
+- 90%-reduction lever: leak = 0.0067, Pauli = 0.0071
+- **Ratio = 0.942× — Pauli marginally dominant**
 
-**Corrected verdict (E2 v2):** leakage and Pauli error contribute COMPARABLY at A6 rates (lever ratio 0.94×). The previous 'leakage dominates' claim was inflated by the unphysical E2 v1 leakage model. See §3.3 correction above. The absolute rates are code-specific, now correctly scoped in `block_p2_summary.json` v2.
+**Corrected verdict:** leakage and Pauli error contribute **comparably** to QEC logical error at A6's operating point. Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³ (`p_leak/p_pauli ≳ 4`). The previously-claimed 4.08× (v2) and 27250× (v1) leakage-dominance ratios were 4.4× and 29000× inflated, respectively.
+
 
 ### 3.4 Bipartite scheduling dominates serialization
 
@@ -259,6 +263,48 @@ We have built a simulation-backed physical control layer for OpenQHAL covering a
 The `PulseSelector` library provides the compiler's physical cost oracle, enabling a closed loop: simulate → compile → execute → measure → improve.
 
 ---
+
+---
+
+## 6. Scope and Limitations
+
+This work addresses the five priority experiments from the audit's §4 (P1–P5), with the P2 claim corrected on 2026-12-14 (see §3.3, §3.3b). It is honest to state what it does **not** deliver, because the audit's §8 asks for something broader than the priority-experiment list.
+
+### 6.1 Fully delivered (with corrections applied)
+
+- **P1** — pulse robustness across an uncertainty cloud (Blocks A2–A6, G1–G2)
+- **P2** — leakage propagation through CNOT (P2.1), corrected QEC (E2 v2 with complete Kraus + Lindblad leakage), recomputed verdict (E3 v3: leakage and Pauli comparable, ratio 0.94×)
+- **P3** — adaptive Bayesian calibration, including the negative result (B2–B14); **B14 v9** corrects the operating-point criterion (argmax contrast → δ_prog = −5 MHz, vs v8's argmin RMS → −25 MHz) and uses joint 4-param Fisher (σ_Δ = 0.0018 MHz, 2× the diagonal-only value, consistent across all 6 truths)
+- **P4** — crosstalk scheduling (bipartite dominance; simulation-only, hardware implications withdrawn)
+- **P5** — drift prediction (predictive Kalman; simulation-only, hardware implications withdrawn)
+
+### 6.2 Partially delivered — extensions A–G
+
+| Extension | Delivered | Not delivered |
+|---|---|---|
+| **A** (pulse physics) | 3-level transmon, Lindblad T1/T2, DRAG/Gaussian/Hann/sech, detuning + amplitude, AC Stark scaling | 5-level transmon, cross-resonance Hamiltonian, simultaneous-drive crosstalk |
+| **B** (calibration) | Ramsey Δ (corrected B14 v9), P1 β, multi-term β objective | Rabi/T1/T2/readout/crosstalk/duration; Bayesian selection beyond Δ |
+| **C** (compiler) | `PulseSelector` library, C2 prototype | C++ scheduler integration; process-fidelity objective (C2 v2 pending) |
+| **D** (drift) | Basic Kalman (P5) | GP regression, change-point detection |
+| **E** (leakage-QEC) | E2 v2 + E3 v3 (corrected); P2.1 | Physical-pulse LRUs (abstract detect-and-discard); leakage-aware decoder (lookup table); 9-qubit CSS DM (infeasible) |
+| **F** (multi-objective scheduler) | P4 crosstalk on 3-qubit line | Shared channels, frequency collisions, readout conflicts, ALAP |
+| **G** (pulse discovery) | Fourier family, robust validation (G1/G2) | Spline, piecewise-constant, neural, differentiable |
+
+### 6.3 Not started / withdrawn
+
+- **H** (experiment language) — not built
+- **I** (reproducible experiment database) — partial per-block JSON, no unified database
+- **J** (multi-backend equivalence) — not built (hardware-blocked)
+- **§6 audit improvements** (ABI tests, schema validation, DAC constraints, convergence tests, backend error handling, raw-shot preservation, confidence intervals, documentation separation) — **0/9**
+- **§5 Phase 1** (baseline audit) — not done
+- **§5 Phase 6** (hardware validation) — not done, blocked on QICK/Zurich
+- **Withdrawn 2026-12-14:** C2 numeric P1/T* (state-transfer proxy not gate fidelity); P4/P5 hardware-level implications (simulation-only parameters)
+- **Corrected 2026-12-14:** P2 leakage-dominance claim (E2 v1 → v2); B14 operating-point criterion (v8 → v9); physics engine (two_qubit 9×9 embedding, |2⟩ lift identity)
+
+### 6.4 Boundary with the audit's §8 goal
+
+The audit's §8 goal — *"evolve OpenQHAL from a portable quantum pulse compiler into a self-calibrating, noise-aware, hardware-independent quantum control and experimentation platform"* — is **not fulfilled**. What exists is a simulation-backed research layer *alongside* OpenQHAL: the C++ compiler was not modified, no `PulseSelector` import exists in `qhalc`, and the `qhal.h` ABI is unchanged. The audit's §3 closed-loop recommendation is implemented in prototype only.
+
 
 ## Data Availability
 
