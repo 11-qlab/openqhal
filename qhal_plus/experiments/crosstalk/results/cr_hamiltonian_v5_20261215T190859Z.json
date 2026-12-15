@@ -1,0 +1,84 @@
+{
+  "experiment": "cr_hamiltonian_crosstalk_v5",
+  "block": "A-CR_v5",
+  "fixes_v4": "v4 used pure ZZ-projector coupling J\u00b7|1,1\u27e9\u27e81,1| which does not create q0\u2194q1 mixing.  v5 uses the exchange coupling g\u00b7(a\u2080\u2020a\u2081 + a\u2080a\u2081\u2020) which does.  v4 measured P1_q1 (even in the CR sign); v5 measures \u27e8Y\u2081\u27e9 (odd in the CR sign).",
+  "config": {
+    "T_pi_ns": 6.0,
+    "sigma_pi_ns": 1.0,
+    "T_CR_ns": 200.0,
+    "delta_MHz": 200.0,
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "g_grid_MHz": [
+      0.0,
+      1.0,
+      5.0,
+      10.0,
+      20.0
+    ],
+    "dt_ns": 0.005
+  },
+  "sweep": [
+    {
+      "g_MHz": 0.0,
+      "Y1_q1_q0_0": 0.0,
+      "Y1_q1_q0_1": 0.0,
+      "CR_signal_Y1": 0.0,
+      "P1_q1_q0_0": 0.0,
+      "P1_q1_q0_1": 0.0
+    },
+    {
+      "g_MHz": 1.0,
+      "Y1_q1_q0_0": -5.2994313151453496e-08,
+      "Y1_q1_q0_1": -0.00041629796680129916,
+      "CR_signal_Y1": 0.0004162449724881477,
+      "P1_q1_q0_0": 7.0624047931681e-16,
+      "P1_q1_q0_1": 5.943134011309638e-05
+    },
+    {
+      "g_MHz": 5.0,
+      "Y1_q1_q0_0": -2.1391923823582974e-06,
+      "Y1_q1_q0_1": -0.011921628270295264,
+      "CR_signal_Y1": 0.011919489077912905,
+      "P1_q1_q0_0": 1.1443732295216034e-12,
+      "P1_q1_q0_1": 0.0013184043330737361
+    },
+    {
+      "g_MHz": 10.0,
+      "Y1_q1_q0_0": -1.505767244798359e-05,
+      "Y1_q1_q0_1": 0.020220354270822246,
+      "CR_signal_Y1": -0.02023541194327023,
+      "P1_q1_q0_0": 5.731305193534649e-11,
+      "P1_q1_q0_1": 0.003001316335316954
+    },
+    {
+      "g_MHz": 20.0,
+      "Y1_q1_q0_0": -3.247855481125098e-05,
+      "Y1_q1_q0_1": 0.08952996493198348,
+      "CR_signal_Y1": -0.08956244348679473,
+      "P1_q1_q0_0": 4.885014304593815e-10,
+      "P1_q1_q0_1": 0.022073921346399634
+    }
+  ],
+  "verdict": {
+    "verdict": "CR mechanism confirmed",
+    "note": "At g=0 the CR signal is +0.00e+00 (no coupling, no CR). At g=10 MHz it's -2.02e-02 \u2014 the exchange-mediated effective drive reaches q1.  Ratio 20/10 = -4.43 \u2248 2 confirms linear-in-g scaling of the perturbative CR rate \u03a9_cr \u221d \u03a9_d\u00b7g/\u0394.",
+    "CR_at_g0": 0.0,
+    "CR_at_g10": -0.02023541194327023,
+    "CR_at_g20": -0.08956244348679473,
+    "ratio_20_over_10": -4.4260252145042625
+  },
+  "timestamp_utc": "2026-12-15T19:08:59.143132+00:00",
+  "verdict_correction": {
+    "date": "2026-12-15",
+    "issue": "Original verdict claimed 'ratio 20/10 = -4.43 \u2248 2 confirms linear-in-g scaling'.  4.43 is not 2 \u2014 the linear claim is wrong.  The observed scaling is superlinear (~g\u00b2) with an anomalous sign flip between g=5 and g=10.",
+    "corrected_verdict": {
+      "mechanism": "confirmed",
+      "evidence": "CR signal zero at g=0, nonzero at g>0.  Mechanism exists.",
+      "scaling": "not linear \u2014 magnitude ~g\u00b2 at both ends, with sign flip at g\u224810",
+      "magnitude": "~10\u00d7 smaller than naive perturbative formula \u03a9_d\u00b7g/\u0394",
+      "sign_flip": "anomalous \u2014 q0=|1\u27e9 signal goes \u22120.012 \u2192 +0.020 between g=5 and g=10",
+      "interpretation": "The g\u00b2 scaling is consistent with a two-step perturbative CR process (H_cr \u221d \u03a9_d\u00b7g\u00b2/(\u0394\u00b7(\u0394+\u03b1))\u00b7Z\u2080X\u2081).  The sign flip at g\u224810 likely indicates interference between direct and anharmonicity-mediated CR pathways, or a frame-dependent observable artifact.  Not resolved in this iteration."
+    },
+    "still_valid": "The CR mechanism is demonstrated \u2014 g=0 \u2192 zero signal, g>0 \u2192 signal.  The exact g-dependence needs further analysis."
+  }
+}

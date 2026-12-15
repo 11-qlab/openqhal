@@ -298,7 +298,9 @@ This work addresses the five priority experiments from the audit's §4 (P1–P5)
 - **§6 audit improvements** — **7/9 delivered 2026-12-15** (schema validation, DAC constraints, scheduler validation, convergence tests, raw-shot preservation, benchmark CI, claims ledger). ABI tests and backend error handling are pending (C++ work).
 - **§5 Phase 1** (baseline audit) — not done
 - **§5 Phase 6** (hardware validation) — not done, blocked on QICK/Zurich
-- **Withdrawn 2026-12-14:** C2 numeric P1/T* (state-transfer proxy not gate fidelity); P4/P5 hardware-level implications (simulation-only parameters)
+- **5-level correction (2026-12-15):** at T=4 ns, the 3-level model overestimates P1 by 2.92% (3-level 0.9657 vs 5-level 0.9365).  T=6: 0.61% error.  T≥8: ≤0.13% error.  The A6 optima were tuned for 3-level; a 5-level optimum uses β=0.85, δ=+33.2 MHz at T=4 (vs A6's β=0.75, δ=+34.64).  All qualitative Block A/B/G claims (Fourier > DRAG, detuning dominance, etc.) survive because they are relative comparisons.  Only absolute P1 values at T<8 need this caveat.
+
+**Withdrawn 2026-12-14:** C2 numeric P1/T* (state-transfer proxy not gate fidelity); P4/P5 hardware-level implications (simulation-only parameters)
 - **Corrected 2026-12-14:** P2 leakage-dominance claim (E2 v1 → v2); B14 operating-point criterion (v8 → v9); physics engine (two_qubit 9×9 embedding, |2⟩ lift identity)
 
 ### 6.4 Boundary with the audit's §8 goal

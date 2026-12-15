@@ -275,5 +275,20 @@
     ],
     "r_squared": 0.9002345275926344,
     "max_rel_error": 0.2673033964873572
+  },
+  "five_level_correction_2026_12_15": {
+    "status": "block A quantitatively corrected at T=4; qualitatively intact",
+    "verdict": "5-level required for <1% accuracy at T=4; 3-level accurate to 0.13% at T>=8",
+    "table": {
+      "T4_3level_P1": 0.965661,
+      "T4_5level_opt_P1": 0.936482,
+      "T4_error_pct": 2.92,
+      "T6_error_pct": 0.61,
+      "T8_error_pct": 0.13,
+      "T12_error_pct": 0.01,
+      "T16_error_pct": 0.01
+    },
+    "notes": "The 3-level model overestimates P1 at T=4 by 2.92%.  A6's optima (\u03b2=0.75, \u03b4=+34.64) were tuned for 3-level; 5-level optimum at T=4 is \u03b2=0.85, \u03b4=+33.2 MHz.  Qualitative claims (Fourier > DRAG, detuning dominance, etc.) survive because they are relative comparisons \u2014 both candidates would see the same 5-level correction.  Only absolute P1 values at T<8 need this caveat.",
+    "evidence": "five_level_reopt_*.json"
   }
 }
