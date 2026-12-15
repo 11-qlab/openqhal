@@ -184,7 +184,7 @@ At A6's leakage rate (p_leak = 3.78×10⁻³ per gate) and typical Pauli rate (p
 | Reduce p_leak 10× | 0.0290 | 0.0018 | +0.0272 |
 | Enable LRU (p_detect = 0.95) | 0.0290 | 0.0005 | +0.0285 |
 
-**Correction (2026-12-14):** E2 was rebuilt with corrected measurement Kraus operators (complete set `M_0 = diag(1, 0, 1/√2)`, `M_1 = diag(0, 1, 1/√2)`) and physical Lindblad leakage (`L = √(p_leak/T)|2⟩⟨1|`, only |1⟩→|2⟩). The corrected result overturns the earlier 'leakage dominates' claim: at A6 rates, leakage and Pauli contribute comparably (lever ratio 0.94×, Pauli marginally dominant). Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³. LRU effectiveness still collapses at high Pauli noise as before (32× reduction at p_pauli ≤ 10⁻³, 1.26× at p_pauli = 3×10⁻²).
+**Correction (2026-12-15, latest):** E2 was rebuilt twice. The 2026-12-14 rebuild (v2) fixed the Kraus operators and leakage channel — and is itself now withdrawn: v2's syndrome circuit held the ancilla as a CNOT target after a Hadamard (X|+⟩ = |+⟩), so no parity reached the ancilla and the reported "logical error" was just the bare physical rate. E2 v3 (2026-12-15) fixes the syndrome circuit (ancilla in |0⟩, CNOT data→ancilla, measure Z) and adds a self-test asserting the correct syndrome for every single-qubit X error. Corrected result: **Pauli error dominates QEC logical error at A6 rates — lever ratio 0.0049×, ~200× in favor of Pauli**, P_logical = 0.005345. LRU effectiveness still collapses at high Pauli noise (32× reduction at p_pauli ≤ 10⁻³, 1.26× at p_pauli = 3×10⁻²).
 
 ### 3.3b Density-matrix QEC validation (corrected, E2 v2)
 
@@ -206,7 +206,7 @@ The corrected rate at A6's operating point (p_leak = 3.78e-3, p_pauli = 1e-3) is
 - 90%-reduction lever: leak = 0.0067, Pauli = 0.0071
 - **Ratio = 0.0049× — Pauli dominates by ~200×**
 
-**Corrected verdict:** leakage and Pauli error contribute **comparably** to QEC logical error at A6's operating point. Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³ (`p_leak/p_pauli ≳ 4`). The previously-claimed 4.08× (v2) and 27250× (v1) leakage-dominance ratios were 4.4× and 29000× inflated, respectively.
+**Corrected verdict (E2 v3):** **Pauli error dominates** QEC logical error at A6's operating point — lever ratio 0.0049× (Pauli ~200× larger than leakage). The previously-claimed 4.08× (v2) and 27250× (v1) leakage-dominance ratios were both artifacts; so was the 0.94× "comparable" figure from E2 v2 (whose syndrome circuit did not measure parity). Two structural limitations from E2 v3: the CNOT leakage coupling η from P2.1 is inert in this circuit (data starts in |0⟩, L = |2⟩⟨1| gives L|0⟩ = 0), and leakage is barely reachable at A6 (data |2⟩ population ~4e-4). Any future leakage-vs-Pauli comparison needs a leakage-reachability fix first.
 
 
 ### 3.4 Bipartite scheduling dominates serialization
@@ -275,7 +275,7 @@ This work addresses the five priority experiments from the audit's §4 (P1–P5)
 ### 6.1 Fully delivered (with corrections applied)
 
 - **P1** — pulse robustness across an uncertainty cloud (Blocks A2–A6, G1–G2)
-- **P2** — leakage propagation through CNOT (P2.1), corrected QEC (E2 v2 with complete Kraus + Lindblad leakage), recomputed verdict (E3 v3: leakage and Pauli comparable, ratio 0.94×)
+- **P2** — leakage propagation through CNOT (P2.1), corrected QEC (E2 v3 with fixed syndrome circuit + self-test), recomputed verdict (E3 v4: Pauli error dominates QEC by ~200×, ratio 0.0049×)
 - **P3** — adaptive Bayesian calibration, including the negative result (B2–B14); **B14 v9** corrects the operating-point criterion (argmax contrast → δ_prog = −5 MHz, vs v8's argmin RMS → −25 MHz) and uses joint 4-param Fisher (σ_Δ = 0.0018 MHz, 2× the diagonal-only value, consistent across all 6 truths)
 - **P4** — crosstalk scheduling (bipartite dominance; simulation-only, hardware implications withdrawn)
 - **P5** — drift prediction (predictive Kalman; simulation-only, hardware implications withdrawn)
