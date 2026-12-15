@@ -186,18 +186,18 @@ At A6's leakage rate (p_leak = 3.78×10⁻³ per gate) and typical Pauli rate (p
 
 **Correction (2026-12-15, latest):** E2 was rebuilt twice. The 2026-12-14 rebuild (v2) fixed the Kraus operators and leakage channel — and is itself now withdrawn: v2's syndrome circuit held the ancilla as a CNOT target after a Hadamard (X|+⟩ = |+⟩), so no parity reached the ancilla and the reported "logical error" was just the bare physical rate. E2 v3 (2026-12-15) fixes the syndrome circuit (ancilla in |0⟩, CNOT data→ancilla, measure Z) and adds a self-test asserting the correct syndrome for every single-qubit X error. Corrected result: **Pauli error dominates QEC logical error at A6 rates — lever ratio 0.0049×, ~200× in favor of Pauli**, P_logical = 0.005345. LRU effectiveness still collapses at high Pauli noise (32× reduction at p_pauli ≤ 10⁻³, 1.26× at p_pauli = 3×10⁻²).
 
-### 3.3b Density-matrix QEC validation (corrected, E2 v2)
+### 3.3b Density-matrix QEC validation (corrected, E2 v3)
 
 A 5-qubit density-matrix QEC round (3 data + 2 ancilla, 243-dim Hilbert space) with **corrected physics** — complete measurement Kraus operators `M_0 = diag(1, 0, 1/√2)`, `M_1 = diag(0, 1, 1/√2)` (satisfying `M_0†M_0 + M_1†M_1 = I_3`) and physical Lindblad leakage `L = √(p_leak/T)|2⟩⟨1|` (only |1⟩→|2⟩) — gives:
 
-| p_leak | E2 v2 (DM) | withdrawn v1 | ratio |
+| p_leak | E2 v3 (DM) | withdrawn v1 | ratio |
 |---|---|---|---|
-| 0 | 0.0080 | 0.018 | 0.44 |
-| 1e-3 | 0.0099 | 0.024 | 0.41 |
-| 3.78e-3 | **0.0154** | 0.066 | **0.23** |
-| 1e-2 | 0.0275 | 0.160 | 0.17 |
+| 0 | 0.005319 | 0.018 | 0.30 |
+| 1e-3 | 0.005326 | 0.024 | 0.22 |
+| 3.78e-3 | **0.005345** | 0.066 | **0.081** |
+| 1e-2 | 0.005388 | 0.160 | 0.034 |
 
-The corrected rate at A6's operating point (p_leak = 3.78e-3, p_pauli = 1e-3) is **0.0154**, **4.3× smaller** than the withdrawn v1 value (0.066). The v1 numbers were inflated by the unphysical stochastic |2⟩-projection leakage model (which moved |0⟩ → |2⟩) and the incomplete Kraus operators.
+The corrected rate at A6's operating point (p_leak = 3.78e-3, p_pauli = 1e-3) is **0.005345**, **12.3× smaller** than the withdrawn v1 value (0.066).  The corrected E2 v3 report is also 2.9× smaller than the intermediate v2 result (0.0154), reflecting the fixed syndrome circuit. The v1 numbers were inflated by the unphysical stochastic |2⟩-projection leakage model (which moved |0⟩ → |2⟩) and the incomplete Kraus operators.
 
 **Marginal sensitivities at A6** (E3 v3 recompute):
 
@@ -288,7 +288,7 @@ This work addresses the five priority experiments from the audit's §4 (P1–P5)
 | **B** (calibration) | Ramsey Δ (corrected B14 v9), P1 β, multi-term β objective | Rabi/T1/T2/readout/crosstalk/duration; Bayesian selection beyond Δ |
 | **C** (compiler) | `PulseSelector` library, C2 prototype | C++ scheduler integration; process-fidelity objective (C2 v2 pending) |
 | **D** (drift) | Basic Kalman (P5) | GP regression, change-point detection |
-| **E** (leakage-QEC) | E2 v2 + E3 v3 (corrected); P2.1 | Physical-pulse LRUs (abstract detect-and-discard); leakage-aware decoder (lookup table); 9-qubit CSS DM (infeasible) |
+| **E** (leakage-QEC) | E2 v3 + E3 v4 (corrected syndrome circuit); P2.1 | Physical-pulse LRUs (abstract detect-and-discard); leakage-aware decoder (lookup table); 9-qubit CSS DM (infeasible) |
 | **F** (multi-objective scheduler) | P4 crosstalk on 3-qubit line | Shared channels, frequency collisions, readout conflicts, ALAP |
 | **G** (pulse discovery) | Fourier family, robust validation (G1/G2) | Spline, piecewise-constant, neural, differentiable |
 
