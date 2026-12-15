@@ -1,0 +1,60 @@
+{
+  "experiment": "dm_qec_validation_v3",
+  "block": "E2_v3",
+  "supersedes": "e2_dm_qec_v2.py (syndrome circuit did not measure parity: CNOT target held in |+>, invariant under X)",
+  "config": {
+    "n_qubits": 5,
+    "n_levels": 3,
+    "dim": 243,
+    "eta": 0.004,
+    "T_gate_ns": 6.0,
+    "syndrome_circuit": "ancilla |0>, CNOT(data->anc), measure Z",
+    "measurement_method": "exact_dm_probability_no_sampling",
+    "readout_default": "half"
+  },
+  "self_test": "passed (single X on q0/q1/q2 -> 10/11/01, all corrected)",
+  "sweep_p_leak": {
+    "0.0": 0.005319129485952615,
+    "0.001": 0.005326072368165322,
+    "0.00378": 0.005345250884905321,
+    "0.01": 0.005387516214557667
+  },
+  "sweep_p_pauli": {
+    "0.0": 0.0,
+    "0.001": 0.005345250884905321,
+    "0.003": 0.015949849876968264,
+    "0.01": 0.052175970007008014
+  },
+  "levers_at_a6": {
+    "P_at_operating_point": 0.005345250884905321,
+    "leakage_lever": 2.3494231635384256e-05,
+    "pauli_lever": 0.004809432286997904,
+    "ratio_leak_over_pauli": 0.0048850322103296704
+  },
+  "readout_sensitivity": {
+    "half": {
+      "P_at_operating_point": 0.005345250884905321,
+      "leakage_lever": 2.3494231635384256e-05,
+      "pauli_lever": 0.004809432286997904,
+      "ratio_leak_over_pauli": 0.0048850322103296704
+    },
+    "one": {
+      "P_at_operating_point": 0.005341560434562785,
+      "leakage_lever": 2.0178096140755983e-05,
+      "pauli_lever": 0.004806113625342237,
+      "ratio_leak_over_pauli": 0.004198422616219176
+    },
+    "zero": {
+      "P_at_operating_point": 0.005348932026313393,
+      "leakage_lever": 2.680115272027904e-05,
+      "pauli_lever": 0.0048127425756536585,
+      "ratio_leak_over_pauli": 0.005568789998421836
+    }
+  },
+  "eta_inert": {
+    "eta_0": 0.0525747600357803,
+    "eta_0.5": 0.052574760035780474,
+    "identical": true
+  },
+  "timestamp_utc": "2026-12-15T19:22:50.616502+00:00"
+}

@@ -1,0 +1,98 @@
+{
+  "artifact": "block_p2_summary",
+  "version": "3.0",
+  "closes": [
+    "P2.1",
+    "P2.1-v2",
+    "E2_v2",
+    "E3_v3"
+  ],
+  "audit_section": "\u00a74 P2 (Leakage propagation in QEC cycles)",
+  "generated_at_utc": "2026-12-14T13:22:01.145214+00:00",
+  "provenance": {
+    "e2_source": "e2_dm_qec_v2_20261214T114706Z.json",
+    "e3_script": "e3_v3_recompute.py",
+    "supersedes": [
+      "block_p2_summary.v1.json (withdrawn)",
+      "block_p2_summary.v2.json (withdrawn)"
+    ]
+  },
+  "corrected_claim": {
+    "statement": "At A6's operating point (p_leak=3.78e-3, p_pauli=1e-3), leakage and Pauli noise contribute COMPARABLY to QEC logical error in the repetition code. Lever ratio (90%-reduction basis) = 0.942\u00d7 \u2014 Pauli marginally dominant. Leakage dominates only for p_leak \u2273 4.01e-03 at p_pauli=1e-3 (i.e. p_leak \u2273 4.0\u00d7p_pauli).",
+    "verdict": "comparable",
+    "dominance_statement": "leakage and Pauli contribute comparably to QEC logical error at A6's operating point; neither dominates",
+    "ratio": 0.9420790818248326,
+    "crossover_p_leak_MHz": 0.0040124020084153
+  },
+  "repetition_code_DM_validated": {
+    "source": "e2_dm_qec_v2_20261214T114706Z.json",
+    "n_qubits": 5,
+    "n_levels": 3,
+    "dim": 243,
+    "eta": 0.004,
+    "at_a6": 0.015400502440712916,
+    "slopes": {
+      "leakage_per_unit": 1.9647054809237594,
+      "pauli_per_unit": 7.883188217603039
+    },
+    "levers": {
+      "leakage": 0.006683928046102629,
+      "pauli": 0.0070948693958427355,
+      "ratio": 0.9420790818248326
+    },
+    "sweeps": {
+      "p_leak": {
+        "0.0": 0.007962784905986333,
+        "0.001": 0.009938621203744865,
+        "0.00378": 0.015400502440712916,
+        "0.01": 0.02745793875946295
+      },
+      "p_pauli": {
+        "0.0": 0.007517314223109876,
+        "0.001": 0.015400502440712916,
+        "0.003": 0.03094851814270145,
+        "0.01": 0.08314492682219983
+      }
+    }
+  },
+  "css_code_status": {
+    "status": "still_withdrawn",
+    "reason": "P2.3-A's CSS numbers were derived from the same wrong leakage model that inflated E2 v1.  A full 9-qubit DM simulation is computationally infeasible at present.  The CSS claim (27250\u00d7 leakage dominance) remains withdrawn pending a proper CSS DM simulation or an analytic derivation consistent with E2 v2's physics."
+  },
+  "what_changed_from_withdrawn_v1_and_v2": {
+    "v1_css_claim": "27250\u00d7 leakage dominance \u2014 WITHDRAWN",
+    "v2_repetition_claim": "4.08\u00d7 leakage dominance \u2014 WITHDRAWN",
+    "v3_repetition_claim": "0.942\u00d7 \u2014 comparable",
+    "root_cause": "v1 and v2 both used E2 v1's physics: (a) measurement Kraus operators that weren't a complete set, (b) stochastic |2\u27e9-projection leakage that moved |0\u27e9\u2192|2\u27e9 (unphysical).  The corrected E2 v2 uses complete Kraus M_0=diag(1,0,1/\u221a2), M_1=diag(0,1,1/\u221a2) and Lindblad L=\u221a(p_leak/T)|2\u27e9\u27e81| (physical |1\u27e9\u2192|2\u27e9 only).  Result: v2/v1 rate ratio 0.233; the 'leakage dominance' claim was 4.4\u00d7 inflated."
+  },
+  "original_claims_v1": [
+    {
+      "id": "P2_CLAIM_1",
+      "statement": "For a CR-based CNOT with typical transmon parameters, a leaked control qubit corrupts its target only via a small partial flip, with probability \u03b7 \u2248 (\u03a9_cr\u221a2/\u03b1)\u00b2 \u2248 0.004. Value corruption from leakage is a second-order effect.",
+      "evidence": {
+        "eta_formula": "(Omega_cr*sqrt(2)/alpha)^2",
+        "eta_example": 0.004132231404958679,
+        "source": "P2.1 v2 (unitary CNOT parameterised by \u03b7)"
+      }
+    },
+    {
+      "id": "P2_CLAIM_2",
+      "statement": "The dominant QEC damage mechanism from leaked qubits is ancilla syndrome misread, not target value corruption. An ancilla in |2> read as |1> flips that syndrome bit with ~50% probability, triggering decoder misdiagnosis of the whole round.",
+      "evidence": {
+        "leak_vs_misread_ratio": "121\u00d7 \u2014 misread dominates over per-CNOT target flip",
+        "source": "P2.1 v2 discussion + P2.3-A noise model"
+      }
+    },
+    {
+      "id": "P2_CLAIM_3",
+      "statement": "At Block A6's leakage rate (p_leak = 3.78e-3 per gate) and typical Pauli rate (p_pauli = 1e-3), the [[9,1,3]] code's logical error is dominated by leakage. Reducing leakage 10\u00d7 improves the logical error 16\u00d7; reducing Pauli 10\u00d7 has no measurable effect. Answer to audit \u00a74 P2: at this operating point, leakage optimisation matters more than gate fidelity.",
+      "evidence": {
+        "baseline": 0.029,
+        "reduce_pauli_10x": 0.0295,
+        "reduce_leak_10x": 0.00175,
+        "add_lru": 0.0005,
+        "pauli_lever_within_noise": true
+      }
+    }
+  ]
+}

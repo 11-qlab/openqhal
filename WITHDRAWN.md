@@ -108,3 +108,37 @@ Corrections planned (see next commit): fix physics/two_qubit.py qutrit
 embedding, add tests/test_physics.py, rebuild E2 with proper Kraus
 measurement and Lindblad leakage, recompute E3 from the rebuilt E2, and
 re-run C2 with process-fidelity objective.
+
+
+## Addendum — 2026-12-15
+
+**E2 v2's leakage validation is also withdrawn.** E2 v2's syndrome circuit
+was broken: it prepared the ancilla with a Hadamard (|+⟩) then applied
+CNOT(data → ancilla) — a CNOT whose TARGET is in |+⟩ does nothing because
+X|+⟩ = |+⟩.  No parity was ever extracted.  All four single-qubit X errors
+produced syndrome (0,0) with probability 1.0.
+
+Verified arithmetically: at p_pauli=1e-3, p_leak=0, v2 reported 0.007963 =
+1−((1−4·(2/3)·p)³), which is exactly P(any of 3 data qubits flipped) — the
+"code" was just reporting the bare physical rate.
+
+**Corrected by E2 v3** (`e2_dm_qec_v3.py`): standard Z-parity extraction
+(ancilla |0⟩, CNOT(data → ancilla), measure Z, no Hadamards) plus a
+self-test asserting the correct syndrome for each single-qubit X error.
+Corrected result: **Pauli error dominates QEC at A6 rates — lever ratio
+0.0049× (~200× in favor of Pauli)**, P_logical = 0.005345.
+
+Also withdrawn / corrected:
+- block_p2_summary.json v3 ("0.94× comparable") — withdrawn
+- e3_v3_recompute.py — reads E2 v2's grid
+- Paper §3.3, §3.3b, abstract (iii), conclusion #3 — corrected
+- block_p2_summary.json v4 — new, reads E2 v3
+
+Additional structural limitations documented by E2 v3:
+- η is inert in this circuit (data starts in |0⟩, L = |2⟩⟨1| gives L|0⟩=0)
+- Leakage barely reachable (data |2⟩ pop ~4e-4); leakage lever is a corner
+- Single round, no reset: 1.5× over bare qubit, not the ~500× a d=3 code
+  should give at p=1e-3
+
+Any future leakage-vs-Pauli comparison needs the leakage-reachability fix
+(seed data in |1⟩, inject leakage AFTER the CNOT) before it can be tested.

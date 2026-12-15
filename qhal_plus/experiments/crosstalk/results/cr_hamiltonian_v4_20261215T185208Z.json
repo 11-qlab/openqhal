@@ -1,0 +1,83 @@
+{
+  "experiment": "cr_hamiltonian_crosstalk_v4",
+  "block": "A-CR_v4",
+  "fixes_v3": "v3 drove q0 at \u03c9\u2080 (baseband) \u2014 not CR.  v4 modulates the drive by exp(i\u00b7\u0394t) to reach \u03c9\u2081, and prepares q0 in |1\u27e9 for the control-on condition.  \u03b4_opt = +21.39 MHz applied during q0 prep to suppress leakage.",
+  "config": {
+    "T_pi_ns": 6.0,
+    "sigma_pi_ns": 1.0,
+    "T_CR_ns": 200.0,
+    "delta_MHz": 200.0,
+    "delta_opt_MHz": 21.39,
+    "alpha_rad_per_ns": -2.0734511513692637,
+    "J_grid_MHz": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0
+    ],
+    "dt_ns": 0.005
+  },
+  "sweep": [
+    {
+      "J_MHz": 0.0,
+      "P1_q1_control_off": 0.0,
+      "P1_q1_control_on": 0.0,
+      "CR_signal": 0.0,
+      "P1_q0_after_CR": 0.799330442617722
+    },
+    {
+      "J_MHz": 0.5,
+      "P1_q1_control_off": 0.0,
+      "P1_q1_control_on": 0.0,
+      "CR_signal": 0.0,
+      "P1_q0_after_CR": 0.799330442617722
+    },
+    {
+      "J_MHz": 1.0,
+      "P1_q1_control_off": 0.0,
+      "P1_q1_control_on": 0.0,
+      "CR_signal": 0.0,
+      "P1_q0_after_CR": 0.799330442617722
+    },
+    {
+      "J_MHz": 2.0,
+      "P1_q1_control_off": 0.0,
+      "P1_q1_control_on": 0.0,
+      "CR_signal": 0.0,
+      "P1_q0_after_CR": 0.799330442617722
+    },
+    {
+      "J_MHz": 5.0,
+      "P1_q1_control_off": 0.0,
+      "P1_q1_control_on": 0.0,
+      "CR_signal": 0.0,
+      "P1_q0_after_CR": 0.799330442617722
+    },
+    {
+      "J_MHz": 10.0,
+      "P1_q1_control_off": 0.0,
+      "P1_q1_control_on": 0.0,
+      "CR_signal": 0.0,
+      "P1_q0_after_CR": 0.799330442617722
+    },
+    {
+      "J_MHz": 20.0,
+      "P1_q1_control_off": 0.0,
+      "P1_q1_control_on": 0.0,
+      "CR_signal": 0.0,
+      "P1_q0_after_CR": 0.799330442617722
+    }
+  ],
+  "verdict": {
+    "verdict": "CR signal not visible",
+    "note": "CR signal at J=10 MHz is only 0.000e+00. Check whether the ZZ coupling is actually included in the Hamiltonian \u2014 check H_ZZ eigenvalues or the drive modulation phase.",
+    "CR_at_J0": 0.0,
+    "CR_at_J10": 0.0,
+    "CR_at_J20": 0.0,
+    "ratio_20_over_10": 0.0
+  },
+  "timestamp_utc": "2026-12-15T18:52:08.623724+00:00"
+}

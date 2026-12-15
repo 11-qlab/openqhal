@@ -1,0 +1,15 @@
+{
+  "experiment": "recompute_from_e2_v3",
+  "block": "E3_v4",
+  "source": "e2_dm_qec_v3_20261215T192250Z.json",
+  "levers": {
+    "P_at_operating_point": 0.005345250884905321,
+    "leakage_lever": 2.3494231635384256e-05,
+    "pauli_lever": 0.004809432286997904,
+    "ratio_leak_over_pauli": 0.0048850322103296704
+  },
+  "verdict": "pauli_dominates",
+  "ratio": 0.0048850322103296704,
+  "P_at_A6": 0.005345250884905321,
+  "timestamp_utc": "2026-12-15T19:41:06.319667+00:00"
+}

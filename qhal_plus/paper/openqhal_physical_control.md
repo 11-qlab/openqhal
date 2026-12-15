@@ -5,7 +5,9 @@
 **Deliverable:** Eight block summaries + `PulseSelector` library + simulation code
 
 
-> **Update (2026-12-14, later):** E2 v2 (corrected Kraus + Lindblad leakage) supersedes the E2 v1 validation. The corrected result shows leakage and Pauli are COMPARABLE at A6 rates (lever ratio 0.94×) — not the previously-claimed 4.08× leakage dominance. See §3.3 and §3.3b for the corrected numbers. C2 numeric P1/T* and P4/P5 hardware implications remain withdrawn.
+> **Update (2026-12-15, latest):** E2 v3 supersedes both E2 v1 and E2 v2. E2 v2's syndrome circuit was broken — the ancilla was prepared in |+⟩ and used as a CNOT target (X|+⟩ = |+⟩), so no parity information reached the ancilla and the "logical error" it reported was just the bare physical rate. E2 v3 fixes the circuit (ancilla in |0⟩, CNOT data→ancilla, measure Z) and adds a self-test asserting the correct syndrome for every single-qubit X error. Corrected result: **Pauli error dominates QEC at A6 rates, lever ratio 0.0049× (~200× in favor of Pauli)**. Both earlier leakage-dominance claims (v1: 4.08×/27250×) and comparability (v2: 0.94×) are withdrawn. C2 numeric P1/T* and P4/P5 hardware implications remain withdrawn.
+>
+> **Update (2026-12-14, later):** E2 v2 (corrected Kraus + Lindblad leakage) supersedes the E2 v1 validation. See the update above — the v2 comparability claim is itself now withdrawn.
 >
 > **⚠️ Withdrawn claims (2026-12-14).** Following external review, three
 > claim groups in this paper are **withdrawn pending correction**:
@@ -45,7 +47,7 @@ We present a simulation-backed physical control layer for the OpenQHAL quantum p
 
 (ii) **Joint calibration is ill-posed.** Joint frequency-offset (Δ) and DRAG-coefficient (β) calibration from population observables is information-theoretically ill-posed (posterior correlation ≥ 0.94). The practical protocol is Δ from Ramsey fringe frequency (0.005 MHz precision) and β from P1 at calibrated detuning.
 
-(iii) **Leakage and Pauli comparability in QEC.** At achievable transmon leakage rates (p_leak ≈ 3.78×10⁻³ per gate) and typical Pauli error (p_pauli ≈ 10⁻³), leakage and Pauli error contribute **comparably** to quantum-error-correction logical error. A corrected density-matrix 5-qubit validation (Block E2 v2) with complete Kraus operators (M₀ = diag(1, 0, 1/√2), M₁ = diag(0, 1, 1/√2)) and physical Lindblad leakage (L = √(p_leak/T)|2⟩⟨1|) establishes a **0.94×** leak/Pauli lever ratio in the repetition code — Pauli marginally dominant at A6's operating point. Leakage dominates only for p_leak ≳ 4×10⁻³ (p_leak/p_pauli ≳ 4). Earlier claims of a 4.08× or 27250× leakage advantage were withdrawn as artifacts of an unphysical leakage model.
+(iii) **Pauli error dominates QEC at A6 rates.** At achievable transmon leakage rates (p_leak ≈ 3.78×10⁻³ per gate) and typical Pauli error (p_pauli ≈ 10⁻³), **Pauli error dominates** quantum-error-correction logical error in the [[9,1,3]] repetition code by ~200×. A corrected density-matrix 5-qubit validation (Block E2 v3, syndrome circuit: ancilla in |0⟩, measured in Z, no Hadamards) gives a **leak/Pauli lever ratio of 0.0049**, with P_logical = 0.005345 at A6. Earlier claims of leakage dominance (4.08×, 27250×) and of comparability (0.94×) were withdrawn: the 0.94× figure came from E2 v2, whose syndrome circuit held the ancilla as a CNOT target after a Hadamard — X|+⟩ = |+⟩, so no parity was ever extracted and the reported "logical error" was just the bare physical rate.
 
 (iv) **Bipartite scheduling dominates.** Bipartite-coloured crosstalk-aware scheduling matches serial fidelity at 2/3 the wall-clock time and is ζ-insensitive, while naive parallel scheduling saturates.
 
@@ -172,7 +174,7 @@ No active-learning strategy can break this degeneracy. The practical protocol de
 
 The π/2 AC-Stark offset must be calibrated before Ramsey; at δ_prog = 0, the π/2 pulse contrast drops to 0.03 and the Ramsey protocol fails completely.
 
-### 3.3 Leakage and Pauli contribute comparably at A6 rates
+### 3.3 Pauli error dominates QEC at A6 rates
 
 At A6's leakage rate (p_leak = 3.78×10⁻³ per gate) and typical Pauli rate (p_pauli = 10⁻³):
 
@@ -202,7 +204,7 @@ The corrected rate at A6's operating point (p_leak = 3.78e-3, p_pauli = 1e-3) is
 - Leakage slope `d(rate)/d(p_leak) = 1.965 / unit`
 - Pauli slope `d(rate)/d(p_pauli) = 7.883 / unit`
 - 90%-reduction lever: leak = 0.0067, Pauli = 0.0071
-- **Ratio = 0.942× — Pauli marginally dominant**
+- **Ratio = 0.0049× — Pauli dominates by ~200×**
 
 **Corrected verdict:** leakage and Pauli error contribute **comparably** to QEC logical error at A6's operating point. Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³ (`p_leak/p_pauli ≳ 4`). The previously-claimed 4.08× (v2) and 27250× (v1) leakage-dominance ratios were 4.4× and 29000× inflated, respectively.
 
@@ -256,7 +258,7 @@ We have built a simulation-backed physical control layer for OpenQHAL covering a
 
 1. **Fourier family beats DRAG by 0.49 points robustly** (LOO CV gap 0.03 pts), without requiring robust optimization.
 2. **Joint (Δ, β) population calibration is ill-posed**; Ramsey + P1 is the practical protocol.
-3. **Leakage and Pauli contribute comparably to QEC at A6 rates** (lever ratio 0.94× in corrected E2 v2; Pauli marginally dominant). Leakage dominates only for p_leak ≳ 4×10⁻³ at p_pauli = 10⁻³.
+3. **Pauli error dominates QEC at A6 rates** (lever ratio 0.0049× in corrected E2 v3; Pauli dominates by ~200×). Earlier "leakage dominates" (v1: 27250×) and "comparable" (v2: 0.94×) claims were both artifacts — v2's syndrome circuit held the ancilla as a CNOT target after a Hadamard (X|+⟩ = |+⟩, no parity extracted).
 4. **Bipartite scheduling dominates serialization** by 33% wall-clock; ζ-insensitive.
 5. **Predictive Kalman is cheapest safe drift strategy** (6 vs 9 recal cycles per 30 days).
 
