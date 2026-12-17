@@ -333,6 +333,16 @@ The simulation code is in `python/qhal/physics/` (`PulseSelector`) and `experime
 
 ---
 
+---
+
+## Acknowledgements
+
+Job execution on the Quantum Rings simulator (`qr:sim`) was performed via
+the **Open Quantum** platform on the Public Plan. Per the platform's
+citation policy, use of these results requires attribution to Open
+Quantum — see <https://www.openquantum.com/citation> for the required
+citation format.
+
 ## References
 
 1. OpenQHAL repository: https://github.com/11-qlab/openqhal
