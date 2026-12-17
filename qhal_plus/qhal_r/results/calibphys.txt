@@ -1,0 +1,15 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== calibration corpus: C++ estimators vs scipy on the same data ==
+   reference: qutip 5.4.0 / scipy fits
+
+kind            param            scipy              C++    rel dev
+rabi            omega       0.14990234       0.14945897  2.96e-03
+rabi            omega       0.29922941       0.29909618  4.45e-04
+t1                tau        251102.82        251647.66  2.17e-03
+t1                tau        120529.37        120790.88  2.17e-03
+ramsey          omega    0.00031523175    0.00031524312  3.61e-05
+ramsey          omega    0.00062950544    0.00062851894  1.57e-03
+
+6 cases: 6 within 0.5%, 0 outside
+the C++ estimators agree with scipy on identical data

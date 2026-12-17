@@ -1,0 +1,8 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== pulse metrics, T = 6 ns, detuning +21.389 MHz ==
+family         F_avg2    leakage      p_coh         P1
+gaussian     0.866214   0.049997   0.158612   0.799307
+sech         0.895590   0.015043   0.143734   0.843323
+hann         0.897825   0.022057   0.134165   0.846737
+drag         0.996776   0.003895   0.000945   0.995156

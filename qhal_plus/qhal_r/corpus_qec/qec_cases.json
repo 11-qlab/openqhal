@@ -1,0 +1,103 @@
+{
+ "source": "qutip 5.4.0",
+ "eta": 0.004,
+ "T_gate": 6.0,
+ "cases": [
+  {
+   "p_leak": 0.0,
+   "p_pauli": 0.0,
+   "logical_one": 0,
+   "P_L": 0.0
+  },
+  {
+   "p_leak": 0.0,
+   "p_pauli": 0.0,
+   "logical_one": 1,
+   "P_L": 0.0
+  },
+  {
+   "p_leak": 0.0,
+   "p_pauli": 0.002,
+   "logical_one": 0,
+   "P_L": 0.010609924811133382
+  },
+  {
+   "p_leak": 0.0,
+   "p_pauli": 0.002,
+   "logical_one": 1,
+   "P_L": 0.010609924811133382
+  },
+  {
+   "p_leak": 0.001,
+   "p_pauli": 0.0,
+   "logical_one": 0,
+   "P_L": 0.0
+  },
+  {
+   "p_leak": 0.001,
+   "p_pauli": 0.0,
+   "logical_one": 1,
+   "P_L": 0.012915618207291268
+  },
+  {
+   "p_leak": 0.001,
+   "p_pauli": 0.002,
+   "logical_one": 0,
+   "P_L": 0.010623720663539386
+  },
+  {
+   "p_leak": 0.001,
+   "p_pauli": 0.002,
+   "logical_one": 1,
+   "P_L": 0.023373542489892762
+  },
+  {
+   "p_leak": 0.004,
+   "p_pauli": 0.0,
+   "logical_one": 0,
+   "P_L": 0.0
+  },
+  {
+   "p_leak": 0.004,
+   "p_pauli": 0.0,
+   "logical_one": 1,
+   "P_L": 0.050667335834973834
+  },
+  {
+   "p_leak": 0.004,
+   "p_pauli": 0.002,
+   "logical_one": 0,
+   "P_L": 0.010664830012823725
+  },
+  {
+   "p_leak": 0.004,
+   "p_pauli": 0.002,
+   "logical_one": 1,
+   "P_L": 0.06068186924914002
+  },
+  {
+   "p_leak": 0.008,
+   "p_pauli": 0.0,
+   "logical_one": 0,
+   "P_L": 0.0
+  },
+  {
+   "p_leak": 0.008,
+   "p_pauli": 0.0,
+   "logical_one": 1,
+   "P_L": 0.09876028289637402
+  },
+  {
+   "p_leak": 0.008,
+   "p_pauli": 0.002,
+   "logical_one": 0,
+   "P_L": 0.01071900028944636
+  },
+  {
+   "p_leak": 0.008,
+   "p_pauli": 0.002,
+   "logical_one": 1,
+   "P_L": 0.10821199183971965
+  }
+ ]
+}

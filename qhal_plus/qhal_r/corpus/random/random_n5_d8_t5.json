@@ -1,0 +1,7 @@
+{
+ "n_qubits": 5,
+ "probs": {
+  "00100": 1.0
+ },
+ "source": "qiskit 2.6.3"
+}

@@ -1,0 +1,6 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== timing ==
+  syndrome round (p_leak=4e-3, p_pauli=2e-3) : 0.361 s  (0.060682)
+  pulse + propagator, 200 evals              : 0.450 ms each
+  d=5 surface analysis, 50 runs              : 0.011 ms each

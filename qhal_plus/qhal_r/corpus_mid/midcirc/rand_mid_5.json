@@ -1,0 +1,8 @@
+{
+ "n_clbits": 3,
+ "n_qubits": 3,
+ "probs": {
+  "000": 1.0
+ },
+ "source": "qiskit 2.6.3"
+}

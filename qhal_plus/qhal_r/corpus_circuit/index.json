@@ -1,0 +1,31 @@
+{
+ "cases": [
+  {
+   "name": "d3_r3_p0.008",
+   "d": 3,
+   "rounds": 3,
+   "p": 0.008,
+   "num_detectors": 24,
+   "pymatching_rate": 0.0385,
+   "edges": 78
+  },
+  {
+   "name": "d3_r3_p0.015",
+   "d": 3,
+   "rounds": 3,
+   "p": 0.015,
+   "num_detectors": 24,
+   "pymatching_rate": 0.1205,
+   "edges": 78
+  },
+  {
+   "name": "d5_r5_p0.008",
+   "d": 5,
+   "rounds": 5,
+   "p": 0.008,
+   "num_detectors": 120,
+   "pymatching_rate": 0.049,
+   "edges": 502
+  }
+ ]
+}

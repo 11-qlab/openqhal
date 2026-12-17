@@ -1,0 +1,20 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== two-qubit corpus: C++ CZ / CR vs QuTiP reference ==
+   reference: qutip 5.4.0
+
+case               fidelity (qutip/C++) leakage (qutip/C++)        dev
+cz_closed_T20      1.000000/1.000000 0.00e+00/0.00e+00   0.00e+00
+cz_open_T20        0.999920/0.999920 0.00e+00/-5.36e-15   5.36e-15
+cz_closed_T50      1.000000/1.000000 0.00e+00/0.00e+00   0.00e+00
+cz_open_T50        0.999800/0.999800 0.00e+00/7.77e-15   7.77e-15
+cz_closed_T350     1.000000/1.000000 0.00e+00/0.00e+00   0.00e+00
+cz_open_T350       0.998601/0.998601 0.00e+00/1.27e-13   1.27e-13
+cr_omega0.02       0.181749/0.181749 1.26e-04/1.26e-04   5.38e-13
+cr_omega0.05       0.034103/0.034103 3.19e-04/3.19e-04   1.99e-13
+cr_omega0.1        0.012722/0.012722 1.10e-03/1.10e-03   2.78e-13
+cr_omega0.2        0.027334/0.027334 5.69e-03/5.69e-03   1.40e-14
+cr_omega0.4        0.043910/0.043910 2.49e-02/2.49e-02   5.99e-13
+
+11 cases: 11 within 1e-9, 0 outside, worst 5.99e-13
+the two-qubit models match the QuTiP reference

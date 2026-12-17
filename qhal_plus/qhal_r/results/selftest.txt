@@ -1,0 +1,17 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== deterministic checks against the Python suite ==
+  DRAG T=6 P1                                        0.995156  (ref      0.995156)  ok
+  DRAG T=6 F_avg2                                    0.996776  (ref      0.996776)  ok
+  DRAG T=6 leakage                                   0.003895  (ref      0.003895)  ok
+  DRAG T=6 p_coh                                     0.000945  (ref      0.000945)  ok
+  DRAG T=4 P1                                        0.965678  (ref      0.965678)  ok
+  DRAG T=4 leakage                                   0.027475  (ref      0.027475)  ok
+  Fourier(x=0) == DRAG: P1                           0.995155  (ref      0.995156)  ok
+  idle 1 T1 leaves P1 = 1/e                          0.367879  (ref      0.367879)  ok
+  QEC zero noise (0L)                                0.000000  (ref      0.000000)  ok
+  QEC zero noise (1L)                                0.000000  (ref      0.000000)  ok
+  QEC p_leak=4e-3 p=2e-3 (0L)                        0.010665  (ref      0.010665)  ok
+  QEC p_leak=4e-3 p=2e-3 (1L)                        0.060682  (ref      0.060682)  ok
+
+all checks passed (0 failures)

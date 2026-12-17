@@ -1,0 +1,17 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== rotated surface code: exact codeword populations ==
+  d   data     rank   min pop1   max pop1 reduced state
+  3      9        9      0.500      0.500 I/2 (maximally mixed)
+      checks commute: yes
+  5     25       25      0.500      0.500 I/2 (maximally mixed)
+      checks commute: yes
+
+== after H on every data qubit (the phase-flip frame) ==
+  d   min pop1   max pop1 state
+  3      0.500      0.500 still I/2
+  5      0.500      0.500 still I/2
+
+A codeword whose reduced state is I/2 has exactly 1/2 
+population in |1> on every data qubit, so leakage exposure 
+cannot depend on the logical state.

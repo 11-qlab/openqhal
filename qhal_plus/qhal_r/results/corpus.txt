@@ -1,0 +1,16 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== golden corpus: C++ statevector vs Qiskit reference ==
+   corpus: corpus
+
+family           ok    bad
+deep             18      0
+ghz               5      0
+grover            3      0
+qft               8      0
+random          120      0
+structured        5      0
+transpiled       32      0
+
+191 circuits: 191 match, 0 mismatch, 0 failed
+all probabilities match the Qiskit reference to 1e-9

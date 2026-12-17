@@ -1,0 +1,24 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== circuit -> pulses -> execution ==
+
+backend: pulse (transmon, drag)  native gates: rz ry cx
+
+per-rotation budget, calibrated per angle (6.0 ns, drag):
+     angle    leakage   coherent     F_avg2
+    1.5708    0.00013    0.00000    0.99991
+    3.1416    0.00405    0.00079    0.99678
+
+compiled Bell: 1q gates=1  2q gates=1
+  leakage total      = 0.00123
+  coherent total     = 0.00140
+  depolarising 1q    = 0.00263
+  depolarising 2q    = 0.00250
+  estimated fidelity = 0.99488
+  P(00)=0.4828 P(11)=0.4744
+
+Notes:
+  - each angle is calibrated separately (beta and detuning are
+    scanned per angle and cached), as a real device does;
+  - leakage is converted to depolarising noise, which is
+    optimistic: a leaked qubit is worse than a depolarised one.

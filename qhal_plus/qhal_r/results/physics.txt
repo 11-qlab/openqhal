@@ -1,0 +1,20 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== physics corpus: C++ vs QuTiP reference ==
+   file: corpus_physics/physics_cases.json
+
+   reference: qutip 5.4.0
+
+case                     result     deviation
+T1_250000                ok         3.47e-12
+T2_250000                ok         1.78e-11
+T1_60000                 ok         3.44e-12
+T2_60000                 ok         1.89e-12
+square_a0.15_t10.472     ok         4.28e-12
+square_a0.3_t5.236       ok         6.21e-12
+square_a0.6_t5.236       ok         1.36e-10
+square_a1.2566_t2.5      ok         2.43e-09
+square_a0.05_t20         ok         1.88e-13
+
+9 cases: 9 within 1e-7, 0 outside
+all physics cases match the QuTiP reference to 1e-7

@@ -1,0 +1,16 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== calibration recovery (5 seeds, 2000 shots) ==
+  seed 0 done
+  seed 1 done
+  seed 2 done
+  seed 3 done
+  seed 4 done
+
+quantity                 true    recovered    rel err
+Rabi omega             0.1500       0.1497      0.20%
+T1 (ns)           250000.0000  252381.4688      0.95%
+detuning (MHz)         0.0500       0.0499      0.19%
+T2 echo (ns)      150000.0000  153320.0049      2.21%
+readout e0             0.0100       0.0102      1.90%
+readout e1             0.0300       0.0289      3.77%

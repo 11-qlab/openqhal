@@ -1,0 +1,5 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== experiment manifest ==
+wrote qhal_manifest.json (1118 bytes)
+backend=pulse (transmon, drag) shots=4000 seed=99 counts=8

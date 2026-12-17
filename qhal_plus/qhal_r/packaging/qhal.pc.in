@@ -1,0 +1,7 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+includedir=${prefix}/include
+
+Name: qhal_research
+Description: C++20 quantum framework with a transmon physics layer
+Version: 3.2.0
+Cflags: -I${includedir}

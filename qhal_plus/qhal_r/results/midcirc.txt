@@ -1,0 +1,7 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== mid-circuit corpus: per-shot path vs exact branching ==
+   corpus: corpus_mid   shots per circuit: 100000
+
+17 circuits: 17 within 5 sigma, 0 outside
+mid-circuit measurement matches the exact distribution

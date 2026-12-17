@@ -1,0 +1,120 @@
+{
+ "source": "qutip 5.4.0",
+ "cases": [
+  {
+   "kind": "cz",
+   "name": "cz_closed_T20",
+   "T": 20.0,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 0,
+   "fidelity": 1.0,
+   "leakage": 0.0
+  },
+  {
+   "kind": "cz",
+   "name": "cz_open_T20",
+   "T": 20.0,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.9999200047997867,
+   "leakage": 0.0
+  },
+  {
+   "kind": "cz",
+   "name": "cz_closed_T50",
+   "T": 50.0,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 0,
+   "fidelity": 1.0,
+   "leakage": 0.0
+  },
+  {
+   "kind": "cz",
+   "name": "cz_open_T50",
+   "T": 50.0,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.999800029996667,
+   "leakage": 0.0
+  },
+  {
+   "kind": "cz",
+   "name": "cz_closed_T350",
+   "T": 350.0,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 0,
+   "fidelity": 1.0,
+   "leakage": 0.0
+  },
+  {
+   "kind": "cz",
+   "name": "cz_open_T350",
+   "T": 350.0,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.9986014688573865,
+   "leakage": 0.0
+  },
+  {
+   "kind": "cr",
+   "name": "cr_omega0.02",
+   "T": 350.0,
+   "omega": 0.02,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.18174868091665292,
+   "leakage": 0.00012586594247424032
+  },
+  {
+   "kind": "cr",
+   "name": "cr_omega0.05",
+   "T": 350.0,
+   "omega": 0.05,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.03410253118254415,
+   "leakage": 0.0003189697480130149
+  },
+  {
+   "kind": "cr",
+   "name": "cr_omega0.1",
+   "T": 350.0,
+   "omega": 0.1,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.012721761207391352,
+   "leakage": 0.0010967333785318611
+  },
+  {
+   "kind": "cr",
+   "name": "cr_omega0.2",
+   "T": 350.0,
+   "omega": 0.2,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.027334252135975776,
+   "leakage": 0.005685160379613502
+  },
+  {
+   "kind": "cr",
+   "name": "cr_omega0.4",
+   "T": 350.0,
+   "omega": 0.4,
+   "T1": 250000.0,
+   "T2": 150000.0,
+   "decoherence": 1,
+   "fidelity": 0.04391011771297178,
+   "leakage": 0.02491231511626732
+  }
+ ]
+}

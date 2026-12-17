@@ -1,0 +1,7 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== code-aware pulse optimisation (LEDO), T = 6 ns ==
+obj        F_avg2    leakage      p_coh        P_L
+FID       0.99811    0.00024    0.00259    0.01426
+LEAK      0.95283    0.00012    0.07064    0.34674
+LEDO      0.99826    0.00011    0.00250    0.01299

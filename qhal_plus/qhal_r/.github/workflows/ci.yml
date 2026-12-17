@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: build
+        run: cmake --build build -j
+      - name: test
+        run: ctest --test-dir build --output-on-failure
+      - name: cli golden
+        run: ./build/qhal_research_cli selftest
+      - name: golden corpus vs qiskit
+        run: ./build/qhal_research_cli corpus corpus
+      - name: physics vs qutip
+        run: ./build/qhal_research_cli physics corpus_physics/physics_cases.json
+      - name: qec vs qutip
+        run: ./build/qhal_research_cli qecphys corpus_qec/qec_cases.json
+      - name: two-qubit vs qutip
+        run: ./build/qhal_research_cli twoqphys corpus_twoq/twoq_cases.json

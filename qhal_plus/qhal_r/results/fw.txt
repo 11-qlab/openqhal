@@ -1,0 +1,27 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== framework: circuits, backends, transpiler ==
+
+backend: statevector  max_qubits=24  noisy=no
+native gates: h x y z s t rx ry rz cx cz cp swap ccx
+
+Bell (ideal, 20000 shots): P(00)=0.4996 P(11)=0.5003 P(01)=0.0000
+Bell (noisy):            P(00)=0.4745 P(11)=0.4727  correlation=0.9472
+GHZ-4:                   P(0000)=0.5057 P(1111)=0.4944
+QFT|000> (8 outcomes):   min=0.1210 max=0.1284  (uniform = 0.125)
+Grover (marked |11>):    P(11)=1.0000
+
+== transpiler ==
+decompose to {rz,ry,cx}: 8 -> 26 gates
+route cx(0,2) on a line: 1 swaps, 6 gates
+worst 1q decomposition overlap: 1.000000000000 (1.0 = exact)
+
+QASM for the Bell circuit:
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[2];
+creg c[2];
+h q[0];
+cx q[0],q[1];
+measure q[0] -> c[0];
+measure q[1] -> c[1];

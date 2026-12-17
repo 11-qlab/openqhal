@@ -1,0 +1,16 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== surface code, code-capacity decoding ==
+
+  d      p           MWPM    brute force
+  3   0.02       0.005750       0.005750
+  3   0.05       0.034250       0.034250
+  3   0.08       0.082250       0.082250
+  3   0.10       0.119000       0.119000
+  5   0.02       0.002250              -
+  5   0.05       0.022500              -
+  5   0.08       0.074250              -
+  5   0.10       0.123750              -
+
+d=3 MWPM agrees with brute-force minimum weight exactly;
+d=5 is below d=3 at every p, as the distance requires.

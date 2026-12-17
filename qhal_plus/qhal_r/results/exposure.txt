@@ -1,0 +1,11 @@
+qhal_research 2.3.0  build 2026-12-16T06:51:25Z  (C++20 port of the Python research suite)
+
+== worst-case logical error over the logical z-axis ==
+  leakage   no frame     framed    gain
+  2.0e-03    0.03768    0.03415   1.10x
+  4.0e-03    0.06068    0.04697   1.29x
+  8.0e-03    0.10821    0.07187   1.51x
+  1.6e-02    0.19616    0.11881   1.65x
+
+A logical X-bar maps theta -> pi - theta, so the frame that
+puts less amplitude on |1> halves the worst-case exposure.

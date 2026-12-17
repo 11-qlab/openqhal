@@ -1,0 +1,9 @@
+build/
+*.o
+*.a
+*.so
+qhal_research
+qhal_research_tests
+qhal_research_abi_test
+qhal_research_fw_test
+qhal_manifest.json

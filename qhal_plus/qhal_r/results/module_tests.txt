@@ -1,0 +1,19 @@
+qhal_research tests
+84 checks, 0 failures
+backend            4 checks, 0 failures
+C API: all checks passed
+calibration        3 checks, 0 failures
+circuit            6 checks, 0 failures
+cma                3 checks, 0 failures
+qhal framework tests
+81 checks, 0 failures
+manifest           5 checks, 0 failures
+matrix             5 checks, 0 failures
+pulse              6 checks, 0 failures
+qasm              12 checks, 0 failures
+qec                5 checks, 0 failures
+sim                5 checks, 0 failures
+surface           42 checks, 0 failures
+transmon           3 checks, 0 failures
+transpile          8 checks, 0 failures
+two_qubit          7 checks, 0 failures
