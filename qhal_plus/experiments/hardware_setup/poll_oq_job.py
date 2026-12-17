@@ -40,8 +40,9 @@ def main():
     while time.time() < deadline:
         try:
             job = sched.get_job(job_id)
-            status = (getattr(job, "status", None)
-                      or (job.get("status") if isinstance(job, dict) else None))
+            raw_status = (getattr(job, "status", None)
+                          or (job.get("status") if isinstance(job, dict) else None))
+            status = str(raw_status or "").upper()
             if status != last:
                 print(f"[{time.strftime('%H:%M:%S')}] status: {status}")
                 last = status
