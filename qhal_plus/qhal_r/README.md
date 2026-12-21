@@ -1,4 +1,4 @@
-# qhal_research — C++20 quantum framework (v3.8.0)
+# qhal_research — C++20 quantum framework (v3.23.0)
 
 A C++20 quantum framework with no external dependencies: circuit IR,
 statevector and density-matrix simulators, noise models, backends with
@@ -432,6 +432,9 @@ needs the posterior over observables, not counts or shortest-path mass.
 | Experiment planner | `planner.hpp` | `run_sweep()` — a classical loop around backend execution |
 | Drift tracking | `drift.hpp` | weighted linear trend, `predict(t)` |
 | Provenance | `manifest.hpp` | `raw`/`processed` split, FNV-1a checksum |
+| Device model | `device.hpp` | platform abstraction: transmon line and trapped ion, deriving CouplingMap and NoiseModel |
+| Analysis | `analysis.hpp` | readout correction (independent and correlated), Wilson intervals, one- and two-qubit tomography, standard/interleaved/simultaneous RB, ML reconstruction, two-qubit Clifford group, fit diagnostics |
+| Hardware adapter | `hardware.hpp`, `tools/openquantum_submit.py` | exports QASM, imports provider counts; first live run verified (qr:sim, Bell, +0.62 sigma) |
 
 ## Layout
 

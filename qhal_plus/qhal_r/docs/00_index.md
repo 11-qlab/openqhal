@@ -18,3 +18,5 @@ A C++20 quantum framework with no external dependencies.
 | [12_limitations](12_limitations.md) | what this does not do |
 | [13_qasm](13_qasm.md) | QASM reader and the golden corpus |
 | [14_decoder_research](14_decoder_research.md) | decoding: results, failures, next step |
+| [15_hardware](15_hardware.md) | hardware adapter, credentials, what is verified |
+| [16_analysis](16_analysis.md) | readout correction, uncertainty, tomography |

@@ -191,11 +191,22 @@ public:
 
     Result run(const Circuit& c, int shots, std::uint64_t seed) override {
         validate(c);
-        for (const auto& g : c.ops())
-            if (g.conditional())
-                throw std::runtime_error(
-                    "density-matrix backend does not execute classical "
-                    "conditions; use the statevector backend");
+        // The fast path samples the final diagonal, which is only valid when
+        // every measurement is trailing and nothing depends on an outcome.
+        // A mid-circuit measurement really collapses the state, so anything
+        // else has to run shot by shot.
+        bool needs_shots = false;
+        std::size_t first_meas = c.size();
+        for (std::size_t i = 0; i < c.size(); ++i) {
+            const Gate& g = c.ops()[i];
+            if (g.conditional()) needs_shots = true;
+            if (g.kind == GateKind::MEASURE) {
+                if (first_meas == c.size()) first_meas = i;
+            } else if (first_meas != c.size()) {
+                needs_shots = true;
+            }
+        }
+        if (needs_shots) return run_per_shot(c, shots, seed);
         const int n = c.num_qubits();
         Dm s(n);
         s.rho(0, 0) = cx{1.0, 0.0};
@@ -243,6 +254,59 @@ public:
     }
 
 private:
+    // Correct path for conditional gates and mid-circuit measurement: the
+    // state is evolved as a density matrix and genuinely collapses.
+    Result run_per_shot(const Circuit& c, int shots, std::uint64_t seed) {
+        const int n = c.num_qubits();
+        const int nc = c.num_clbits();
+        std::mt19937_64 rng(seed);
+        std::uniform_real_distribution<double> u(0.0, 1.0);
+        Result r;
+        r.backend = capabilities().name;
+        r.shots = shots;
+        r.seed = seed;
+        for (int t = 0; t < shots; ++t) {
+            Dm s(n);
+            s.rho(0, 0) = cx{1.0, 0.0};
+            int cl = 0;
+            for (const auto& g : c.ops()) {
+                if (g.conditional() && ((cl & g.cond_mask) != g.cond_value))
+                    continue;
+                if (g.kind == GateKind::MEASURE) {
+                    const std::size_t bit =
+                        std::size_t{1} << (n - 1 - g.qubits[0]);
+                    double p1 = 0.0;
+                    for (std::size_t i = 0; i < s.rho.r; ++i)
+                        if (i & bit) p1 += std::max(std::real(s.rho(i, i)), 0.0);
+                    const int outcome = (u(rng) < p1) ? 1 : 0;
+                    dm_project(s, g.qubits[0], outcome);
+                    int read = outcome;
+                    const double flip =
+                        outcome ? noise_.readout_e1 : noise_.readout_e0;
+                    if (u(rng) < flip) read ^= 1;
+                    cl = (cl & ~(1 << g.clbit)) | (read ? (1 << g.clbit) : 0);
+                    continue;
+                }
+                if (g.kind == GateKind::RESET) {
+                    dm_project(s, g.qubits[0], 0);
+                    continue;
+                }
+                dm_apply_gate(s, g);
+                const double p =
+                    (g.qubits.size() > 1) ? noise_.depol2 : noise_.depol1;
+                for (int q : g.qubits) {
+                    dm_depolarize(s, q, p);
+                    dm_amplitude_damping(s, q, noise_.amp_damp);
+                    dm_dephase(s, q, noise_.dephase);
+                }
+            }
+            const std::string bits = Circuit::format_bits(cl, nc);
+            r.counts[bits] += 1;
+            if (r.memory.size() < 1000) r.memory.push_back(bits);
+        }
+        return r;
+    }
+
     NoiseModel noise_;
 };
 

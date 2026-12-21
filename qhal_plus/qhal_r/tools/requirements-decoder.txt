@@ -1,0 +1,4 @@
+# Decoder benchmarking only. The C++ framework itself has no dependencies.
+stim>=1.15
+pymatching>=2.2
+ldpc>=2.1

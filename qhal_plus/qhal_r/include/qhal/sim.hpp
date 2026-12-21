@@ -182,6 +182,30 @@ struct Dm {
     explicit Dm(int nq) : n(nq), rho(std::size_t{1} << nq, std::size_t{1} << nq) {}
 };
 
+// Project a density matrix onto a measurement outcome and renormalise.
+// Used by the per-shot path, which is the only correct way to simulate a
+// mid-circuit measurement: the state really does collapse.
+inline void dm_project(Dm& s, int q, int outcome) {
+    const std::size_t dim = s.rho.r;
+    const std::size_t bit = std::size_t{1} << (s.n - 1 - q);
+    double keep = 0.0;
+    for (std::size_t i = 0; i < dim; ++i) {
+        const bool one = (i & bit) != 0;
+        if ((outcome == 1) != one) {
+            for (std::size_t j = 0; j < dim; ++j) {
+                s.rho(i, j) = cx{0.0, 0.0};
+                s.rho(j, i) = cx{0.0, 0.0};
+            }
+        } else {
+            keep += std::real(s.rho(i, i));
+        }
+    }
+    if (keep <= 0.0) return;
+    const double f = 1.0 / keep;
+    for (std::size_t i = 0; i < dim; ++i)
+        for (std::size_t j = 0; j < dim; ++j) s.rho(i, j) *= f;
+}
+
 inline void dm_apply_1q(Dm& s, const Mat& m, int q, bool left) {
     const std::size_t dim = s.rho.r;
     const std::size_t bit = std::size_t{1} << (s.n - 1 - q);

@@ -39,9 +39,11 @@ run "qutip qec"              ./qhal_research qecphys corpus_qec/qec_cases.json
 run "qutip two-qubit"        ./qhal_research twoqphys corpus_twoq/twoq_cases.json
 run "scipy calibration"      ./qhal_research calibphys corpus_calib/calib_cases.json
 run "exact decoder"          ./qhal_research decoderphys corpus_decoder/decoder_cases.json
-run "circuit decoder d3 p.002" ./qhal_research circuitdec corpus_circuit/d3_r3_p0.002.json
-run "circuit decoder d3 p.005" ./qhal_research circuitdec corpus_circuit/d3_r3_p0.005.json
-run "circuit decoder d5"       ./qhal_research circuitdec corpus_circuit/d5_r5_p0.002.json
+run "circuit decoder d3 p.008" ./qhal_research circuitdec corpus_circuit/d3_r3_p0.008.json
+run "circuit decoder d3 p.015" ./qhal_research circuitdec corpus_circuit/d3_r3_p0.015.json
+run "circuit decoder d5"       ./qhal_research circuitdec corpus_circuit/d5_r5_p0.008.json
+run "density-matrix cond"      ./qhal_research dmcond corpus_cond
+run "density-matrix midcirc"   ./qhal_research dmcond corpus_mid
 
 echo
 echo "== new layers =="
@@ -49,6 +51,10 @@ run "classical feed-forward" ./qhal_research feedforward
 run "scheduler"              ./qhal_research sched
 run "planner sweep"          ./qhal_research sweep
 run "drift tracking"         ./qhal_research drift
+run "device model"           ./qhal_research device
+run "analysis (layer 8)"     ./qhal_research analysis
+run "hardware round-trip"    ./qhal_research hw roundtrip /tmp/qhal_hw_verify.json
+run "hardware compare"       ./qhal_research hw compare /tmp/qhal_hw_verify.json
 
 echo
 printf "%d passed, %d failed\n" "$pass" "$fail"

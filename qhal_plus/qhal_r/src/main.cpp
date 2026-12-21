@@ -29,7 +29,7 @@
 
 using namespace qhal;
 
-static const char* kVersion = "3.8.0";
+static const char* kVersion = "3.23.0";
 #ifndef QHAL_BUILD
 #define QHAL_BUILD "dev"
 #endif
@@ -201,8 +201,9 @@ static void cmd_circuitdec(const std::string& path) {
     }
     const double shots_n = static_cast<double>(shots.size());
     std::printf("   edges %zu   shots %.0f\n", root.at("edges").arr.size(), shots_n);
-    std::printf("   prediction agrees with PyMatching: %d / %.0f (%.3f%%)\n",
-                agree, shots_n, 100.0 * agree / shots_n);
+    std::printf("   prediction agrees with PyMatching: %d / %.0f (%.3f%%), "
+                "%d differ\n",
+                agree, shots_n, 100.0 * agree / shots_n, disagree);
     std::printf("   logical error rate  C++ %.5f   PyMatching %.5f\n",
                 mine_fail / shots_n, theirs_fail / shots_n);
     const double ref = root.at("pymatching_rate").as_number();
@@ -251,6 +252,371 @@ static void cmd_decoderphys(const std::string& path) {
                 root.at("cases").arr.size(), ok, bad);
     if (bad) ++fail;
     else std::printf("the C++ MWPM matches exact minimum-weight decoding\n");
+}
+
+static void cmd_analysis() {
+    std::printf("== measurement and analysis (Layer 8) ==\n\n");
+    bool ok = true;
+
+    // 1. uncertainty: the interval must widen as shots fall, and stay valid
+    //    at the boundaries where the normal approximation fails.
+    std::printf("uncertainty (Wilson, 95%%):\n");
+    const int ks[3] = {500, 0, 20};
+    const int ns[3] = {1000, 20, 20};
+    for (int i = 0; i < 3; ++i) {
+        const Interval w = wilson_interval(ks[i], ns[i]);
+        std::printf("  %4d/%-5d  p=%.3f  [%.3f, %.3f]  width %.3f\n", ks[i],
+                    ns[i], w.point, w.low, w.high, w.high - w.low);
+        if (w.low > w.point + 1e-12 || w.high < w.point - 1e-12) ok = false;
+    }
+    const Interval wide = wilson_interval(500, 1000);
+    const Interval narrow = wilson_interval(20, 20);
+    if (!(wide.high - wide.low < 0.10)) ok = false;
+    if (!(narrow.low > 0.0 && narrow.high <= 1.0)) ok = false;
+
+    // 2. readout correction: simulate a Bell with known readout error, then
+    //    undo it. The corrected distance to ideal must beat the raw one.
+    std::printf("\nreadout correction:\n");
+    Circuit bell(2, 2);
+    bell.h(0).cx(0, 1).measure_all();
+    NoiseModel nm;
+    nm.readout_e0 = 0.02;
+    nm.readout_e1 = 0.05;
+    DensityMatrixBackend dm{nm};
+    const Result raw = dm.run(bell, 200000, 5);
+    const std::map<std::string, double> ideal{{"00", 0.5}, {"11", 0.5}};
+    const double d_raw = distribution_distance(raw, ideal);
+    const auto corrected = readout_correct(raw.counts, 2, 0.02, 0.05);
+    double d_cor = 0.5 * (std::abs(corrected.at("00") - 0.5)
+                          + std::abs(corrected.at("11") - 0.5));
+    std::printf("  raw       00=%.4f 11=%.4f  distance %.4f\n",
+                raw.probability("00"), raw.probability("11"), d_raw);
+    std::printf("  corrected 00=%.4f 11=%.4f  distance %.4f\n",
+                corrected.at("00"), corrected.at("11"), d_cor);
+    std::printf("  correction %s\n", d_cor < d_raw ? "improves the estimate" : "MADE IT WORSE");
+    if (!(d_cor < d_raw)) ok = false;
+
+    // 3. tomography: |0>, |1>, |+> and a mixed state must land where they should
+    std::printf("\ntomography:\n");
+    const BlochVector z0 = bloch_from_tomography({1000, 0}, {500, 500}, {500, 500});
+    const BlochVector z1 = bloch_from_tomography({0, 1000}, {500, 500}, {500, 500});
+    const BlochVector xp = bloch_from_tomography({500, 500}, {1000, 0}, {500, 500});
+    const BlochVector mix = bloch_from_tomography({500, 500}, {500, 500}, {500, 500});
+    std::printf("  |0>  bloch (%.2f, %.2f, %.2f)  purity %.2f\n", z0.x, z0.y, z0.z, z0.purity());
+    std::printf("  |1>  bloch (%.2f, %.2f, %.2f)  purity %.2f\n", z1.x, z1.y, z1.z, z1.purity());
+    std::printf("  |+>  bloch (%.2f, %.2f, %.2f)  purity %.2f\n", xp.x, xp.y, xp.z, xp.purity());
+    std::printf("  mix  bloch (%.2f, %.2f, %.2f)  purity %.2f\n", mix.x, mix.y, mix.z, mix.purity());
+    if (std::abs(z0.z - 1.0) > 1e-9 || std::abs(z1.z + 1.0) > 1e-9) ok = false;
+    if (std::abs(xp.x - 1.0) > 1e-9) ok = false;
+    if (mix.length() > 1e-9) ok = false;
+
+    // 4. fit diagnostics
+    const std::vector<double> meas{1.0, 2.0, 3.0, 4.0};
+    const std::vector<double> pred{1.1, 1.9, 3.2, 3.8};
+    const FitDiagnostics fd = fit_diagnostics(meas, pred, 2);
+    std::printf("\nfit diagnostics: chi2 %.4f  dof %d  reduced %.4f  max residual %.2f\n",
+                fd.chi2, fd.dof, fd.reduced, fd.max_residual);
+    if (!fd.ok || fd.dof != 2) ok = false;
+
+    // 5. randomized benchmarking: the recovered error per Clifford must track
+    //    the injected noise, and more noise must give a faster decay.
+    std::printf("\nrandomized benchmarking:\n");
+    const std::vector<int> lens{1, 2, 4, 8, 16, 32};
+    const RbResult rb_lo = randomized_benchmarking(lens, 40, 0.001, 21);
+    const RbResult rb_hi = randomized_benchmarking(lens, 40, 0.004, 21);
+    std::printf("  depol 0.001/gate -> p=%.4f  error/Clifford=%.5f\n",
+                rb_lo.p, rb_lo.error_per_clifford);
+    std::printf("  depol 0.004/gate -> p=%.4f  error/Clifford=%.5f\n",
+                rb_hi.p, rb_hi.error_per_clifford);
+    if (!rb_lo.valid || !rb_hi.valid) { std::printf("  RB FIT FAILED\n"); ok = false; }
+    if (!(rb_lo.p > rb_hi.p)) { std::printf("  RB DECAY NOT MONOTONIC IN NOISE\n"); ok = false; }
+    if (!(rb_hi.error_per_clifford > 2.0 * rb_lo.error_per_clifford)) {
+        std::printf("  RB ERROR DOES NOT SCALE WITH NOISE\n");
+        ok = false;
+    }
+
+    // 6. two-qubit tomography of a Bell state
+    std::printf("\ntwo-qubit tomography (Bell):\n");
+    std::map<std::string, std::map<std::string, int>> shots;
+    StatevectorBackend sv;
+    for (char b0 : std::string("XYZ")) {
+        for (char b1 : std::string("XYZ")) {
+            Circuit c(2, 2);
+            c.h(0).cx(0, 1);
+            // rotate each qubit into its measurement basis
+            auto rot = [&](char b, int q) {
+                if (b == 'X') c.h(q);
+                else if (b == 'Y') { c.sdg(q); c.h(q); }
+            };
+            rot(b0, 0);
+            rot(b1, 1);
+            c.measure_all();
+            const Result r = sv.run(c, 20000, 3);
+            shots[std::string(1, b0) + b1] = r.counts;
+        }
+    }
+    const Mat rho = tomography_density(shots, 2);
+    Mat ideal_rho(4, 4);
+    ideal_rho(0, 0) = cx{0.5, 0}; ideal_rho(0, 3) = cx{0.5, 0};
+    ideal_rho(3, 0) = cx{0.5, 0}; ideal_rho(3, 3) = cx{0.5, 0};
+    const double fid = state_fidelity(rho, ideal_rho);
+    std::printf("  fidelity to the Bell state: %.4f\n", fid);
+    std::printf("  rho[0][3] = %.4f (ideal 0.5000)\n", std::real(rho(0, 3)));
+    std::printf("  rho[0][0] = %.4f (ideal 0.5000)\n", std::real(rho(0, 0)));
+    if (fid < 0.98) { std::printf("  TOMOGRAPHY FIDELITY TOO LOW\n"); ok = false; }
+    if (std::abs(std::real(rho(0, 3)) - 0.5) > 0.02) {
+        std::printf("  COHERENCE WRONG\n");
+        ok = false;
+    }
+
+    // 7. correlated readout: an assignment matrix with crosstalk
+    std::printf("\ncorrelated readout error:\n");
+    // A valid row-stochastic matrix: both qubits flip together, so the error
+    // is invisible to a model that assumes independent per-qubit flips.
+    Mat corr(4, 4);
+    for (int i = 0; i < 4; ++i) corr(i, i) = cx{0.96, 0};
+    corr(0, 3) = cx{0.04, 0};    // 00 -> 11
+    corr(3, 0) = cx{0.04, 0};    // 11 -> 00
+    corr(1, 1) = cx{1.0, 0};     // 01 and 10 cannot occur, so they map to self
+    corr(2, 2) = cx{1.0, 0};
+    // truth is |00>; the correlated channel sends 4% of it to 11
+    std::map<std::string, int> meas_corr;
+    meas_corr["00"] = 96000;
+    meas_corr["11"] = 4000;
+    const auto fix_corr = readout_correct_matrix(meas_corr, corr, 2);
+    const auto fix_indep = readout_correct(meas_corr, 2, 0.02, 0.02);
+    std::printf("  measured 00=0.9600 11=0.0400 (truth is |00>)\n");
+    std::printf("  correlated model: 00=%.4f 11=%.4f\n",
+                fix_corr.at("00"), fix_corr.at("11"));
+    std::printf("  independent model: 00=%.4f 11=%.4f\n",
+                fix_indep.at("00"), fix_indep.at("11"));
+    const double d_corr = std::abs(fix_corr.at("00") - 1.0) + fix_corr.at("11");
+    const double d_ind = std::abs(fix_indep.at("00") - 1.0) + fix_indep.at("11");
+    std::printf("  distance from truth: correlated %.4f vs independent %.4f\n",
+                d_corr, d_ind);
+    if (!(d_corr < d_ind)) {
+        std::printf("  CORRELATED MODEL DID NOT HELP\n");
+        ok = false;
+    }
+
+    // 8. interleaved RB: a gate with its own error must show up above the
+    //    reference decay, and a worse gate must show up more.
+    std::printf("\ninterleaved RB:\n");
+    Mat xgate(2, 2);
+    xgate(0, 1) = cx{1, 0}; xgate(1, 0) = cx{1, 0};
+    const InterleavedRb irb = interleaved_rb({1, 2, 4, 8, 16, 32, 64}, 40, 0.001, xgate, 33);
+    std::printf("  reference   p=%.4f\n", irb.reference.p);
+    std::printf("  interleaved p=%.4f\n", irb.interleaved.p);
+    std::printf("  isolated gate error: %.5f\n", irb.gate_error);
+    if (!irb.valid) { std::printf("  INTERLEAVED RB FAILED\n"); ok = false; }
+    if (!(irb.interleaved.p < irb.reference.p)) {
+        std::printf("  INTERLEAVED DECAY NOT FASTER THAN REFERENCE\n");
+        ok = false;
+    }
+
+    // 9. maximum-likelihood tomography must stay physical where linear
+    //    inversion can leave negative eigenvalues
+    std::printf("\nmaximum-likelihood tomography (Bell):\n");
+    const Mat rho_ml = tomography_ml(shots, 2, 120);
+    const double fid_ml = state_fidelity(rho_ml, ideal_rho);
+    double tr_ml = 0.0, purity = 0.0;
+    for (std::size_t i = 0; i < 4; ++i) tr_ml += std::real(rho_ml(i, i));
+    const Mat sq = rho_ml * rho_ml;
+    for (std::size_t i = 0; i < 4; ++i) purity += std::real(sq(i, i));
+    bool diag_ok = true;
+    for (std::size_t i = 0; i < 4; ++i)
+        if (std::real(rho_ml(i, i)) < -1e-12) diag_ok = false;
+    std::printf("  fidelity to Bell %.4f   trace %.4f   purity %.4f\n",
+                fid_ml, tr_ml, purity);
+    std::printf("  diagonals non-negative: %s   purity <= 1: %s\n",
+                diag_ok ? "yes" : "NO", purity <= 1.0 + 1e-9 ? "yes" : "NO");
+    if (fid_ml < 0.98) { std::printf("  ML FIDELITY TOO LOW\n"); ok = false; }
+    if (!diag_ok || purity > 1.0 + 1e-9) { std::printf("  ML STATE NOT PHYSICAL\n"); ok = false; }
+    if (std::abs(tr_ml - 1.0) > 1e-9) { std::printf("  ML TRACE NOT 1\n"); ok = false; }
+
+    // 10. simultaneous RB over two qubits
+    std::printf("\nsimultaneous RB (2 qubits):\n");
+    const RbResult sim_rb = simultaneous_rb({1, 2, 4, 8, 16, 32, 64}, 40, 2, 0.001, 44);
+    const RbResult iso_rb = randomized_benchmarking({1, 2, 4, 8, 16, 32, 64}, 40, 0.001, 44);
+    std::printf("  simultaneous p=%.4f   isolated p=%.4f\n", sim_rb.p, iso_rb.p);
+    if (!sim_rb.valid) { std::printf("  SIMULTANEOUS RB FAILED\n"); ok = false; }
+    if (!(sim_rb.p > 0.5 && sim_rb.p < 1.0)) {
+        std::printf("  SIMULTANEOUS RB OUT OF RANGE\n");
+        ok = false;
+    }
+
+    // 11. the two-qubit Clifford group, generated as words.  The group itself
+    //     is verified; RB over it is not, so it is not claimed.
+    std::printf("\ntwo-qubit Clifford group:\n");
+    const auto& c2 = clifford_group_2q();
+    std::size_t maxw = 0;
+    for (const auto& e : c2) maxw = std::max(maxw, e.word.size());
+    std::printf("  order %zu (expected 11520), longest word %zu\n", c2.size(), maxw);
+    if (c2.size() != 11520) { std::printf("  WRONG GROUP ORDER\n"); ok = false; }
+
+    std::printf("\n%s\n", ok ? "all analysis checks passed" : "ANALYSIS CHECK FAILED");
+    if (!ok) ++fail;
+}
+
+static void cmd_hw(const std::string& what, const std::string& arg) {
+    if (what == "export") {
+        Circuit c(2, 2);
+        c.h(0).cx(0, 1).measure_all();
+        const std::string path = arg.empty() ? "circuit.qasm" : arg;
+        std::ofstream f(path);
+        f << c.to_qasm();
+        std::printf("wrote %s\n\n%s", path.c_str(), c.to_qasm().c_str());
+        std::printf("\nnext:\n  python3 tools/openquantum_submit.py %s -o result.json\n"
+                    "  ./qhal_research hw import result.json\n", path.c_str());
+        return;
+    }
+    if (what == "import") {
+        if (arg.empty()) { std::printf("usage: hw import <result.json>\n"); ++fail; return; }
+        const HardwareJob j = load_hardware_result(arg);
+        const Result r = hardware_result(j);
+        std::printf("== hardware result ==\n");
+        std::printf("backend %s   job %s   shots %d   source %s\n",
+                    j.backend.c_str(), j.job_id.c_str(), j.shots,
+                    j.from_hardware ? "hardware" : "simulator");
+        for (const auto& kv : j.counts)
+            std::printf("  %-6s %6d  (%.4f)\n", kv.first.c_str(), kv.second,
+                        r.probability(kv.first));
+        return;
+    }
+    if (what == "compare") {
+        // Compare a result file against the ideal distribution of the circuit
+        // `hw export` writes (a Bell pair: 00 and 11 at 1/2 each).
+        if (arg.empty()) {
+            std::printf("usage: hw compare <result.json>\n");
+            ++fail;
+            return;
+        }
+        const HardwareJob j = load_hardware_result(arg);
+        const Result r = hardware_result(j);
+        std::map<std::string, double> ideal{{"00", 0.5}, {"11", 0.5}};
+        const double tv = distribution_distance(r, ideal);
+        std::printf("== result vs ideal Bell ==\n");
+        std::printf("backend %s   shots %d   source %s\n", j.backend.c_str(),
+                    j.shots, j.from_hardware ? "hardware" : "simulator");
+        std::printf("%-6s %8s %10s %10s %8s\n", "bits", "count", "observed",
+                    "ideal", "sigma");
+        double chi2 = 0.0;
+        for (const auto& kv : ideal) {
+            const double obs = r.probability(kv.first);
+            const double sigma = std::sqrt(kv.second * (1.0 - kv.second) / j.shots);
+            const double z = (obs - kv.second) / std::max(sigma, 1e-12);
+            chi2 += z * z;
+            std::printf("%-6s %8d %10.4f %10.4f %+8.2f\n", kv.first.c_str(),
+                        j.counts.count(kv.first) ? j.counts.at(kv.first) : 0,
+                        obs, kv.second, z);
+        }
+        for (const auto& kv : j.counts)
+            if (!ideal.count(kv.first) && kv.second > 0) {
+                std::printf("%-6s %8d %10.4f %10.4f %8s\n", kv.first.c_str(),
+                            kv.second, r.probability(kv.first), 0.0, "---");
+                chi2 += static_cast<double>(kv.second) * kv.second
+                        / (0.5 * j.shots);
+            }
+        std::printf("\ntotal variation distance: %.4f\n", tv);
+        std::printf("chi-square vs ideal:      %.3f (2 dof)\n", chi2);
+        std::printf("verdict: %s\n",
+                    tv < 0.05 ? "consistent with an ideal Bell state"
+                              : "deviates from ideal - expected on real hardware");
+        return;
+    }
+    if (what == "roundtrip") {
+        // Offline check of the import path: simulate, write the bridge's
+        // JSON, read it back, and confirm nothing is lost.
+        Circuit c(2, 2);
+        c.h(0).cx(0, 1).measure_all();
+        StatevectorBackend sv;
+        const Result sim = sv.run(c, 4000, 7);
+        const std::string path = arg.empty() ? "hw_roundtrip.json" : arg;
+        {
+            std::ofstream f(path);
+            f << "{\n \"backend\": \"simulated\",\n \"job_id\": \"offline\",\n"
+                 " \"shots\": " << sim.shots << ",\n \"source\": \"simulator\",\n"
+                 " \"counts\": {";
+            bool first = true;
+            for (const auto& kv : sim.counts) {
+                if (!first) f << ", ";
+                first = false;
+                f << "\"" << kv.first << "\": " << kv.second;
+            }
+            f << "}\n}\n";
+        }
+        const HardwareJob j = load_hardware_result(path);
+        const Result back = hardware_result(j);
+        bool same = (back.shots == sim.shots) && (back.counts == sim.counts);
+        std::map<std::string, double> ideal;
+        for (const auto& kv : sim.counts)
+            ideal[kv.first] = static_cast<double>(kv.second) / sim.shots;
+        const double tv = distribution_distance(back, ideal);
+        std::printf("== hardware round-trip (offline) ==\n");
+        std::printf("shots %d -> %d   counts identical: %s\n", sim.shots,
+                    back.shots, same ? "yes" : "NO");
+        std::printf("distribution distance: %.3e\n", tv);
+        if (!same || tv > 1e-12) { std::printf("  ROUND-TRIP LOST DATA\n"); ++fail; }
+        return;
+    }
+    std::printf("usage: hw [export|import|compare|roundtrip] [path]\n");
+    ++fail;
+}
+
+static void cmd_device() {
+    std::printf("== device model: two platforms through one abstraction ==\n\n");
+    const Device devs[2] = {transmon_device(5), trapped_ion_device(5)};
+    bool ok = true;
+    for (const Device& d : devs) {
+        const CouplingMap cm = d.coupling();
+        const NoiseModel nm = d.noise();
+        std::printf("%-16s platform=%-16s qubits=%d  edges=%zu\n", d.name.c_str(),
+                    platform_name(d.platform), d.n, cm.edges.size());
+        std::printf("  gate timing  1q=%.0f ns  2q=%.0f ns\n", d.timing.one_q,
+                    d.timing.two_q);
+        std::printf("  derived noise depol1=%.2e depol2=%.2e amp_damp=%.2e "
+                    "dephase=%.2e\n", nm.depol1, nm.depol2, nm.amp_damp,
+                    nm.dephase);
+
+        // route a CX across the whole device
+        Circuit c(5, 0);
+        c.cx(0, 4);
+        TranspileOptions o;
+        o.route = true;
+        o.coupling = cm;
+        const TranspileResult t = transpile(c, o);
+        std::printf("  CX q0->q4    swaps inserted: %d  gates %d -> %d\n",
+                    t.swaps_inserted, t.gates_before, t.gates_after);
+
+        // a direct neighbour must never need a swap on either platform
+        Circuit c2(5, 0);
+        c2.cx(0, 1);
+        TranspileOptions o2;
+        o2.route = true;
+        o2.coupling = cm;
+        const TranspileResult t2 = transpile(c2, o2);
+        std::printf("  CX q0->q1    swaps inserted: %d\n", t2.swaps_inserted);
+        if (t2.swaps_inserted != 0) ok = false;
+        std::printf("\n");
+    }
+    // the abstraction has to change behaviour, not just carry labels
+    Circuit far(5, 0);
+    far.cx(0, 4);
+    TranspileOptions oa;
+    oa.route = true;
+    oa.coupling = devs[0].coupling();
+    TranspileOptions ob;
+    ob.route = true;
+    ob.coupling = devs[1].coupling();
+    const int sa = transpile(far, oa).swaps_inserted;
+    const int sb = transpile(far, ob).swaps_inserted;
+    std::printf("distant CX: transmon line needs %d swaps, trapped ion needs %d\n",
+                sa, sb);
+    if (!(sa > 0 && sb == 0)) {
+        std::printf("  PLATFORM ABSTRACTION NOT AFFECTING ROUTING\n");
+        ok = false;
+    }
+    if (!ok) ++fail;
 }
 
 static void cmd_sched() {
@@ -421,6 +787,52 @@ static void cmd_decode() {
     }
     std::printf("\nd=3 MWPM agrees with brute-force minimum weight exactly;\n"
                 "d=5 is below d=3 at every p, as the distance requires.\n");
+}
+
+static void cmd_dmcond(const std::string& root) {
+    namespace fs = std::filesystem;
+    std::printf("== density-matrix backend vs exact branching (conditional corpus) ==\n");
+    std::printf("   corpus: %s   shots: 60000\n\n", root.c_str());
+    std::vector<fs::path> files;
+    for (const auto& e : fs::recursive_directory_iterator(root))
+        if (e.path().extension() == ".qasm") files.push_back(e.path());
+    std::sort(files.begin(), files.end());
+    const int shots = 60000;
+    int ok = 0, bad = 0;
+    double worst = 0.0;
+    std::string worst_name;
+    for (const auto& q : files) {
+        fs::path jp = q;
+        jp.replace_extension(".json");
+        try {
+            const Circuit c = load_qasm(q.string());
+            const JsonValue ref = json_parse([&] {
+                std::ifstream f(jp);
+                std::stringstream ss; ss << f.rdbuf(); return ss.str();
+            }());
+            DensityMatrixBackend dm{NoiseModel{}};   // zero noise: exact comparison
+            const Result r = dm.run(c, shots, 99);
+            double dev = 0.0;
+            for (const auto& kv : ref.at("probs").obj) {
+                const double want = kv.second.as_number();
+                const double got = r.probability(kv.first);
+                const double sigma = std::sqrt(std::max(want, 1.0 / shots)
+                                               * (1.0 - want) / shots);
+                dev = std::max(dev, std::abs(got - want) / std::max(sigma, 1e-12));
+            }
+            if (dev > 5.0) {
+                ++bad;
+                if (dev > worst) { worst = dev; worst_name = q.filename().string(); }
+            } else ++ok;
+        } catch (const std::exception& e) {
+            ++bad;
+            std::printf("  FAILED %s: %s\n", q.filename().string().c_str(), e.what());
+        }
+    }
+    std::printf("%zu circuits: %d within 5 sigma, %d outside\n",
+                files.size(), ok, bad);
+    if (bad) { std::printf("worst %.1f sigma in %s\n", worst, worst_name.c_str()); ++fail; }
+    else std::printf("density-matrix conditionals match exact branching\n");
 }
 
 static void cmd_condcirc(const std::string& root) {
@@ -1061,8 +1473,22 @@ static void cmd_ledo() {
     }
 }
 
+static int run_cli(int argc, char** argv);
+
 int main(int argc, char** argv) {
-    const std::string cmd = argc > 1 ? argv[1] : "selftest";
+    // A command that throws (a missing file, a malformed corpus) must print a
+    // message and exit non-zero, not call std::terminate.
+    try {
+        return run_cli(argc, argv);
+    } catch (const std::exception& e) {
+        std::printf("error: %s\n", e.what());
+        return 1;
+    }
+}
+
+static int run_cli(int argc, char** argv) {
+    // no arguments: show the commands rather than silently running selftest
+    const std::string cmd = argc > 1 ? argv[1] : "help";
     if (cmd == "--version" || cmd == "-v") {
         std::printf("qhal_research %s (built %s)\n", kVersion, kBuild);
         return 0;
@@ -1083,6 +1509,10 @@ int main(int argc, char** argv) {
         cmd_circuitdec(argc > 2 ? argv[2] : "corpus_circuit/d3_r3_p0.002.json");
     else if (cmd == "decoderphys")
         cmd_decoderphys(argc > 2 ? argv[2] : "corpus_decoder/decoder_cases.json");
+    else if (cmd == "device") cmd_device();
+    else if (cmd == "analysis") cmd_analysis();
+    else if (cmd == "hw") cmd_hw(argc > 2 ? argv[2] : "",
+                                 argc > 3 ? argv[3] : "");
     else if (cmd == "sched") cmd_sched();
     else if (cmd == "feedforward") cmd_feedforward();
     else if (cmd == "sweep") cmd_sweep();
@@ -1090,6 +1520,8 @@ int main(int argc, char** argv) {
     else if (cmd == "calibphys")
         cmd_calibphys(argc > 2 ? argv[2] : "corpus_calib/calib_cases.json");
     else if (cmd == "decode") cmd_decode();
+    else if (cmd == "dmcond")
+        cmd_dmcond(argc > 2 ? argv[2] : "corpus_cond");
     else if (cmd == "condcirc")
         cmd_condcirc(argc > 2 ? argv[2] : "corpus_cond");
     else if (cmd == "midcirc")
@@ -1104,10 +1536,27 @@ int main(int argc, char** argv) {
         cmd_corpus(argc > 2 ? argv[2] : "corpus");
     else if (cmd == "ledo") cmd_ledo();
     else {
-        std::printf("usage: %s [selftest|pulse|qec|calib|ledo|surface|"
-                    "exposure|bench|fw|compile|manifest|corpus|physics]\n",
-                    argv[0]);
-        return 2;
+        std::printf(
+            "usage: %s <command> [args]\n\n"
+            "  reference checks (external):\n"
+            "    corpus midcirc condcirc      Qiskit circuits / mid-circuit / conditionals\n"
+            "    physics qecphys twoqphys     QuTiP physics / QEC / two-qubit\n"
+            "    calibphys decoderphys        scipy calibration / exhaustive decoder\n"
+            "    circuitdec dmcond            PyMatching circuit-level / DM conditionals\n"
+            "    selftest                     golden values against the Python suite\n"
+            "  physics:\n"
+            "    pulse qec surface exposure calib ledo bench\n"
+            "  framework layers:\n"
+            "    fw compile manifest          framework, compiler, provenance\n"
+            "    sched feedforward sweep      scheduler, classical control, planner\n"
+            "    drift device                 drift tracking, platform model\n"
+            "    decode                       surface-code decoding (code capacity)\n"
+            "  hardware:\n"
+            "    hw export|import|compare|roundtrip [path]\n"
+            "  other:\n"
+            "    --version\n",
+            argv[0]);
+        return cmd == "help" ? 0 : 2;
     }
     return fail ? 1 : 0;
 }
