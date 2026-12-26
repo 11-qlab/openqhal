@@ -23,7 +23,6 @@ struct DecodeGraph {
     int boundary = 0;                 // node id for the boundary
     std::vector<std::vector<int>> adj;   // node -> neighbouring nodes
     std::vector<std::vector<int>> via;   // node -> data qubits on that edge
-    std::vector<int> check_of_edge;      // unused placeholder
 };
 
 // Build the decoding graph for one sector (type = 0 for Z checks, 1 for X).

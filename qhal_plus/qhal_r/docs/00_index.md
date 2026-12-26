@@ -20,3 +20,11 @@ A C++20 quantum framework with no external dependencies.
 | [14_decoder_research](14_decoder_research.md) | decoding: results, failures, next step |
 | [15_hardware](15_hardware.md) | hardware adapter, credentials, what is verified |
 | [16_analysis](16_analysis.md) | readout correction, uncertainty, tomography |
+| [17_discovery](17_discovery.md) | anomaly discovery on parameter sweeps |
+| [21_drive](21_drive.md) | three-level drive, leakage produced by physics |
+| [22_units](22_units.md) | the rad/ns convention, inventory, correction |
+| [23_hardware_protocol](23_hardware_protocol.md) | what a lab would have to measure, and what would falsify the model |
+| [24_pilot_preregistration](24_pilot_preregistration.md) | the pilot's frozen configuration, predictions and decision rules |
+| [20_convergence](20_convergence.md) | numerical convergence of the gate metrics |
+| [19_gate_metrics](19_gate_metrics.md) | three gate metrics on the two-qutrit space |
+| [18_readout_aware](18_readout_aware.md) | readout drift vs physical change: prototype and port plan |

@@ -206,6 +206,30 @@ inline void dm_project(Dm& s, int q, int outcome) {
         for (std::size_t j = 0; j < dim; ++j) s.rho(i, j) *= f;
 }
 
+// Unconditional reset of one qubit: rho -> |0><0| (x) Tr_q(rho).
+//
+// This is NOT dm_project(q, 0).  Projection keeps the outcome-0 branch and
+// renormalises it, so it leaves the other qubits conditioned on the
+// measurement, and it returns the matrix untouched when all the population
+// sits in |1>.  Reset has to move the |1> population into |0> instead.
+inline void dm_reset(Dm& s, int q) {
+    const std::size_t dim = s.rho.r;
+    const std::size_t bit = std::size_t{1} << (s.n - 1 - q);
+    for (std::size_t i = 0; i < dim; ++i) {
+        if (i & bit) continue;
+        const std::size_t j = i | bit;
+        s.rho(i, i) += std::real(s.rho(j, j));
+        s.rho(j, j) = cx{0.0, 0.0};
+    }
+    for (std::size_t i = 0; i < dim; ++i) {
+        if (!(i & bit)) continue;
+        for (std::size_t j = 0; j < dim; ++j) {
+            s.rho(i, j) = cx{0.0, 0.0};
+            s.rho(j, i) = cx{0.0, 0.0};
+        }
+    }
+}
+
 inline void dm_apply_1q(Dm& s, const Mat& m, int q, bool left) {
     const std::size_t dim = s.rho.r;
     const std::size_t bit = std::size_t{1} << (s.n - 1 - q);
@@ -230,76 +254,73 @@ inline void dm_conjugate(Dm& s, const Mat& m, int q) {
     dm_apply_1q(s, dag(m), q, false);
 }
 
-inline void dm_apply_gate(Dm& s, const Gate& g) {
-    if (g.kind == GateKind::CX) {
-        // CX = (I (x) |0><0|) + (X (x) |1><1|) on (c,t); apply as two projectors
-        Mat p0(2, 2), p1(2, 2);
-        p0(0, 0) = cx{1, 0}; p1(1, 1) = cx{1, 0};
-        Dm acc(s.n);
-        {   // control = 0 branch: projector on c
-            Dm t = s;
-            dm_conjugate(t, p0, g.qubits[0]);
-            for (std::size_t i = 0; i < acc.rho.d.size(); ++i) acc.rho.d[i] += t.rho.d[i];
-        }
-        {   // control = 1 branch: projector on c then X on t
-            Dm t = s;
-            dm_conjugate(t, p1, g.qubits[0]);
-            dm_conjugate(t, g1(GateKind::X), g.qubits[1]);
-            for (std::size_t i = 0; i < acc.rho.d.size(); ++i) acc.rho.d[i] += t.rho.d[i];
-        }
-        s = acc;
-        return;
-    }
-    if (g.kind == GateKind::CP) {
-        Mat ph(2, 2);
-        ph(0, 0) = cx{1.0, 0.0};
-        ph(1, 1) = std::polar(1.0, g.params[0]);
-        Mat p0(2, 2), p1(2, 2);
-        p0(0, 0) = cx{1, 0}; p1(1, 1) = cx{1, 0};
-        Dm acc(s.n);
-        { Dm t = s; dm_conjugate(t, p0, g.qubits[0]);
-          for (std::size_t i = 0; i < acc.rho.d.size(); ++i) acc.rho.d[i] += t.rho.d[i]; }
-        { Dm t = s; dm_conjugate(t, p1, g.qubits[0]);
-          dm_conjugate(t, ph, g.qubits[1]);
-          for (std::size_t i = 0; i < acc.rho.d.size(); ++i) acc.rho.d[i] += t.rho.d[i]; }
-        s = acc;
-        return;
-    }
-    if (g.kind == GateKind::CZ) {
-        Mat p0(2, 2), p1(2, 2);
-        p0(0, 0) = cx{1, 0}; p1(1, 1) = cx{1, 0};
-        Dm acc(s.n);
-        { Dm t = s; dm_conjugate(t, p0, g.qubits[0]);
-          for (std::size_t i = 0; i < acc.rho.d.size(); ++i) acc.rho.d[i] += t.rho.d[i]; }
-        { Dm t = s; dm_conjugate(t, p1, g.qubits[0]);
-          dm_conjugate(t, g1(GateKind::Z), g.qubits[1]);
-          for (std::size_t i = 0; i < acc.rho.d.size(); ++i) acc.rho.d[i] += t.rho.d[i]; }
-        s = acc;
-        return;
-    }
-    if (g.kind == GateKind::SWAP) {
-        // three CX in the standard decomposition
-        Circuit tmp(2);
-        tmp.cx(0, 1).cx(1, 0).cx(0, 1);
-        (void)tmp;
-        // direct implementation on the density matrix by index permutation
-        const int a = g.qubits[0], b = g.qubits[1];
-        const std::size_t ba = std::size_t{1} << (s.n - 1 - a);
-        const std::size_t bb = std::size_t{1} << (s.n - 1 - b);
-        Mat out = s.rho;
-        for (std::size_t i = 0; i < s.rho.r; ++i)
-            for (std::size_t j = 0; j < s.rho.c; ++j) {
-                const bool ia = i & ba, ib = i & bb;
-                const bool ja = j & ba, jb = j & bb;
-                if (ia == ib && ja == jb) continue;
-                std::size_t ni = (i & ~ba & ~bb) | (ib ? ba : 0) | (ia ? bb : 0);
-                std::size_t nj = (j & ~ba & ~bb) | (jb ? ba : 0) | (ja ? bb : 0);
-                out(ni, nj) = s.rho(i, j);
+// Apply an arbitrary k-qubit unitary to a density matrix: rho -> U rho U^dag.
+//
+// The two-qubit gates below used to be applied as a sum of projector branches,
+// which is a *dephasing channel*, not a unitary: it drops the coherence
+// between the control-0 and control-1 subspaces.  Measurement distributions in
+// the computational basis are unchanged by that, so every distribution-based
+// test passed while the state itself was wrong.  Anything sensitive to
+// coherence - tomography, RB, a Bell state's off-diagonals - sees it at once.
+inline void dm_apply_unitary(Dm& s, const Mat& u, const std::vector<int>& qs) {
+    const int k = static_cast<int>(qs.size());
+    const std::size_t dim = s.rho.r;
+    const std::size_t sub = std::size_t{1} << k;
+    std::vector<std::size_t> bits(static_cast<std::size_t>(k));
+    for (int b = 0; b < k; ++b)
+        bits[static_cast<std::size_t>(b)] = std::size_t{1} << (s.n - 1 - qs[static_cast<std::size_t>(b)]);
+
+    Mat full(dim, dim);
+    for (std::size_t i = 0; i < dim; ++i) {
+        std::size_t si = 0;
+        for (int b = 0; b < k; ++b)
+            si = (si << 1) | ((i & bits[static_cast<std::size_t>(b)]) ? 1u : 0u);
+        for (std::size_t sj = 0; sj < sub; ++sj) {
+            const cx v = u(si, sj);
+            if (v == cx{0.0, 0.0}) continue;
+            std::size_t j = i;
+            for (int b = 0; b < k; ++b) {
+                const bool on = ((sj >> (k - 1 - b)) & 1) != 0;
+                j = on ? (j | bits[static_cast<std::size_t>(b)])
+                       : (j & ~bits[static_cast<std::size_t>(b)]);
             }
-        s.rho = out;
+            full(i, j) += v;
+        }
+    }
+    Mat udag(dim, dim);
+    for (std::size_t i = 0; i < dim; ++i)
+        for (std::size_t j = 0; j < dim; ++j) udag(i, j) = std::conj(full(j, i));
+    s.rho = full * s.rho * udag;
+}
+
+// The 4x4 matrix of a two-qubit gate.
+inline Mat g2(GateKind k, double th = 0.0) {
+    Mat m(4, 4);
+    switch (k) {
+        case GateKind::CX:
+            m(0,0)=cx{1,0}; m(1,1)=cx{1,0}; m(2,3)=cx{1,0}; m(3,2)=cx{1,0};
+            break;
+        case GateKind::CZ:
+            m(0,0)=cx{1,0}; m(1,1)=cx{1,0}; m(2,2)=cx{1,0}; m(3,3)=cx{-1,0};
+            break;
+        case GateKind::CP:
+            m(0,0)=cx{1,0}; m(1,1)=cx{1,0}; m(2,2)=cx{1,0};
+            m(3,3)=std::polar(1.0, th);
+            break;
+        default:   // SWAP
+            m(0,0)=cx{1,0}; m(1,2)=cx{1,0}; m(2,1)=cx{1,0}; m(3,3)=cx{1,0};
+            break;
+    }
+    return m;
+}
+
+inline void dm_apply_gate(Dm& s, const Gate& g) {
+    if (g.kind == GateKind::CX || g.kind == GateKind::CZ ||
+        g.kind == GateKind::CP || g.kind == GateKind::SWAP) {
+        const double th = g.params.empty() ? 0.0 : g.params[0];
+        dm_apply_unitary(s, g2(g.kind, th), g.qubits);
         return;
     }
-    if (g.kind == GateKind::BARRIER) return;
     if (g.kind == GateKind::CCX) {
         // 15-gate decomposition; every gate below is handled above
         const int a = g.qubits[0], b = g.qubits[1], t = g.qubits[2];

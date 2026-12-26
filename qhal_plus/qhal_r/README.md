@@ -1,4 +1,4 @@
-# qhal_research — C++20 quantum framework (v3.23.0)
+# qhal_research — C++20 quantum framework (v4.25.0)
 
 A C++20 quantum framework with no external dependencies: circuit IR,
 statevector and density-matrix simulators, noise models, backends with
@@ -6,6 +6,9 @@ capability negotiation, a transpiler with routing, plus the physics layer
 underneath it (pulse simulator, leakage/coherent decomposition, code-aware
 optimiser, five-qutrit repetition code, Rabi/T1/T2/readout calibration, exact
 rotated-surface-code analysis). Header-only core, one CLI, four test binaries.
+
+**New here?** Read `STATUS.md` first: it states what is established, what has
+been corrected, and what is open, with the evidence type behind each claim.
 
 ## Framework layer
 
@@ -90,7 +93,7 @@ standard library is used.
 ./qhal_research fw          # framework demo: Bell, GHZ, QFT, Grover, transpile
 ./qhal_research compile     # circuit -> pulses -> execution with a budget
 ./qhal_research_tests       # 84 physics unit checks
-./qhal_research_fw_test     # 50 framework checks
+./qhal_research_fw_test     # 81 framework checks
 ./qhal_research_abi_test    # C entry points
 ```
 
@@ -333,11 +336,11 @@ an error in either.
 
 ## Verification status
 
-`./verify.sh` builds and runs 17 checks: six suites, seven external-reference
-comparisons and four layer demos.
+`./verify.sh` builds and runs 41 checks: the six suites, the external-reference
+comparisons, and the layer demos.
 
 ```
-17 passed, 0 failed
+41 passed, 0 failed
 ```
 
 | Reference | Scope | Agreement |
@@ -423,7 +426,7 @@ probability mass (d=5: 0.1805). Merging only same-observable edges was also
 worse (d=3: 0.0870). None were kept. Resolving degenerate solutions properly
 needs the posterior over observables, not counts or shortest-path mass.
 
-## Layers added in v3## Layers added in v3## Layers added in v3## Layers added in v3
+## Layers added in v3
 
 | Layer | File | What it does |
 |---|---|---|
@@ -433,21 +436,21 @@ needs the posterior over observables, not counts or shortest-path mass.
 | Drift tracking | `drift.hpp` | weighted linear trend, `predict(t)` |
 | Provenance | `manifest.hpp` | `raw`/`processed` split, FNV-1a checksum |
 | Device model | `device.hpp` | platform abstraction: transmon line and trapped ion, deriving CouplingMap and NoiseModel |
-| Analysis | `analysis.hpp` | readout correction (independent and correlated), Wilson intervals, one- and two-qubit tomography, standard/interleaved/simultaneous RB, ML reconstruction, two-qubit Clifford group, fit diagnostics |
+| Analysis | `analysis.hpp` | readout correction (independent and correlated), Wilson intervals, one- and two-qubit tomography, standard/interleaved/simultaneous RB, ML reconstruction, two-qubit Clifford group and two-qubit RB, fit diagnostics |
 | Hardware adapter | `hardware.hpp`, `tools/openquantum_submit.py` | exports QASM, imports provider counts; first live run verified (qr:sim, Bell, +0.62 sigma) |
 
 ## Layout
 
 ```
-include/qhal/     19 headers, 4,595 lines of C++ in total
+include/qhal/     39 headers, 10,411 lines of C++ in total
 src/              CLI and the C API shim
-tests/            16 suites (one per module) + harness + run_all.sh
+tests/            21 suites (one per module) + harness + run_all.sh
 examples/         10 programs, all built by CMake
-docs/             13 pages
+docs/             25 pages
 tools/            stim extractor and the Makefile runner
 ```
 
-479 files: 19 headers, 18 test suites, 10 examples, 13 doc pages, and the
+610 files: 39 headers, 21 test suites, 10 examples, 25 doc pages, and the
 382-file corpus. Every test file, example and doc page is compiled or
 executed by CI; the corpus files are all consumed by the corpus check.
 None is a stub.
@@ -459,7 +462,7 @@ None is a stub.
 | `./build.sh` (g++/clang++/zig) | run here with zig |
 | `cmake -B build && ctest` | 4/4 tests pass |
 | `make` | **GNU make is not installed and not installable here**; `tools/minimake.py` executes the same Makefile (dependency graph, `$(VAR)`, `$@`, `$(wildcard)`, `$(shell)`) and `all` + `test` both pass. That proves the recipes, not GNU make's parsing. |
-| `ctest` | 19/19 tests pass (17 suites + CLI golden + corpus), 10 examples build |
+| `ctest` | the CMake file declares 35 tests; the last ctest run here passed 19/19 (17 suites + CLI golden + corpus) at an earlier revision. cmake is not installed in this sandbox, so this row is not re-verified. |
 
 ## Corrections in this version
 

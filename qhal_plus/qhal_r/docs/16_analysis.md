@@ -14,6 +14,16 @@ The blueprint asks for seven things. Where each one stands:
 
 ## Readout correction
 
+**Orientation.** The assignment matrix is `A[i][j] = P(measured=j | prepared=i)`,
+so with column probability vectors `p_measured = A^T p_true` and the correction
+inverts the **transpose**. An earlier version inverted `A`, which is exact only
+when `A` is symmetric — that is, when `e0 == e1`. The test used `e0 = 0.02,
+e1 = 0.05` on a Bell state and passed anyway, because a Bell state is symmetric
+under the error and the residuals were small enough to be clamped away.
+
+At `e0 = 0.05, e1 = 0.20` the wrong orientation gives a total-variation error
+of **0.40** on a skewed distribution where the correct one gives 1e-16.
+
 The assignment matrix for `n` qubits with independent readout error is built
 from `e0 = P(read 1 | prepared 0)` and `e1 = P(read 0 | prepared 1)`, inverted
 by Gauss-Jordan, and applied to the measured frequencies. The inverse can
@@ -150,14 +160,22 @@ its own, measuring the joint survival. Comparing it to isolated single-qubit
 RB exposes crosstalk.
 
 ```
-simultaneous p=0.9948   isolated p=0.9983
+simultaneous p=0.9985   isolated p=0.9989
+null model: joint p=0.9985  product p=0.9986  excess/Clifford=+0.00006  rms=0.00163
 ```
 
 The joint survival is the product of the two qubits' survivals, so a faster
-joint decay is expected even with no crosstalk: `p_joint ~ p_isolated^2 =
-0.9966`, and 0.9948 is consistent with that plus fit noise.
+joint decay is expected even with no crosstalk: the raw `p` values are not
+comparable and the first line alone would report crosstalk that is not there.
+The null model is the product curve measured on the same Clifford sequences,
+and the crosstalk is the excess per-Clifford error of the joint curve over it:
+`(p_null - p_joint)(d-1)/d`, which is zero here to within the 1e-4 noise floor.
 
-## Two-qubit Clifford group — generated, RB not working
+`simultaneous_rb(..., CrosstalkEstimate* xt)` fills that estimate;
+`crosstalk_from_curves` is the arithmetic on its own, so it can be tested on
+synthetic curves with a known excess.
+
+## Two-qubit Clifford group and RB
 
 The blocker for two-qubit RB looked like the missing two-qubit unitary
 decomposition. That part is solved: generate the group by breadth-first search
@@ -166,27 +184,105 @@ Clifford is then replaying its generators, and the inverse is the reversed word
 with each generator inverted, so no decomposition is needed at all.
 
 `clifford_group_2q()` returns exactly **11520** elements (longest word 13),
-which is the known order of the projective two-qubit Clifford group.
+which is the known order of the projective two-qubit Clifford group. Getting
+that count right needed a fix worth recording: keying elements by rounding
+matrix entries to three decimals split on a handful of entries at depth six and
+reported **53988**. Clifford entries land on only thirteen values, so
+`phase_key` now quantises each entry to the nearest of those, which is exact
+and immune to drift.
 
-Getting the count right needed a fix worth recording. Keying elements by
-rounding the matrix entries to three decimals split on a handful of entries at
-depth six and reported **53988** elements. Clifford entries land on only
-thirteen values, so `phase_key` now quantises each entry to the nearest of
-those, which is exact and immune to accumulated drift.
+With that, two-qubit RB works:
 
-**Two-qubit RB itself does not work and is not shipped.** With zero noise, one
-Clifford followed by its inverse returns `P(00) = 0.4167` instead of 1.0, so
-the word-application round trip is wrong somewhere. Isolated: the circuit is
-built correctly (the gates are present, in the right order), each generator
-round-trips against its own inverse, and the group order is right — but a
-composite word does not. The function was removed rather than shipped
-asserting something untrue.
+```
+depol 0.001 -> p=0.9739  error/Clifford=0.01957
+depol 0.003 -> p=0.9397  error/Clifford=0.04521
+```
+
+Monotonic in the injected noise, and zero-noise Clifford round trips return to
+`|00>` for every element sampled.
+
+### The bug it exposed
+
+Two-qubit RB initially failed: with **zero** noise, one Clifford followed by
+its inverse returned `P(00) = 0.4167` instead of 1.0. The cause was not in RB
+at all.
+
+`dm_apply_gate` applied `CX`, `CZ`, `CP` and `SWAP` as a sum of projector
+branches, `P0 rho P0 + (P1 X) rho (P1 X)^dagger`. That is a **dephasing
+channel**, not a unitary: the cross terms between the control-0 and control-1
+subspaces are missing. Every computational-basis *distribution* is unchanged by
+that, which is why all the distribution-based tests passed — including the
+conditional and mid-circuit corpora — while the state itself was wrong. A Bell
+state came out as the classical mixture `(|00><00| + |11><11|)/2` with zero
+coherence.
+
+The fix is `dm_apply_unitary`, which expands the gate to the full space and
+applies `rho -> U rho U^dagger`. A direct coherence check now guards it:
+
+```
+near("dm Bell coherence", std::abs(s.rho(0, 3)), 0.5, 1e-12);
+```
+
+That single line would have caught the bug the day the backend was written.
+Distributions cannot see this; amplitudes can.
+
+## Crosstalk estimator: biased, now corrected
+
+The estimator compares the fitted decay of the joint simultaneous-RB curve
+against a null model. The null model is right — it is the product of the
+isolated curves, so zero crosstalk reads zero — but the *joint* curve was being
+fitted with a single exponential.
+
+Two independently decaying qubits give a joint survival of
+`(1/2 + 1/2 p^m)^n`, which is a sum of `n` exponentials. Fitting one to it is a
+model mismatch whose size grows with the amount of error. Measured by injecting
+a known crosstalk into synthetic curves and reading it back:
+
+| injected | old estimator | new estimator |
+|---|---|---|
+| 0.0000 | 0.0000 | 0.0000 |
+| 0.0010 | 0.00195 | 0.00100 |
+| 0.0050 | 0.00943 | 0.00500 |
+| 0.0200 | **0.03667** | 0.02000 |
+
+The old estimator over-reports by up to **1.83x**, while reading exactly zero
+when there is none — a null test that passes and a measurement that does not.
+`fit_joint_decay` now fits the correct functional form and
+`per_clifford = (p_iso - p_joint)/2`.
+
+### Unequal decay: the first fix was still wrong
+
+Fitting a single shared decay `p` is correct only when both qubits decay
+identically. With `p1 != p2` it invents crosstalk out of the asymmetry:
+
+| p1 | p2 | injected | single-p estimator |
+|---|---|---|---|
+| 0.999 | 0.999 | 0 | 0.0000 |
+| 0.999 | 0.995 | 0 | **0.0010** |
+| 0.999 | 0.990 | 0 | **0.0021** |
+
+That is the same failure mode as the original bug, one level down: a null test
+that passes in the symmetric case and a false positive everywhere else.
+
+`fit_crosstalk_shift` takes **both** isolated decays from their own fits and
+leaves only the shift free:
+
+    joint(m) = (1/2 + 1/2 (p1 - 2c)^m) (1/2 + 1/2 (p2 - 2c)^m)
+
+Across a grid of `(p1, p2)` from equal to 0.9995/0.985, and injections from 0
+to 0.01, the worst error is **4.75e-6** — the grid resolution, not a bias.
+
+The regression test now covers the symmetric case, three unequal pairs, a
+zero-injection control with unequal decay, and a known injection, all to
+`1e-4`.
 
 ## What is still not done
 
 **Two-qubit RB.** See above: the group is generated, the RB over it is not
 correct.
 
-**Crosstalk quantification.** Simultaneous RB shows the joint decay, but
-converting the difference from isolated RB into a per-gate crosstalk number
-needs a proper model of how the two decays combine, which is not implemented.
+**Crosstalk quantification.** Done for the null model: simultaneous RB now
+reports the excess per-Clifford error over the product of the isolated curves,
+which is zero when no crosstalk is present. What it does not have is a
+crosstalk *mechanism* to inject, so the estimator is tested on synthetic curves
+rather than against a known injected coupling.

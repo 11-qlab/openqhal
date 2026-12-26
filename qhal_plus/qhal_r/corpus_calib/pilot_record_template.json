@@ -1,0 +1,36 @@
+{
+ "pilot_record": {
+  "note": "Template for one hardware pilot run. Fill every field; report all runs including failed and excluded ones.",
+  "date": "",
+  "device": {"chip": "", "qubits": [], "recorded_at": ""},
+  "frozen_configuration": {
+   "J_rad_per_ns": null,
+   "alpha_rad_per_ns": null,
+   "pulse": {"omega": null, "T_ns": null, "pulse_omega": null},
+   "readout": {"assignment_error": null, "contrast": null},
+   "phase_reference_rad": null
+  },
+  "measurements": {
+   "swap_oscillation": {"J_estimate": null, "sigma_J": null, "T_half_transfer_ns": null},
+   "alpha_complex_amplitude": {"alpha_estimate": null, "sigma_A": null, "shots": null},
+   "null_test": {"J": null, "alpha": null, "passes": null},
+   "gate": {"operational_infidelity": null, "ci_low": null, "ci_high": null, "conditional_fidelity": null}
+  },
+  "stop_go": {
+   "sigma_J_over_J_below_1e-3": null,
+   "sigma_A_consistent_with_prediction": null,
+   "amplitude_bias_below_1e-2": null,
+   "pre_post_brackets_agree": null,
+   "null_test_passes": null,
+   "verdict": ""
+  },
+  "prediction_comparison": {
+   "predicted_operational_infidelity": 0.0145,
+   "predicted_at_T1_2000": 0.0294,
+   "observed_minus_predicted": null,
+   "conclusion": ""
+  },
+  "excluded_runs": [],
+  "notes": ""
+ }
+}

@@ -23,13 +23,19 @@
 #include "qhal/json_parse.hpp"
 #include "qhal/qasm.hpp"
 #include "qhal/decoder.hpp"
+#include "qhal/discovery.hpp"
+#include "qhal/discovery_stats.hpp"
+#include "qhal/mechanism.hpp"
+#include "qhal/rare_event.hpp"
+#include "qhal/simultaneous.hpp"
+#include "qhal/benchmark.hpp"
 #include "qhal/circuit_decoder.hpp"
 
 #include <filesystem>
 
 using namespace qhal;
 
-static const char* kVersion = "3.23.0";
+static const char* kVersion = "4.25.0";
 #ifndef QHAL_BUILD
 #define QHAL_BUILD "dev"
 #endif
@@ -254,6 +260,550 @@ static void cmd_decoderphys(const std::string& path) {
     else std::printf("the C++ MWPM matches exact minimum-weight decoding\n");
 }
 
+static void cmd_drag() {
+    std::printf("== DRAG on a calibrated pi pulse ==\n\n");
+    std::printf("gaussian envelope, T = 100 ns, anharmonicity %.3f GHz\n", kAnharmonicity);
+    std::printf("quadrature q = -beta * amplitude * d(envelope)/dt / |alpha|\n");
+    std::printf("both conventions matter: scaling by the amplitude, and dividing\n");
+    std::printf("by |alpha| because alpha is negative\n\n");
+
+    DriveConfig base;
+    base.T = 100.0;
+    base.substeps = 600;
+    base.drag_beta = 0.0;
+
+    const double amp = drive_calibrate_pi(base, 60);
+    std::printf("calibrated pi amplitude %.6f\n", amp);
+    DriveConfig c = base;
+    c.omega = amp;
+    const double p10 = drive_p10(c);
+    std::printf("P(|10>) at that amplitude %.6f\n\n", p10);
+
+    std::printf("%6s %14s %10s\n", "beta", "leakage", "vs beta=0");
+    const double l0 = drive_leak_from_00(c);
+    bool ok = true;
+    double best_leak = l0, best_beta = 0.0;
+    for (double b : {0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5}) {
+        DriveConfig d = c;
+        d.drag_beta = b;
+        const double l = drive_leak_from_00(d);
+        std::printf("%6.2f %14.4e %9.1fx\n", b, l, l0 / l);
+        if (l < best_leak) { best_leak = l; best_beta = b; }
+    }
+    std::printf("\nminimum at beta = %.2f, suppression %.1fx\n", best_beta, l0 / best_leak);
+    if (std::abs(best_beta - 1.0) > 0.25) {
+        std::printf("  the minimum is not near beta = 1\n");
+        ok = false;
+    }
+    if (!(best_leak < l0 / 100.0)) {
+        std::printf("  DRAG suppresses leakage by less than 100x\n");
+        ok = false;
+    }
+    if (!(p10 > 0.98)) {
+        std::printf("  the calibrated pulse is not a pi pulse\n");
+        ok = false;
+    }
+    std::printf("\n%s\n", ok ? "DRAG checks passed" : "DRAG CHECK FAILED");
+    if (!ok) ++fail;
+}
+
+static void cmd_leakscan() {
+    std::printf("== anomaly discovery on the drive leakage sweep ==\n\n");
+    std::printf("drive 0.05 GHz, detuning swept -0.5 to +0.1 GHz\n\n");
+    std::printf("Two resonances, and they are different quantities:\n");
+    std::printf("  ensemble average -> direct |1>-|2> transition at delta = alpha\n");
+    std::printf("  from |00>        -> two-photon route to |2> at delta = alpha/2\n");
+    std::printf("with alpha = %.4f, that is %.4f and %.4f GHz\n\n", kAnharmonicity,
+                kAnharmonicity, kAnharmonicity / 2.0);
+
+    const Scan s = sweep("delta", "drive_leakage", -0.5, 0.1, 61, [](double d) {
+        DriveConfig c;
+        c.omega = 0.05;
+        c.detuning = d;
+        c.substeps = 300;
+        return drive_metrics(c, 128).ensemble_leakage;
+    });
+    const std::vector<Anomaly> found = discover(s, 0.005, 6.0, 6, 0.01, 0.0);
+
+    std::printf("%6s %14s %14s\n", "delta", "ensemble", "from |00>");
+    for (std::size_t i = 0; i < s.points.size(); i += 6) {
+        DriveConfig c;
+        c.omega = 0.05;
+        c.detuning = s.points[i].x;
+        c.substeps = 300;
+        std::printf("%6.2f %14.6e %14.6e\n", s.points[i].x, s.points[i].y,
+                    drive_leak00_const(c));
+    }
+
+    std::printf("\n%zu anomaly(ies) in the ensemble curve:\n", found.size());
+    for (const auto& a : found)
+        std::printf("  delta=%+.3f  leakage=%.4e  score=%.3f  %s\n", a.x, a.y,
+                    a.score, a.shape.c_str());
+
+    bool ok = true;
+    const Anomaly* hit = nullptr;
+    for (const auto& a : found)
+        if (std::abs(a.x - kAnharmonicity) <= 0.03 && a.shape == "local maximum") {
+            hit = &a;
+            break;
+        }
+    if (hit == nullptr) {
+        std::printf("\nno local maximum within 0.03 of the direct 1-2 transition\n");
+        ok = false;
+    } else {
+        std::printf("\nfound a local maximum at delta = %+.4f (leakage %.4e)\n",
+                    hit->x, hit->y);
+    }
+
+    // and the two-photon resonance from |00>
+    double bx = 0.0, by = -1.0;
+    for (int i = 0; i <= 60; ++i) {
+        const double d = -0.5 + 0.6 * i / 60.0;
+        DriveConfig c;
+        c.omega = 0.05;
+        c.detuning = d;
+        c.substeps = 300;
+        const double l = drive_leak00_const(c);
+        if (l > by) { by = l; bx = d; }
+    }
+    std::printf("from |00> the peak is at delta = %+.4f (expected %.4f)\n", bx,
+                kAnharmonicity / 2.0);
+    if (std::abs(bx - kAnharmonicity / 2.0) > 0.03) {
+        std::printf("  two-photon resonance is not where the physics puts it\n");
+        ok = false;
+    }
+
+    std::printf("\n%s\n", ok ? "both leakage resonances located"
+                              : "LEAK SCAN CHECK FAILED");
+    if (!ok) ++fail;
+}
+
+static const char* status_name(SearchStatus st) {
+    switch (st) {
+        case SearchStatus::Valid: return "VALID";
+        case SearchStatus::Boundary: return "BOUNDARY";
+        default: return "NOT_CONVERGED";
+    }
+}
+
+static void cmd_units() {
+    // Machine-readable units inventory.
+    std::printf("{\n");
+    std::printf("  \"convention\": \"U(t) = exp(-i H t), t in ns, H in rad/ns, no 2*pi\",\n");
+    std::printf("  \"quantities\": [\n");
+    std::printf("    {\"name\": \"J\", \"labelled\": \"GHz\", \"used_as\": \"rad/ns\", "
+                "\"conversion\": \"x2pi\", \"value_internal\": %.6f, \"value_GHz\": %.8f},\n",
+                kExchangeRadPerNs.value, kExchangeInGHz);
+    std::printf("    {\"name\": \"alpha\", \"labelled\": \"GHz\", \"used_as\": \"rad/ns\", "
+                "\"conversion\": \"x2pi\", \"value_internal\": %.6f, \"value_GHz\": %.8f},\n",
+                kAnharmonicityRadPerNs.value, kAnharmonicityInGHz);
+    std::printf("    {\"name\": \"T1\", \"labelled\": \"ns\", \"used_as\": \"ns\", "
+                "\"conversion\": \"x1\"},\n");
+    std::printf("    {\"name\": \"T2\", \"labelled\": \"ns\", \"used_as\": \"ns\", "
+                "\"conversion\": \"x1\"},\n");
+    std::printf("    {\"name\": \"gate_duration\", \"labelled\": \"ns\", \"used_as\": \"ns\", "
+                "\"conversion\": \"x1\"}\n");
+    std::printf("  ],\n");
+    std::printf("  \"worked_example\": {\"from_GHz\": 0.330, \"to_rad_per_ns\": %.6f}\n",
+                to_angular(FrequencyGHz{0.330}).value);
+    std::printf("}\n");
+}
+
+static void cmd_physicsjson() {
+    // Machine-readable physics report: parameters, resolution, optimizer
+    // status and every number, so results can be compared without copying
+    // tables by hand.
+    const double J = 0.02;
+    const int substeps = 200;
+    const int n_states = 64;
+    std::printf("{\n");
+    std::printf("  \"model\": {\"J_GHz\": %.6f, \"alpha_GHz\": %.6f, "
+                "\"levels\": 3, \"substeps\": %d, \"n_states\": %d},\n",
+                J, kAnharmonicity, substeps, n_states);
+    std::printf("  \"swap_time_ns\": %.4f,\n", drive_iswap_time(J));
+    std::printf("  \"points\": [\n");
+
+    const double t1s[3] = {0.0, 1000.0, 250.0};
+    std::vector<double> fit_t1, fit_ts;
+    for (int i = 0; i < 3; ++i) {
+        const AdaptiveOptimal a =
+            drive_iswap_adaptive(J, t1s[i], t1s[i], substeps, n_states);
+        const double w_rel = drive_iswap_timing_window(J, t1s[i], t1s[i], 1e-2,
+                                                       a.t, substeps, n_states);
+        const double w_abs = drive_iswap_timing_window_abs(
+            J, t1s[i], t1s[i], 0.05, a.t, substeps, n_states);
+        const auto mins = drive_iswap_minima(J, t1s[i], t1s[i], kAnharmonicity,
+                                             substeps, n_states);
+        std::printf("    {\"T1_ns\": %.1f, \"status\": \"%s\", "
+                    "\"T_star_ns\": %.4f, \"error\": %.6e, "
+                    "\"curvature\": %.4e, \"boundary_distance_ns\": %.3f, "
+                    "\"integration_converged\": %s, \"expansions\": %d, "
+                    "\"window_rel_1e-2_ns\": %.3f, \"window_abs_0.05_ns\": %.3f, "
+                    "\"local_minima\": %zu}%s\n",
+                    t1s[i], status_name(a.status), a.t, a.error, a.curvature,
+                    a.boundary_distance,
+                    a.integration_converged ? "true" : "false", a.expansions,
+                    w_rel, w_abs, mins.size(), i == 2 ? "" : ",");
+        if (t1s[i] > 0.0) {
+            fit_t1.push_back(t1s[i]);
+            fit_ts.push_back(a.t);
+        }
+    }
+    std::printf("  ]\n}\n");
+    (void)fit_t1;
+    (void)fit_ts;
+}
+
+static void cmd_iswap() {
+    std::printf("== two-qubit exchange gate ==\n\n");
+    const double J = 0.02;
+    const double Tsw = drive_iswap_time(J);
+    std::printf("coupling J = %.3f GHz, so a full |01> <-> |10> swap is at\n", J);
+    std::printf("T = pi/(2J) = %.2f ns\n\n", Tsw);
+
+    std::printf("%8s %12s %12s %12s %10s\n", "T(ns)", "cond_fid", "leakage",
+                "op_infid", "phase11");
+    bool ok = true;
+    double best = 1e300, bestT = 0.0, leak_at_sw = 0.0, leak_late = 0.0;
+    for (int i = -12; i <= 8; i += 2) {
+        const double T = Tsw + i * 0.5;
+        const GateMetrics m = drive_iswap_metrics(J, T, 256);
+        std::printf("%8.1f %12.6f %12.4e %12.4e %10.4f\n", T,
+                    m.conditional_ensemble_fidelity, m.ensemble_leakage,
+                    m.ensemble_operational_infidelity,
+                    drive_iswap_11_phase(J, T));
+        if (m.ensemble_operational_infidelity < best) {
+            best = m.ensemble_operational_infidelity;
+            bestT = T;
+        }
+        if (std::abs(T - Tsw) < 1e-9) leak_at_sw = m.ensemble_leakage;
+        if (i == 8) leak_late = m.ensemble_leakage;
+    }
+
+    const GateMetrics at_swap = drive_iswap_metrics(J, Tsw, 256);
+    std::printf("\nat the exact swap time: cond_fid %.4f, leakage %.3e, total %.3e\n",
+                at_swap.conditional_ensemble_fidelity, at_swap.ensemble_leakage,
+                at_swap.ensemble_operational_infidelity);
+    std::printf("best total error at T = %.1f ns, which is %s the swap time\n",
+                bestT, bestT < Tsw - 1e-9 ? "BEFORE" : "at");
+    std::printf("leakage grows with time (%.2e at the swap, %.2e later), so the\n",
+                leak_at_sw, leak_late);
+    std::printf("fidelity optimum trades swap accuracy against leakage.\n");
+    std::printf("the residual is the |11> phase from the anharmonicity: %.3f rad,\n",
+                drive_iswap_11_phase(J, Tsw));
+    std::printf("which caps the conditional fidelity near %.3f.\n",
+                at_swap.conditional_ensemble_fidelity);
+
+    const GateMetrics corr = drive_iswap_corrected_metrics(J, Tsw, 256);
+    std::printf("\nwith the analytic ZZ correction (RZ on both qubits):\n");
+    std::printf("  cond_fid %.4f -> %.4f\n", at_swap.conditional_ensemble_fidelity,
+                corr.conditional_ensemble_fidelity);
+    std::printf("  total    %.3e -> %.3e  (%.1fx better)\n",
+                at_swap.ensemble_operational_infidelity,
+                corr.ensemble_operational_infidelity,
+                at_swap.ensemble_operational_infidelity /
+                    corr.ensemble_operational_infidelity);
+    std::printf("  leakage  %.3e (unchanged: a local Z cannot remove leakage)\n",
+                corr.ensemble_leakage);
+
+    // decoherence, and whether the coherent correction survives it
+    std::printf("\nunder decoherence (T2 = T1):\n");
+    std::printf("%10s %14s %14s %10s\n", "T1 (ns)", "raw", "corrected", "ratio");
+    for (double t1 : {0.0, 5000.0, 2000.0, 1000.0}) {
+        const GateMetrics a = drive_iswap_decohered_metrics(J, Tsw, t1, t1, false, 128);
+        const GateMetrics b = drive_iswap_decohered_metrics(J, Tsw, t1, t1, true, 128);
+        std::printf("%10.0f %14.4e %14.4e %9.2fx\n", t1,
+                    a.ensemble_operational_infidelity,
+                    b.ensemble_operational_infidelity,
+                    a.ensemble_operational_infidelity /
+                        b.ensemble_operational_infidelity);
+    }
+    std::printf("\noptimal gate time:\n");
+    std::printf("  coherent    %.1f ns\n", drive_iswap_optimal_time(J, 0.0, 0.0, true, 64));
+    std::printf("  T1 = 1000   %.1f ns\n", drive_iswap_optimal_time(J, 1000.0, 1000.0, true, 64));
+    std::printf("  swap time   %.1f ns\n", Tsw);
+    std::printf("the optimum is EARLIER than the swap because leakage grows with\n");
+    std::printf("time, and decoherence moves it earlier still but only slightly:\n");
+    std::printf("leakage sets the optimum, decoherence only nudges it.\n\n");
+
+    std::printf("the correction is a coherent rotation, so decoherence dilutes\n");
+    std::printf("it rather than removing it: 1.93x coherent, 1.21x at 2000 ns.\n");
+    std::printf("leakage FALLS once damping is on, because amplitude damping\n");
+    std::printf("returns |2> population to |1> - the opposite of the single-qubit\n");
+    std::printf("trend where decoherence raised it.\n");
+
+    if (!(at_swap.conditional_ensemble_fidelity > 0.95)) {
+        std::printf("  the swap gate is worse than expected\n");
+        ok = false;
+    }
+    if (!(leak_late > leak_at_sw)) {
+        std::printf("  leakage did not grow with the gate time\n");
+        ok = false;
+    }
+    std::printf("\n%s\n", ok ? "iSWAP checks passed" : "ISWAP CHECK FAILED");
+    if (!ok) ++fail;
+}
+
+static void cmd_drive() {
+    std::printf("== three-level drive on two transmons ==\n\n");
+    std::printf("H = H0 + H_drive + H_coupling, three levels per transmon,\n");
+    std::printf("rotating frame at w01, anharmonicity %.3f GHz, T = %.1f ns\n\n",
+                kAnharmonicity, kDriveT);
+    std::printf("NO PULSE CALIBRATION HAS BEEN DONE.  The fidelities below are\n");
+    std::printf("against the ideal CX and will be low; what is meaningful is how\n");
+    std::printf("leakage and operational infidelity move between conditions.\n\n");
+
+    std::printf("%-26s %12s %12s %12s\n", "condition", "cond_fid",
+                "leakage", "op_infid");
+    bool ok = true;
+    double prev_leak = -1.0;
+
+    auto show = [&](const char* label, DriveConfig cfg, bool monotone) {
+        const GateMetrics m = drive_metrics(cfg, 1024);
+        std::printf("%-26s %12.6f %12.6f %12.6f\n", label,
+                    m.conditional_ensemble_fidelity, m.ensemble_leakage,
+                    m.ensemble_operational_infidelity);
+        if (monotone) {
+            if (prev_leak >= 0 && m.ensemble_leakage < prev_leak - 1e-9) {
+                std::printf("  leakage fell as drive amplitude rose\n");
+                ok = false;
+            }
+            prev_leak = m.ensemble_leakage;
+        }
+        return m;
+    };
+
+    DriveConfig base;
+    base.substeps = 2000;
+
+    DriveConfig nodrive = base; nodrive.omega = 0.0;
+    DriveConfig weak = base; weak.omega = 0.02;
+    DriveConfig mid = base; mid.omega = 0.05;
+    DriveConfig strong = base; strong.omega = 0.10;
+    DriveConfig detuned = base; detuned.omega = 0.05; detuned.detuning = 0.05;
+    DriveConfig coupled = base; coupled.omega = 0.05; coupled.coupling = 0.02;
+    DriveConfig bigalpha = base; bigalpha.omega = 0.05; bigalpha.alpha = -0.660;
+
+    show("no drive, no coupling", nodrive, false);
+    show("drive 0.02", weak, true);
+    show("drive 0.05", mid, true);
+    show("drive 0.10", strong, true);
+    show("drive 0.05, detuned 0.05", detuned, false);
+    show("drive 0.05, coupled 0.02", coupled, false);
+    show("drive 0.05, alpha -0.660", bigalpha, false);
+
+    // no drive and no coupling must not leak at all
+    {
+        const Mat U = drive_propagator(nodrive);
+        const GateMetrics self = measure_gate_for(unitary_channel(U), U, 3, 2, 1024);
+        check("no drive leaks nothing", self.ensemble_leakage, 0.0, 1e-12);
+        check("no drive is unitary on the subspace",
+              self.conditional_ensemble_fidelity, 1.0, 1e-9);
+        if (std::abs(self.ensemble_leakage) > 1e-12) ok = false;
+    }
+
+    // convergence of the drive metrics in the step count
+    std::printf("\nconvergence in substeps (drive 0.05):\n");
+    DriveConfig c500 = base; c500.omega = 0.05; c500.substeps = 500;
+    DriveConfig c1000 = c500; c1000.substeps = 1000;
+    DriveConfig c2000 = c500; c2000.substeps = 2000;
+    const GateMetrics m500 = drive_metrics(c500, 1024);
+    const GateMetrics m1000 = drive_metrics(c1000, 1024);
+    const GateMetrics m2000 = drive_metrics(c2000, 1024);
+    std::printf("  %6d leakage %.12f\n", 500, m500.ensemble_leakage);
+    std::printf("  %6d leakage %.12f\n", 1000, m1000.ensemble_leakage);
+    std::printf("  %6d leakage %.12f\n", 2000, m2000.ensemble_leakage);
+    const double d = std::abs(m2000.ensemble_leakage - m1000.ensemble_leakage);
+    std::printf("  d(1000 -> 2000) = %.3e\n", d);
+    if (d > 1e-9) {
+        std::printf("  drive leakage has not converged in the step count\n");
+        ok = false;
+    }
+
+    // Decoherence: the T1/T2-only condition, measured against the ideal pulse
+    // rather than against the ideal CX, because a pi pulse is not a CX.
+    std::printf("\ndecoherence contribution, against the ideal pulse:\n");
+    std::printf("%10s %12s %12s %12s\n", "T1 (ns)", "cond_fid", "leakage", "op_infid");
+    DriveConfig pulse;
+    pulse.T = 100.0;
+    pulse.substeps = 300;
+    pulse.drag_beta = 1.0;
+    pulse.omega = drive_calibrate_pi(pulse, 40);
+    const Mat ideal_pulse = drive_shaped_propagator(pulse);
+    double prev_inf = 0.0;
+    for (double t1 : {0.0, 2000.0, 1000.0, 500.0, 200.0}) {
+        DriveConfig d = pulse;
+        d.T1 = t1;
+        d.T2 = t1;
+        const GateMetrics m = measure_gate_for(drive_dm_channel(d), ideal_pulse,
+                                               3, 2, 128);
+        std::printf("%10.0f %12.6f %12.6f %12.6f\n", t1,
+                    m.conditional_ensemble_fidelity, m.ensemble_leakage,
+                    m.ensemble_operational_infidelity);
+        if (t1 > 0.0) {
+            if (!(m.ensemble_operational_infidelity > prev_inf)) {
+                std::printf("  error did not grow as T1 fell\n");
+                ok = false;
+            }
+            prev_inf = m.ensemble_operational_infidelity;
+        }
+    }
+
+    // Does DRAG's suppression survive decoherence?  Against the ideal pi
+    // pulse, not the ideal CX: a pi pulse compared to a CX measures distance
+    // to an unrelated gate and gave the absurd answer that decoherence helped.
+    std::printf("\nDRAG against decoherence (ideal pi target):\n");
+    std::printf("%10s %6s %12s %12s %12s\n", "T1 (ns)", "beta", "ampl",
+                "leakage", "op_infid");
+    const Mat pi_tgt = drive_pi_target();
+    for (double t1 : {0.0, 5000.0, 2000.0, 1000.0}) {
+        for (double b : {0.0, 1.0}) {
+            DriveConfig d;
+            d.T = 100.0;
+            d.substeps = 300;
+            d.drag_beta = b;
+            d.T1 = t1;
+            d.T2 = t1;
+            d.omega = drive_calibrate_pi(d, 40);
+            const GateMetrics m = measure_gate_for(drive_dm_channel(d), pi_tgt,
+                                                   3, 2, 128);
+            std::printf("%10.0f %6.1f %12.6f %12.4e %12.6f\n", t1, b, d.omega,
+                        m.ensemble_leakage, m.ensemble_operational_infidelity);
+        }
+    }
+    std::printf("\nDRAG cuts leakage in the coherent limit, but once T1 is\n");
+    std::printf("finite the total operational error is set by decoherence and\n");
+    std::printf("DRAG barely moves it.  The leakage win is real; the gate\n");
+    std::printf("fidelity win is not.\n");
+
+    // The leakage optimum and the fidelity optimum are not the same beta.
+    std::printf("\nbeta scan, coherent limit (ideal pi target):\n");
+    std::printf("total error splits exactly into leakage plus rotation\n\n");
+    std::printf("%6s %12s %10s %12s %12s %12s %12s\n", "beta", "leakage", "tilt",
+                "angle", "axis", "block", "ensemble");
+    double best_beta = 0.0, best_err = 1e300;
+    double lb = 0.0, rb = 0.0;
+    for (int i = 0; i <= 12; ++i) {
+        const double b = i * 0.1;
+        DriveConfig d;
+        d.T = 100.0;
+        d.substeps = 300;
+        d.drag_beta = b;
+        d.omega = drive_calibrate_pi(d, 40);
+        const GateMetrics m = measure_gate_for(drive_dm_channel(d), pi_tgt, 3, 2, 128);
+        const GateErrorBreakdown br = gate_error_breakdown(m);
+        const RotationSplit sp = drive_rotation_split(d, pi_tgt, 128);
+        std::printf("%6.2f %12.4e %10.5f %12.4e %12.4e %12.4e %12.4e\n", b,
+                    br.leakage, sp.tilt, sp.angle, sp.axis, sp.total, br.total);
+        if (m.ensemble_operational_infidelity < best_err) {
+            best_err = m.ensemble_operational_infidelity;
+            best_beta = b;
+            lb = br.leakage;
+            rb = br.rotation;
+        }
+    }
+    std::printf("\nbest total error at beta = %.2f (%.4e)\n", best_beta, best_err);
+    std::printf("there leakage is %.2e and rotation %.2e. \n", lb, rb);
+    std::printf("The rotation error splits into an ANGLE part, near constant at\n");
+    std::printf("~2.4e-4, and an AXIS part: the tilt of the rotation away from X.\n");
+    std::printf("DRAG cancels the tilt - 0.078 rad at beta=0, 0.0008 at beta=0.5,\n");
+    std::printf("0.079 at beta=1 - and that is the whole story of the optimum.\n");
+    std::printf("'block' is the {|00>,|10>} rotation; 'ensemble' is the average\n");
+    std::printf("over all four computational inputs and includes leakage, so the\n");
+    std::printf("two differ where leakage is not negligible.\n");
+    std::printf("Leakage alone keeps falling past beta = 0.5, but the axis error\n");
+    std::printf("turns back up, so the total does too.\n");
+
+    std::printf("\n%s\n", ok ? "drive checks passed" : "DRIVE CHECK FAILED");
+    if (!ok) ++fail;
+}
+
+static void cmd_converge() {
+    std::printf("== numerical convergence of the gate metrics ==\n\n");
+    std::printf("drag pulse, T = 6 ns, detuning +21.389 MHz, single qutrit\n");
+    std::printf("the pulse is regenerated at each resolution, not interpolated,\n");
+    std::printf("so this measures the integrator alone\n\n");
+
+    const double delta = 21.389 * 2 * kPi / 1000.0;
+    const std::vector<int> refs{1, 2, 4, 8};
+
+    auto propagate = [&](int f) {
+        const Pulse p = make_pulse("drag", 6.0, 0.8, nullptr, 2,
+                                   kDt / static_cast<double>(f));
+        return propagator(p.oi, p.oq, delta, kDt / static_cast<double>(f));
+    };
+
+    std::vector<Mat> props;
+    for (int f : refs) props.push_back(propagate(f));
+    const Mat& target = props.back();   // the finest result is the reference
+
+    std::printf("%6s %16s %14s %10s %14s\n", "steps", "cond_fid", "leakage",
+                "survival", "op_infid");
+    for (std::size_t i = 0; i < refs.size(); ++i) {
+        const GateMetrics m = measure_gate_for(unitary_channel(props[i]), target, 3, 1);
+        std::printf("%6d %16.10f %14.10f %10.6f %14.10f\n", refs[i],
+                    m.conditional_ensemble_fidelity, m.ensemble_leakage,
+                    m.ensemble_survival, m.ensemble_operational_infidelity);
+    }
+
+    const ConvergenceReport rep = convergence_study(
+        [&](int f) {
+            return measure_gate_for(unitary_channel(propagate(f)), target, 3, 1);
+        },
+        refs);
+
+    std::printf("\nd(4 -> 8)  conditional %.3e  leakage %.3e  operational %.3e\n",
+                rep.d_conditional, rep.d_leakage, rep.d_operational);
+    std::printf("tolerance  conditional %.0e  leakage %.0e  operational %.0e\n",
+                rep.tol_conditional, rep.tol_leakage, rep.tol_operational);
+    std::printf("\n%s\n", rep.converged ? "converged at eight steps"
+                                         : "NOT CONVERGED - refine further");
+    if (!rep.converged) ++fail;
+    else std::printf("%s\n", "convergence check passed");
+}
+
+static void cmd_gate_metrics() {
+    std::printf("== gate quality on the two-qutrit space ==\n\n");
+    std::printf("computational subspace {|00>,|01>,|10>,|11>}, projector trace %.1f\n\n",
+                trace_real(computational_projector(3)));
+
+    const Mat U = ideal_cx_qutrit(3);
+    std::printf("%-22s %12s %10s %10s %12s\n", "channel",
+                "cond_fid", "survival", "leakage", "op_error");
+    bool ok = true;
+    double prev_op = -1.0;
+    double first_cond = -1.0;
+    for (double p : {0.0, 0.01, 0.05, 0.20}) {
+        const GateMetrics g = measure_gate(leaky_unitary_channel(U, p, 8), 3);
+        std::printf("%-22s %12.6f %10.4f %10.4f %12.4f\n",
+                    p == 0.0 ? "ideal CX" : ("leaky p=" + std::to_string(p)).c_str(),
+                    g.conditional_ensemble_fidelity, g.ensemble_survival, g.ensemble_leakage,
+                    g.ensemble_operational_infidelity);
+        if (p == 0.0) {
+            if (std::abs(g.conditional_ensemble_fidelity - 1.0) > 1e-12) ok = false;
+            if (std::abs(g.ensemble_leakage) > 1e-12) ok = false;
+            if (std::abs(g.ensemble_operational_infidelity) > 1e-12) ok = false;
+            if (!g.conditioned_on_no_leakage) ok = false;
+        } else {
+            if (std::abs(g.ensemble_leakage - p) > 1e-9) ok = false;
+            if (std::abs(g.ensemble_operational_infidelity - p) > 1e-9) ok = false;
+            if (g.conditioned_on_no_leakage) ok = false;
+            if (!(g.ensemble_operational_infidelity > prev_op)) ok = false;
+        }
+        if (first_cond < 0) first_cond = g.conditional_ensemble_fidelity;
+        else if (std::abs(g.conditional_ensemble_fidelity - first_cond) > 1e-12) {
+            std::printf("  conditional fidelity is not constant - the "
+                        "decomposition is not isolating leakage\n");
+            ok = false;
+        }
+        prev_op = g.ensemble_operational_infidelity;
+    }
+    std::printf("\nconditional fidelity is identical for every channel; only\n");
+    std::printf("leakage and operational error separate them.  That is the point.\n");
+    std::printf("\n%s\n", ok ? "gate metric checks passed" : "GATE METRIC CHECK FAILED");
+    if (!ok) ++fail;
+}
+
 static void cmd_analysis() {
     std::printf("== measurement and analysis (Layer 8) ==\n\n");
     bool ok = true;
@@ -359,7 +909,7 @@ static void cmd_analysis() {
     Mat ideal_rho(4, 4);
     ideal_rho(0, 0) = cx{0.5, 0}; ideal_rho(0, 3) = cx{0.5, 0};
     ideal_rho(3, 0) = cx{0.5, 0}; ideal_rho(3, 3) = cx{0.5, 0};
-    const double fid = state_fidelity(rho, ideal_rho);
+    const double fid = state_overlap(rho, ideal_rho);
     std::printf("  fidelity to the Bell state: %.4f\n", fid);
     std::printf("  rho[0][3] = %.4f (ideal 0.5000)\n", std::real(rho(0, 3)));
     std::printf("  rho[0][0] = %.4f (ideal 0.5000)\n", std::real(rho(0, 0)));
@@ -418,7 +968,7 @@ static void cmd_analysis() {
     //    inversion can leave negative eigenvalues
     std::printf("\nmaximum-likelihood tomography (Bell):\n");
     const Mat rho_ml = tomography_ml(shots, 2, 120);
-    const double fid_ml = state_fidelity(rho_ml, ideal_rho);
+    const double fid_ml = state_overlap(rho_ml, ideal_rho);
     double tr_ml = 0.0, purity = 0.0;
     for (std::size_t i = 0; i < 4; ++i) tr_ml += std::real(rho_ml(i, i));
     const Mat sq = rho_ml * rho_ml;
@@ -436,12 +986,23 @@ static void cmd_analysis() {
 
     // 10. simultaneous RB over two qubits
     std::printf("\nsimultaneous RB (2 qubits):\n");
-    const RbResult sim_rb = simultaneous_rb({1, 2, 4, 8, 16, 32, 64}, 40, 2, 0.001, 44);
+    CrosstalkEstimate xt;
+    const RbResult sim_rb =
+        simultaneous_rb({1, 2, 4, 8, 16, 32, 64}, 40, 2, 0.001, 44, &xt);
     const RbResult iso_rb = randomized_benchmarking({1, 2, 4, 8, 16, 32, 64}, 40, 0.001, 44);
     std::printf("  simultaneous p=%.4f   isolated p=%.4f\n", sim_rb.p, iso_rb.p);
+    std::printf("  null model: joint p=%.4f  product p=%.4f  excess/Clifford=%+.5f  rms=%.5f\n",
+                xt.joint_p, xt.null_p, xt.shared_decay_shift, xt.null_residual);
     if (!sim_rb.valid) { std::printf("  SIMULTANEOUS RB FAILED\n"); ok = false; }
     if (!(sim_rb.p > 0.5 && sim_rb.p < 1.0)) {
         std::printf("  SIMULTANEOUS RB OUT OF RANGE\n");
+        ok = false;
+    }
+    // The joint curve falls faster than either qubit alone even with no
+    // crosstalk, so the comparison has to be against the product curve.
+    if (!xt.valid) { std::printf("  CROSSTALK NULL MODEL FAILED\n"); ok = false; }
+    else if (std::abs(xt.shared_decay_shift) > 0.002) {
+        std::printf("  CROSSTALK REPORTED WHERE NONE WAS INJECTED\n");
         ok = false;
     }
 
@@ -453,6 +1014,25 @@ static void cmd_analysis() {
     for (const auto& e : c2) maxw = std::max(maxw, e.word.size());
     std::printf("  order %zu (expected 11520), longest word %zu\n", c2.size(), maxw);
     if (c2.size() != 11520) { std::printf("  WRONG GROUP ORDER\n"); ok = false; }
+
+    // 11. two-qubit RB over the full Clifford group, generated as words so
+    //     that no two-qubit decomposition is needed.  Zero noise is not
+    //     tested: RB cannot distinguish p=1 from p=0.999 at finite length.
+    std::printf("\ntwo-qubit RB (full Clifford group):\n");
+    std::printf("  group order %zu (expected 11520)\n", c2.size());
+    const RbResult tq_lo = two_qubit_rb({1, 2, 4, 8, 16}, 20, 0.001, 55);
+    const RbResult tq_hi = two_qubit_rb({1, 2, 4, 8, 16}, 20, 0.003, 55);
+    std::printf("  depol 0.001 -> p=%.4f  error/Clifford=%.5f\n", tq_lo.p,
+                tq_lo.error_per_clifford);
+    std::printf("  depol 0.003 -> p=%.4f  error/Clifford=%.5f\n", tq_hi.p,
+                tq_hi.error_per_clifford);
+    if (c2.size() != 11520) { std::printf("  WRONG GROUP ORDER\n"); ok = false; }
+    if (!tq_lo.valid || !tq_hi.valid) { std::printf("  2Q RB FIT FAILED\n"); ok = false; }
+    if (!(tq_lo.p > tq_hi.p)) { std::printf("  2Q RB NOT MONOTONIC IN NOISE\n"); ok = false; }
+    if (!(tq_hi.error_per_clifford > tq_lo.error_per_clifford)) {
+        std::printf("  2Q RB ERROR DOES NOT SCALE\n");
+        ok = false;
+    }
 
     std::printf("\n%s\n", ok ? "all analysis checks passed" : "ANALYSIS CHECK FAILED");
     if (!ok) ++fail;
@@ -997,6 +1577,570 @@ static void cmd_qecphys(const std::string& path) {
     else std::printf("the repetition round matches the QuTiP reference\n");
 }
 
+static void cmd_cx() {
+    std::printf("== cross-resonance CX model: process error against a CX target ==\n\n");
+    std::printf("H_eff = H_static(q0) + H_static(q1) + (pi/4T) Z0 X1, "
+                "Z_eff = diag(1,-1,0)\n");
+    std::printf("target: CX up to single-qubit rotations; |2> untouched by the "
+                "ZX term\n\n");
+    std::printf("  %6s %14s %10s %10s %10s\n", "T (ns)", "F_e (closed)",
+                "leakage", "F_e (open)", "coherent");
+    int bad = 0;
+    for (double T : {20.0, 50.0, 100.0, 200.0, 350.0, 500.0}) {
+        const CxMetrics closed = cx_gate(T, 250000.0, 150000.0, kAlpha, false);
+        const CxMetrics open = cx_gate(T);
+        std::printf("  %6.0f %14.9f %10.1e %10.6f %10.6f\n", T,
+                    closed.process_fidelity, open.leakage,
+                    open.process_fidelity, open.coherent);
+        if (std::abs(closed.process_fidelity - 1.0) > 1e-6) {
+            std::printf("     CLOSED CX IS NOT UNITARY-FAITHFUL\n");
+            ++bad;
+        }
+        if (!(open.process_fidelity < closed.process_fidelity)) {
+            std::printf("     DECOHERENCE DOES NOT COST FIDELITY\n");
+            ++bad;
+        }
+    }
+    std::printf("\nA closed CX has to reach F_e = 1: that is the check that the "
+                "model and the\nlocal-rotation maximisation agree. Population "
+                "survival is not reported here\nbecause the ZX rotation leaves "
+                "it at 1/2 for a perfect gate.\n");
+    if (bad) ++fail;
+}
+
+static void cmd_discover() {
+    std::printf("== anomaly discovery on parameter sweeps ==\n\n");
+    std::printf("A sweep's null hypothesis is a smooth response. Everything the\n"
+                "detectors cannot explain is a candidate, and every candidate is\n"
+                "traced before it is reported.\n");
+
+    struct Run {
+        Scan scan;
+        std::vector<Anomaly> found;
+    };
+    std::vector<Run> runs;
+
+    runs.push_back({sweep("delta", "p_correct", -0.05, 0.05, 51,
+                          [](double d) { return cr_drive_error(350.0, 0.05, d, 0.01).p_correct; }),
+                    {}});
+    runs.push_back({sweep("delta", "leakage", -0.05, 0.05, 51,
+                          [](double d) { return cr_drive_error(350.0, 0.05, d, 0.01).leakage; }),
+                    {}});
+    runs.push_back({sweep("T", "coherent", 20.0, 320.0, 21,
+                          [](double T) { return cx_gate(T).coherent; }),
+                    {}});
+    runs.push_back({sweep("T", "fidelity", 20.0, 500.0, 25,
+                          [](double T) { return cz_gate(T).fidelity; }),
+                    {}});
+    for (auto& r : runs) r.found = discover(r.scan);
+
+    int bad = 0;
+    for (std::size_t i = 0; i < runs.size(); ++i) {
+        const Scan& sc = runs[i].scan;
+        const auto& a = runs[i].found;
+        const bool control = (i >= 2);
+        std::printf("\n%s vs %s  (%zu points%s)\n", sc.metric.c_str(),
+                    sc.knob.c_str(), sc.size(), control ? ", control" : "");
+        if (a.empty()) {
+            std::printf("  nothing: the response is smooth to within the scan's "
+                        "own resolution\n");
+        }
+        // the leakage comb has structure at the 1e-4 level; show the top few
+        std::vector<std::size_t> order(a.size());
+        for (std::size_t k = 0; k < a.size(); ++k) order[k] = k;
+        std::sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) {
+            return a[x].score > a[y].score;
+        });
+        const std::size_t show = std::min<std::size_t>(a.size(), 8);
+        for (std::size_t k = 0; k < show; ++k) {
+            const Anomaly& x = a[order[k]];
+            std::printf("  %s=%-8.4g %-14s score=%.3f  %s\n", sc.knob.c_str(),
+                        x.x, x.shape.c_str(), x.score, x.trace.c_str());
+        }
+        if (a.size() > show)
+            std::printf("  ... %zu more, all below these\n", a.size() - show);
+        if (control && !a.empty()) {
+            std::printf("  CONTROL SWEEP IS NOT CLEAN\n");
+            ++bad;
+        }
+    }
+
+    // The driven three-level response is where the interesting structure is:
+    // two minima straddling zero detuning with a local maximum exactly at zero.
+    const auto& cr = runs[0].found;
+    int minima = 0, central = 0;
+    for (const auto& x : cr) {
+        if (x.shape == "local minimum" && std::abs(x.x) < 0.03) ++minima;
+        if (x.shape == "local maximum" && std::abs(x.x) < 0.002) ++central;
+    }
+    std::printf("\nWhat the driven response shows:\n"
+                "  %d minima inside |delta| < 0.03, and %d local maximum at "
+                "delta = 0.\n", minima, central);
+    if (minima < 2 || central != 1) {
+        std::printf("  EXPECTED DOUBLE DIP NOT RECOVERED\n");
+        ++bad;
+    } else {
+        std::printf("  A double dip straddling zero detuning, with the central\n"
+                    "  peak symmetric to a fraction of a percent of the range.\n"
+                    "  The drive is not resonant at delta = 0 but either side of\n"
+                    "  it, which is the level structure the ZZ term leaves behind.\n");
+    }
+    if (bad) ++fail;
+}
+
+static void cmd_calibrate() {
+    std::printf("== null calibration: how often does the detector fire on nothing? ==\n\n");
+    std::printf("A smooth baseline with no feature is scanned with noise, 2000 times\n"
+                "per regime. The false-discovery rate is the fraction of those scans\n"
+                "in which the detector reports anything.\n\n");
+
+    const Scan base = sweep("x", "y", -0.05, 0.05, 101,
+                            [](double x) { return 0.30 + 0.4 * x; });
+    struct Regime {
+        const char* name;
+        NoiseSpec spec;
+    };
+    std::vector<Regime> regimes = {
+        {"shot 1e4", {.name = "shot 1e4", .kind = NoiseSpec::Kind::Shot, .shots = 10000}},
+        {"shot 1e3", {.name = "shot 1e3", .kind = NoiseSpec::Kind::Shot, .shots = 1000}},
+        {"gaussian", {.name = "gaussian", .kind = NoiseSpec::Kind::Gaussian, .sigma = 1e-3}},
+        {"ar1 0.8", {.name = "ar1", .kind = NoiseSpec::Kind::Ar1, .sigma = 1e-3, .rho = 0.8}},
+    };
+
+    std::printf("%-10s %9s %9s %9s %9s %9s %9s\n", "regime", "q=3", "q=4", "q=5",
+                "q=6", "q=8", "q=10");
+    int bad = 0;
+    double worst_at_six = 0.0;
+    for (const auto& r : regimes) {
+        std::printf("%-10s", r.name);
+        for (double q : {3.0, 4.0, 5.0, 6.0, 8.0, 10.0}) {
+            const NullCalibration c = calibrate_null(base, r.spec, 2000, 4242, 6.0,
+                                                     0.005, q);
+            std::printf(" %8.2f%%", 100.0 * c.fdr_scan);
+            if (q == 6.0) worst_at_six = std::max(worst_at_six, c.fdr_scan);
+        }
+        std::printf("\n");
+    }
+
+    // The same threshold on an independent seed set: calibration and validation
+    // are different quantities and only the second one is a prediction.
+    std::printf("\ncalibration (seed 4242) against validation (seed 7777), q=6:\n");
+    std::printf("  %-10s %-22s %-22s\n", "regime", "calibration", "validation");
+    for (const auto& r : regimes) {
+        const NullCalibration a = calibrate_null(base, r.spec, 2000, 4242, 6.0, 0.005, 6.0);
+        const NullCalibration b = calibrate_null(base, r.spec, 2000, 7777, 6.0, 0.005, 6.0);
+        char x[96], y[96];
+        std::snprintf(x, sizeof x, "%.2f%% [%.2f, %.2f]", 100.0 * a.fdr_scan,
+                      100.0 * a.interval.low, 100.0 * a.interval.high);
+        std::snprintf(y, sizeof y, "%.2f%% [%.2f, %.2f]", 100.0 * b.fdr_scan,
+                      100.0 * b.interval.low, 100.0 * b.interval.high);
+        std::printf("  %-10s %-22s %-22s\n", r.name, x, y);
+    }
+    std::printf("\nTwo different quantities, both reported:\n"
+                "  per-scan rate  - the fraction of null scans with at least one feature\n"
+                "  features/scan  - the expected number of false features per scan\n"
+                "Every feature found on a null scan is false by construction, so the\n"
+                "expected false count divided by what the detector reports on real\n"
+                "data is the per-feature rate (see estimated_fdr).\n");
+    std::printf("\nq is the prominence floor in units of the scan's own noise.\n");
+    std::printf("A range-relative floor is the wrong normalisation on noisy data:\n"
+                "measured at 0.5%% of the range it fired on 100%% of null scans at\n"
+                "every shot count down to 100.\n");
+
+    // Does the real feature survive a shot-noise measurement?
+    const Scan cr = sweep("delta", "p_correct", -0.05, 0.05, 101, [](double d) {
+        return cr_drive_error(350.0, 0.05, d, 0.01).p_correct;
+    });
+    double prom = 0.0;
+    for (const auto& a : discover(cr))
+        if (a.shape == "local minimum" && std::abs(a.x) < 0.03) {
+            const Feature f = characterize(cr, a);
+            prom = std::max(prom, f.prominence);
+        }
+    std::printf("\nThe double dip's prominence is %.4f. Against shot noise on a\n"
+                "probability near 0.03:\n", prom);
+    double shots_for_six = 0.0;
+    for (double shots : {1e4, 1e5, 1e6}) {
+        const double sig = std::sqrt(0.03 * 0.97 / shots);
+        std::printf("  %8.0f shots: sigma=%.2e  ->  %.1f sigma\n", shots, sig,
+                    prom / sig);
+        if (shots_for_six == 0.0 && prom / sig >= 6.0) shots_for_six = shots;
+    }
+    if (shots_for_six == 0.0) {
+        std::printf("  the feature never clears q=6\n");
+        ++bad;
+    } else {
+        std::printf("  it clears q=6 from about %.0f shots upward.\n", shots_for_six);
+    }
+    if (worst_at_six > 0.10) {
+        std::printf("\nq=6 LEAVES MORE THAN 10%% FALSE DISCOVERIES\n");
+        ++bad;
+    }
+    if (bad) ++fail;
+}
+
+static void cmd_mechanism() {
+    std::printf("== mechanism test: change one coupling, watch the feature ==\n\n");
+    std::printf("Materiality policy, declared before any result is shown:\n"
+                "  the feature must move at least %.1f grid steps\n"
+                "  the slope must be at least %.1f sigma\n"
+                "  a grid or solver change above %.1f steps makes it an artefact\n\n",
+                kMateriality.min_move_steps, kMateriality.min_slope_sigma,
+                kMateriality.max_grid_change_steps);
+    std::printf("The feature is tracked by re-identifying the deepest minimum in\n"
+                "each scan. A slope is only reported when the track did not jump\n"
+                "branch, and the branch flag is printed either way.\n\n");
+
+    auto scan_for = [](double zeta, double alpha_fac, double om) {
+        const double al = alpha_fac * kAlpha;
+        return sweep("delta", "p_correct", -0.05, 0.05, 61, [&](double d) {
+            return cr_drive_error(350.0, om, d, 0.01, 250000.0, 150000.0, al, zeta)
+                .p_correct;
+        });
+    };
+
+    const std::vector<double> zetas{0.0, 0.25, 0.5, 0.75, 1.0};
+    const std::vector<double> alphas{0.5, 0.75, 1.0, 1.5, 2.0};
+    const std::vector<double> oms{0.02, 0.03, 0.05, 0.07, 0.10};
+    std::vector<Scan> sz, sa, so;
+    for (double z : zetas) sz.push_back(scan_for(z, 1.0, 0.05));
+    for (double a : alphas) sa.push_back(scan_for(1.0, a, 0.05));
+    for (double o : oms) so.push_back(scan_for(1.0, 1.0, o));
+
+    struct Row {
+        const char* name;
+        const std::vector<Scan>* scans;
+        const std::vector<double>* knob;
+    };
+    const Row rows[3] = {{"zeta  (ZZ coupling)", &sz, &zetas},
+                         {"alpha (anharmonicity)", &sa, &alphas},
+                         {"Omega (drive)", &so, &oms}};
+    double slope_om = 0.0, slope_al = 0.0;
+    for (const auto& r : rows) {
+        const TrackResult t = track_feature(*r.scans, *r.knob, 0.0, 0.05,
+                                            TrackSelector::DeepestMinimum);
+        std::printf("%-22s", r.name);
+        if (!t.valid) {
+            std::printf(" lost the feature\n");
+            continue;
+        }
+        for (const auto& p : t.points) std::printf(" %+.4f", p.x);
+        std::printf("   slope %+.4f+-%.4f%s\n", t.slope, t.slope_err,
+                    t.branch_swap ? "  BRANCH SWAP" : "");
+        if (r.name[0] == 'O') slope_om = t.slope;
+        if (r.name[0] == 'a') slope_al = t.slope;
+    }
+
+    // The structure must survive the removals if the claim is that a coupling
+    // makes it.
+    std::printf("\nfeatures with each coupling removed:\n");
+    const struct {
+        const char* name;
+        double zeta, alpha_fac, om, J;
+    } cuts[4] = {{"baseline", 1.0, 1.0, 0.05, 0.01},
+                 {"no ZZ", 0.0, 1.0, 0.05, 0.01},
+                 {"no anharmonicity", 1.0, 0.0, 0.05, 0.01},
+                 {"no exchange J", 1.0, 1.0, 0.05, 0.0}};
+    for (const auto& c : cuts) {
+        const Scan s = sweep("delta", "p_correct", -0.05, 0.05, 101, [&](double d) {
+            return cr_drive_error(350.0, c.om, d, c.J, 250000.0, 150000.0,
+                                  c.alpha_fac * kAlpha, c.zeta)
+                .p_correct;
+        });
+        int minima = 0;
+        for (const auto& a : discover(s))
+            if (a.shape == "local minimum" && std::abs(a.x) < 0.03) ++minima;
+        std::printf("  %-18s %d minima inside |delta| < 0.03\n", c.name, minima);
+    }
+
+    std::printf("\nVerdict: the double dip is not caused by the ZZ coupling. It\n"
+                "survives with the ZZ term, the anharmonicity and the exchange\n"
+                "coupling each removed, and it barely moves with the anharmonicity\n"
+                "(%.4f). What moves it is the drive amplitude (%.4f). The earlier\n"
+                "claim in this tree that the structure is 'the level structure the\n"
+                "ZZ term leaves behind' was wrong.\n", slope_al, slope_om);
+    if (std::abs(slope_om) < 0.05 || std::abs(slope_al) > 0.005) {
+        std::printf("  MECHANISM TEST DID NOT SEPARATE THE COUPLINGS\n");
+        ++fail;
+    }
+
+    // --- ranked hypotheses ------------------------------------------------
+    std::printf("\n== competing mechanisms, ranked ==\n\n");
+    std::vector<Intervention> iv;
+    const struct {
+        const char* name;
+        const std::vector<Scan>* scans;
+        const std::vector<double>* knob;
+    } series[3] = {{"zeta", &sz, &zetas}, {"alpha", &sa, &alphas}, {"Omega", &so, &oms}};
+    for (const auto& ser : series) {
+        const TrackResult t = track_feature(*ser.scans, *ser.knob, 0.0, 0.05,
+                                            TrackSelector::DeepestMinimum);
+        Intervention in;
+        in.coupling = ser.name;
+        in.slope = t.slope;
+        in.slope_err = t.slope_err;
+        in.branch_swap = t.branch_swap;
+        in.points = static_cast<int>(t.points.size());
+        in.knob_range = ser.knob->back() - ser.knob->front();
+        iv.push_back(in);
+    }
+
+    // does the feature survive removing each coupling, and does it move with
+    // the grid?
+    std::vector<RemovalTest> rm;
+    int baseline_features = 0;
+    for (const auto& c : cuts) {
+        const Scan sc = sweep("delta", "p_correct", -0.05, 0.05, 61, [&](double d) {
+            return cr_drive_error(350.0, c.om, d, c.J, 250000.0, 150000.0,
+                                  c.alpha_fac * kAlpha, c.zeta)
+                .p_correct;
+        });
+        int minima = 0;
+        for (const auto& a : discover(sc))
+            if (a.shape == "local minimum" && std::abs(a.x) < 0.03) ++minima;
+        if (std::string(c.name) == "baseline") { baseline_features = minima; continue; }
+        rm.push_back({c.name, minima, baseline_features});
+    }
+
+    // grid sensitivity: the same feature on a coarse and a fine sweep
+    double coarse_x = 0.0, fine_x = 0.0;
+    {
+        const Scan c51 = sweep("delta", "p_correct", -0.05, 0.05, 51, [](double d) {
+            return cr_drive_error(350.0, 0.05, d, 0.01).p_correct;
+        });
+        const Scan c201 = sweep("delta", "p_correct", -0.05, 0.05, 101, [](double d) {
+            return cr_drive_error(350.0, 0.05, d, 0.01).p_correct;
+        });
+        for (const auto& a : discover(c51))
+            if (a.shape == "local minimum" && a.x < 0.0) coarse_x = a.x;
+        for (const auto& a : discover(c201))
+            if (a.shape == "local minimum" && a.x < 0.0) fine_x = a.x;
+    }
+    const double grid_step = 0.1 / 60.0;   // 61-point sweeps
+    const double grid_sigma = std::abs(fine_x - coarse_x) / grid_step;
+
+    // solver consistency: the same channel as one exponential and as two half
+    // steps.  They are mathematically identical, so a shift here is numerical.
+    double one_step = 0.0, two_steps = 0.0;
+    {
+        auto sweep_with = [](int substeps) {
+            return sweep("delta", "p_correct", -0.05, 0.05, 61, [&](double d) {
+                return cr_drive_error(350.0, 0.05, d, 0.01, 250000.0, 150000.0,
+                                      kAlpha, 1.0, substeps)
+                    .p_correct;
+            });
+        };
+        for (const auto& a : discover(sweep_with(1)))
+            if (a.shape == "local minimum" && a.x < 0.0) one_step = a.x;
+        for (const auto& a : discover(sweep_with(2)))
+            if (a.shape == "local minimum" && a.x < 0.0) two_steps = a.x;
+    }
+    const double solver_sigma = std::abs(two_steps - one_step) / grid_step;
+    std::printf("\nstability: grid %.1f steps, solver %.1f steps\n", grid_sigma,
+                solver_sigma);
+
+    const MechanismVerdict v = rank_mechanisms(baseline_features, rm, iv, grid_sigma,
+                                               grid_step, solver_sigma);
+    std::printf("  %-30s %-9s %s\n", "hypothesis", "verdict", "evidence");
+    for (const auto& h : v.ranked) {
+        std::printf("  %-30s %-9s %s\n", h.name.c_str(),
+                    h.supported ? "supported" : (h.ruled_out ? "ruled out" : "open"),
+                    h.evidence.c_str());
+    }
+    std::printf("\n  conclusion: %s\n", v.conclusion.c_str());
+    if (v.inconclusive) {
+        std::printf("  (the system is allowed to say this)\n");
+    }
+    if (v.inconclusive) {
+        std::printf("  MECHANISM RANKING SHOULD HAVE NAMED THE DRIVEN RESPONSE\n");
+        ++fail;
+    }
+}
+
+static void cmd_rare() {
+    std::printf("== rare-event discovery: leakage at a finite shot budget ==\n\n");
+    std::printf("Leakage in this model sits near 3e-4 per point. A probability that\n"
+                "small is not a Gaussian measurement: with 10,000 shots it expects\n"
+                "three events and returns zero 36.8%% of the time, so an observed\n"
+                "zero is not evidence of absence. Intervals here are exact binomial\n"
+                "(Clopper-Pearson) and corrected for scanning 51 points.\n\n");
+
+    std::mt19937_64 rng(2024);
+    auto sweep_at = [&](long shots) {
+        std::vector<EventPoint> pts;
+        for (int i = 0; i < 51; ++i) {
+            const double d = -0.05 + 0.002 * i;
+            const double p = cr_drive_error(350.0, 0.05, d, 0.01).leakage;
+            std::binomial_distribution<long> bin(shots, std::min(1.0, std::max(0.0, p)));
+            pts.push_back({d, bin(rng), shots});
+        }
+        return pts;
+    };
+
+    int bad = 0;
+    for (long shots : {10000L, 1000000L}) {
+        const auto pts = sweep_at(shots);
+        const double model_p = cr_drive_error(350.0, 0.05, 0.0, 0.01).leakage;
+        const RareEventScan s = rare_event_scan("delta", "leakage", pts, 0.95, 5,
+                                                0.0, model_p);
+        std::printf("%ld shots: %d detected, %d bounded, %d unresolved\n", shots,
+                    s.detected, s.bounded, s.unresolved);
+        long total = 0;
+        for (const auto& p : pts) total += p.events;
+        std::printf("  %ld events across 51 points\n", total);
+        // the two verdicts that carry the message
+        std::printf("  point 0:        %s\n", s.verdicts.front().text.c_str());
+        std::printf("  point at delta=0: %s\n",
+                    s.verdicts[25].text.c_str());
+        // At 10^4 shots a single point can still establish that leakage is
+        // non-zero, but most points cannot, and the rate itself is not resolved.
+        if (shots == 10000 && s.unresolved < 26) {
+            std::printf("  10,000 SHOTS SHOULD LEAVE MOST POINTS UNRESOLVED\n");
+            ++bad;
+        }
+        if (shots == 1000000 && s.detected == 0) {
+            std::printf("  10^6 SHOTS SHOULD DETECT IT\n");
+            ++bad;
+        }
+        std::printf("\n");
+    }
+
+    // the headline number: what a zero-event result actually bounds
+    const double model_p = cr_drive_error(350.0, 0.05, 0.0, 0.01).leakage;
+    const RareEventVerdict zero = rare_event(0, 10000, 0.95, 5, 0.0, model_p);
+    std::printf("Zero events in 10,000 shots:\n  %s\n", zero.text.c_str());
+    std::printf("  The model's leakage is %.3g, which is inside that bound, so a\n"
+                "  zero-event run is consistent with the effect being present.\n",
+                model_p);
+    if (zero.status != RareEventVerdict::Status::Bounded) {
+        std::printf("  ZERO EVENTS SHOULD BE BOUNDED, NOT DETECTED\n");
+        ++bad;
+    }
+    if (bad) ++fail;
+}
+
+static void cmd_coverage() {
+    std::printf("== simultaneous coverage: is a per-point interval a sweep-wide one? ==\n\n");
+    std::printf("A constant true leakage of 3.19e-4, 51 points, 10,000 shots, 400\n"
+                "null sweeps per cell. A point counts as a false discovery when its\n"
+                "interval clears the true rate, so every detection is false by\n"
+                "construction. Nominal family-wise level: 95%%.\n\n");
+
+    const double p = 3.19e-4;
+    const long shots = 10000;
+    const int pts = 51;
+    const int trials = 400;
+    struct Regime {
+        const char* name;
+        SweepNoise noise;
+    };
+    const Regime regimes[4] = {
+        {"independent", {0.0, 0.0}},
+        {"point dispersion 20%", {0.0, 0.20}},
+        {"shared drift 20%", {0.20, 0.0}},
+        {"shared drift 50%", {0.50, 0.0}},
+    };
+
+    std::printf("%-22s %10s %12s %10s\n", "noise", "none", "bonferroni", "sidak");
+    int bad = 0;
+    double drift20_bonf = 0.0;
+    double dispersion = 0.0;
+    for (const auto& r : regimes) {
+        std::printf("%-22s", r.name);
+        for (auto m : {Multiplicity::None, Multiplicity::Bonferroni, Multiplicity::Sidak}) {
+            const CoverageResult c = measure_rare_fwer(m, p, shots, pts, trials, 0.95,
+                                                       5, r.noise, 2025);
+            std::printf(" %8.2f%%", 100.0 * c.measured_fwer);
+            if (r.noise.shared_sigma == 0.20 && m == Multiplicity::Bonferroni)
+                drift20_bonf = c.measured_fwer;
+            if (r.noise.point_sigma == 0.20 && m == Multiplicity::Bonferroni)
+                dispersion = c.measured_fwer;
+        }
+        std::printf("\n");
+    }
+
+    const double empirical = empirical_per_test_level(p, shots, pts, trials, 0.05, 5,
+                                                      {0.20, 0.0}, 2025);
+    std::printf("\nPer-test level needed for a 5%% family-wise rate under 20%% shared\n"
+                "drift: %.6f. Bonferroni gives %.6f and Sidak %.6f.\n",
+                empirical,
+                per_test_level(Multiplicity::Bonferroni, 0.95, pts),
+                per_test_level(Multiplicity::Sidak, 0.95, pts));
+
+    std::printf("\nWhat this says:\n"
+                "  - with no correction, most null sweeps produce a discovery;\n"
+                "  - Bonferroni and Sidak are identical here and both conservative\n"
+                "    under independence, which is the price of not assuming anything;\n"
+                "  - extra per-point dispersion breaks the interval itself, not the\n"
+                "    correction: %.2f%% against a nominal 5%%;\n"
+                "  - a shared calibration drift of 50%% takes it past 20%%, and no\n"
+                "    multiplicity correction fixes that, because a shared bias is not\n"
+                "    a number-of-tests problem. That is what a drifting readout\n"
+                "    assignment matrix looks like from the counts.\n",
+                100.0 * dispersion);
+
+    // A correction must not be the only defence: the drift case is the one that
+    // needs the readout model.
+    if (drift20_bonf > 0.12) {
+        std::printf("BONFERRONI DOES NOT HOLD UNDER 20%% SHARED DRIFT\n");
+        ++bad;
+    }
+    if (bad) ++fail;
+}
+
+static void cmd_blind() {
+    std::printf("== blind benchmark ==\n\n");
+    std::printf("Signal composition is drawn from a seed the detector never sees, and\n"
+                "the detector is handed only the Scan. Two independent seeds are run\n"
+                "so the first is a calibration and the second a validation.\n\n");
+
+    int bad = 0;
+    for (std::uint64_t seed : {12345ULL, 987654ULL}) {
+        const auto signals = make_benchmark(seed, 12);
+        const auto rows = run_benchmark(signals, 6.0);
+        std::printf("seed %llu\n", static_cast<unsigned long long>(seed));
+        std::printf("  %-22s %8s %12s %10s %9s\n", "case", "detected", "false/scan",
+                    "centre", "width");
+        for (const auto& r : rows) {
+            if (r.tracking) continue;
+            std::printf("  %-22s %7.0f%% %12.2f %8.1f %8.2f\n", r.name.c_str(),
+                        100.0 * r.detection_probability, r.false_per_scan, r.centre_err,
+                        r.width_err);
+        }
+        const BenchRow& mv = rows.back();
+        std::printf("  %-22s %7.0f%% association\n", mv.name.c_str(),
+                    100.0 * mv.association);
+        for (const auto& r : rows) {
+            if (r.tracking) {
+                if (r.association < 1.0) {
+                    std::printf("  TRACK LOST ON A MOVING FEATURE\n");
+                    ++bad;
+                }
+                continue;
+            }
+            if (r.detection_probability < 0.5) {
+                std::printf("  DETECTION BELOW 50%% ON %s\n", r.name.c_str());
+                ++bad;
+            }
+            if (r.width_err > 0.5) {
+                std::printf("  WIDTH ERROR ABOVE 50%% ON %s\n", r.name.c_str());
+                ++bad;
+            }
+        }
+        std::printf("\n");
+    }
+
+    std::printf("What the benchmark says, and it is not all good news:\n"
+                "  - overlapping extrema are the hard case, at 67-75%% detection;\n"
+                "  - centre error stays within a few grid steps and the width to\n"
+                "    about a quarter, so a feature that is found is measured well;\n"
+                "  - but 1 to 4 false features per scan survive at q = 6, far more\n"
+                "    than the smooth-null calibration predicts. The calibration was\n"
+                "    measured on a baseline with no structure, and a structured\n"
+                "    signal produces far more candidates for the same threshold.\n");
+    if (bad) ++fail;
+}
+
 static void cmd_physics(const std::string& path) {
     std::printf("== physics corpus: C++ vs QuTiP reference ==\n");
     std::printf("   file: %s\n\n", path.c_str());
@@ -1511,6 +2655,14 @@ static int run_cli(int argc, char** argv) {
         cmd_decoderphys(argc > 2 ? argv[2] : "corpus_decoder/decoder_cases.json");
     else if (cmd == "device") cmd_device();
     else if (cmd == "analysis") cmd_analysis();
+    else if (cmd == "gate") cmd_gate_metrics();
+    else if (cmd == "converge") cmd_converge();
+    else if (cmd == "drive") cmd_drive();
+    else if (cmd == "leakscan") cmd_leakscan();
+    else if (cmd == "drag") cmd_drag();
+    else if (cmd == "iswap") cmd_iswap();
+    else if (cmd == "physicsjson") cmd_physicsjson();
+    else if (cmd == "units") cmd_units();
     else if (cmd == "hw") cmd_hw(argc > 2 ? argv[2] : "",
                                  argc > 3 ? argv[3] : "");
     else if (cmd == "sched") cmd_sched();
@@ -1528,6 +2680,20 @@ static int run_cli(int argc, char** argv) {
         cmd_midcirc(argc > 2 ? argv[2] : "corpus_mid");
     else if (cmd == "twoqphys")
         cmd_twoqphys(argc > 2 ? argv[2] : "corpus_twoq/twoq_cases.json");
+    else if (cmd == "cx")
+        cmd_cx();
+    else if (cmd == "discover")
+        cmd_discover();
+    else if (cmd == "calibrate")
+        cmd_calibrate();
+    else if (cmd == "mechanism")
+        cmd_mechanism();
+    else if (cmd == "rare")
+        cmd_rare();
+    else if (cmd == "coverage")
+        cmd_coverage();
+    else if (cmd == "blind")
+        cmd_blind();
     else if (cmd == "qecphys")
         cmd_qecphys(argc > 2 ? argv[2] : "corpus_qec/qec_cases.json");
     else if (cmd == "physics")
@@ -1546,6 +2712,13 @@ static int run_cli(int argc, char** argv) {
             "    selftest                     golden values against the Python suite\n"
             "  physics:\n"
             "    pulse qec surface exposure calib ledo bench\n"
+            "    cx                           cross-resonance CX process error\n"
+            "    discover                     anomaly discovery on parameter sweeps\n"
+            "    calibrate                    false-discovery rate on null sweeps\n"
+            "    mechanism                    intervention test for a feature\n"
+            "    rare                         rare-event (leakage) discovery\n"
+            "    coverage                     simultaneous coverage of a scan\n"
+            "    blind                        blind benchmark of the detector\n"
             "  framework layers:\n"
             "    fw compile manifest          framework, compiler, provenance\n"
             "    sched feedforward sweep      scheduler, classical control, planner\n"

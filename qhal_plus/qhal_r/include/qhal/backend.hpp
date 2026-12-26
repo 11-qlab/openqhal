@@ -122,11 +122,28 @@ public:
             }
         for (std::size_t i = first_meas; i < c.size(); ++i)
             if (c.ops()[i].kind != GateKind::MEASURE) trailing_only = false;
+        // A reset is a channel.  The fast path draws one trajectory and
+        // reuses it for every shot, which is unbiased but carries the full
+        // variance of that single draw however many shots are asked for:
+        // resetting half a Bell pair gave all 2000 shots the same outcome.
+        // One preparation per shot is the honest way to sample it.
+        for (const auto& g : c.ops())
+            if (g.kind == GateKind::RESET) trailing_only = false;
 
         if (trailing_only) {
             State psi = basis_state(n, 0);
-            for (std::size_t i = 0; i < first_meas; ++i)
-                apply_gate(psi, c.ops()[i], n);
+            for (std::size_t i = 0; i < first_meas; ++i) {
+                const Gate& g = c.ops()[i];
+                if (g.kind == GateKind::RESET) {
+                    // Defensive: resets are routed to the per-shot path above,
+                    // because one trajectory reused for every shot is too
+                    // noisy.  Handing a RESET to apply_gate threw "not a
+                    // single-qubit gate", so handle it if it ever gets here.
+                    reset_qubit(psi, g.qubits[0], n, rng);
+                    continue;
+                }
+                apply_gate(psi, g, n);
+            }
             std::vector<double> probs(psi.size());
             for (std::size_t i = 0; i < psi.size(); ++i) probs[i] = std::norm(psi[i]);
             std::discrete_distribution<std::size_t> pick(probs.begin(), probs.end());
@@ -211,8 +228,19 @@ public:
         Dm s(n);
         s.rho(0, 0) = cx{1.0, 0.0};
         for (const auto& g : c.ops()) {
-            if (g.kind == GateKind::MEASURE || g.kind == GateKind::RESET) continue;
+            if (g.kind == GateKind::MEASURE) continue;
+            if (g.kind == GateKind::RESET) {
+                // reset really resets; skipping it left the qubit in |1>, and
+                // projecting on |0> zeroed the matrix when the population was
+                // already in |1>
+                for (int q : g.qubits) dm_reset(s, q);
+                continue;
+            }
             dm_apply_gate(s, g);
+            // RZ is a virtual frame change on superconducting hardware: the
+            // pulse compiler charges it nothing, so the execution model must
+            // not charge it noise either.
+            if (g.kind == GateKind::RZ) continue;
             const double p = (g.qubits.size() > 1) ? noise_.depol2 : noise_.depol1;
             for (int q : g.qubits) {
                 dm_depolarize(s, q, p);
@@ -288,10 +316,11 @@ private:
                     continue;
                 }
                 if (g.kind == GateKind::RESET) {
-                    dm_project(s, g.qubits[0], 0);
+                    dm_reset(s, g.qubits[0]);
                     continue;
                 }
                 dm_apply_gate(s, g);
+                if (g.kind == GateKind::RZ) continue;   // virtual, no noise
                 const double p =
                     (g.qubits.size() > 1) ? noise_.depol2 : noise_.depol1;
                 for (int q : g.qubits) {

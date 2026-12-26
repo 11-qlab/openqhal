@@ -62,6 +62,14 @@ inline Interval wilson_interval(int k, int n, double z = 1.959963985) {
 // Readout correction
 // ---------------------------------------------------------------------------
 
+// Transpose (no conjugation).
+inline Mat transpose(const Mat& a) {
+    Mat m(a.c, a.r);
+    for (std::size_t i = 0; i < a.r; ++i)
+        for (std::size_t j = 0; j < a.c; ++j) m(j, i) = a(i, j);
+    return m;
+}
+
 // Local bit formatter so this header does not depend on circuit.hpp.
 inline std::string format_bits_analysis(int value, int nbits) {
     std::string s(static_cast<std::size_t>(nbits), '0');
@@ -131,7 +139,12 @@ inline Mat assignment_matrix(int n, double e0, double e1) {
 inline std::map<std::string, double> readout_correct(
     const std::map<std::string, int>& counts, int n, double e0, double e1) {
     const std::size_t dim = std::size_t{1} << n;
-    const Mat inv = invert(assignment_matrix(n, e0, e1));
+    // A[i][j] = P(measured = j | prepared = i), so with column vectors
+    // p_measured = A^T p_true and the correction is (A^T)^-1, not A^-1.
+    // Using A^-1 is exact only when A is symmetric, i.e. when e0 == e1, which
+    // is why a symmetric Bell test never caught this.
+    const Mat at = transpose(assignment_matrix(n, e0, e1));
+    const Mat inv = invert(at);
 
     std::vector<double> measured(dim, 0.0);
     int total = 0;
@@ -290,6 +303,213 @@ struct RbResult {
     bool valid = false;
 };
 
+// Fit the RB decay P(m) = A p^m + 1/d by a grid search over p.
+//
+// The offset is fixed at 1/d, the survival probability of the maximally mixed
+// state, instead of being fitted.  Fitting A, B and p together is not
+// identifiable: when the error per Clifford is small the curve is almost
+// linear in m, so a large A with a large negative B reproduces the data for
+// any p, the residual goes flat in p, and the fit walks to the edge of the
+// grid.  That is what it did: 0.001 and 0.004 depolarising per gate both came
+// back as p = 0.9999 (the top of the grid) with amplitudes of 3.8 and 21.  The
+// measured curves start at A + B = 1 and flatten at 1/d, so fixing the
+// asymptote costs nothing and makes p identifiable.
+//
+// error_per_clifford is the standard (1 - p)(d - 1)/d.
+inline RbResult fit_rb_decay(const std::vector<int>& lengths,
+                             const std::vector<double>& mean, double dim,
+                             double p_lo, double p_hi, int steps) {
+    RbResult best;
+    if (lengths.empty() || mean.size() != lengths.size()) return best;
+    double best_res = 1e300;
+    const double base = 1.0 / dim;
+    const double amp_max = 1.0 - base;
+    for (int k = 0; k <= steps; ++k) {
+        const double p = p_lo + (p_hi - p_lo) * static_cast<double>(k) / steps;
+        // amplitude in closed form for this p: minimise sum (A x + base - y)^2
+        double sxx = 0.0, sxy = 0.0;
+        for (std::size_t i = 0; i < lengths.size(); ++i) {
+            const double x = std::pow(p, lengths[i]);
+            sxx += x * x;
+            sxy += x * (mean[i] - base);
+        }
+        if (sxx < 1e-300) continue;
+        const double A = std::clamp(sxy / sxx, 0.0, amp_max);
+        double res = 0.0;
+        for (std::size_t i = 0; i < lengths.size(); ++i) {
+            const double model = A * std::pow(p, lengths[i]) + base;
+            res += (model - mean[i]) * (model - mean[i]);
+        }
+        if (res < best_res) {
+            best_res = res;
+            best.p = p;
+            best.amplitude = A;
+            best.offset = base;
+            best.valid = true;
+        }
+    }
+    if (best.valid) best.error_per_clifford = (1.0 - best.p) * (dim - 1.0) / dim;
+    return best;
+}
+
+// Fit the crosstalk shift directly, with both isolated decays known.
+//
+// Fitting a single shared decay is only correct for identical qubits.  With
+// p1 != p2 it reports crosstalk that is not there: at p1 = 0.999, p2 = 0.990
+// and zero injection it returned 0.0021.  Here both p1 and p2 come from the
+// isolated fits, and only the shift c is free:
+//
+//     joint(m) = (1/2 + 1/2 (p1 - 2c)^m) (1/2 + 1/2 (p2 - 2c)^m)
+//
+// because the per-Clifford error is r = (1 - p)/2, so an extra c per Clifford
+// lowers p by 2c.
+inline double fit_crosstalk_shift(const std::vector<int>& lengths,
+                                  const std::vector<double>& joint,
+                                  double p1, double p2,
+                                  double c_lo = -0.02, double c_hi = 0.02,
+                                  int steps = 40000) {
+    if (lengths.empty() || joint.size() != lengths.size()) return 0.0;
+    double best_c = 0.0;
+    double best_res = 1e300;
+    for (int k = 0; k <= steps; ++k) {
+        const double c = c_lo + (c_hi - c_lo) * static_cast<double>(k) / steps;
+        const double q1 = p1 - 2.0 * c;
+        const double q2 = p2 - 2.0 * c;
+        if (q1 <= 0.0 || q2 <= 0.0 || q1 >= 1.0 || q2 >= 1.0) continue;
+        double res = 0.0;
+        for (std::size_t i = 0; i < lengths.size(); ++i) {
+            const double m1 = 0.5 + 0.5 * std::pow(q1, lengths[i]);
+            const double m2 = 0.5 + 0.5 * std::pow(q2, lengths[i]);
+            const double d = m1 * m2 - joint[i];
+            res += d * d;
+        }
+        if (res < best_res) { best_res = res; best_c = c; }
+    }
+    return best_c;
+}
+
+// Fit the joint simultaneous-RB curve to its correct functional form.
+//
+// Two independently decaying qubits give a joint survival of
+// (1/2 + 1/2 p^m)^n, which is a sum of n exponentials, not one.  Fitting a
+// single exponential to it (fit_rb_decay) is a model mismatch whose size grows
+// with the amount of error, so the old estimator reported 1.83x the injected
+// crosstalk at 2e-2 while reading exactly zero when there was none - a null
+// test that passes and a measurement that does not.
+inline double fit_joint_decay(const std::vector<int>& lengths,
+                              const std::vector<double>& joint, int n_qubits,
+                              double p_lo = 0.5, double p_hi = 0.99999,
+                              int steps = 20000) {
+    if (lengths.empty() || joint.size() != lengths.size() || n_qubits < 1)
+        return 0.0;
+    double best_p = 0.0;
+    double best_res = 1e300;
+    for (int k = 0; k <= steps; ++k) {
+        const double p = p_lo + (p_hi - p_lo) * static_cast<double>(k) / steps;
+        double res = 0.0;
+        for (std::size_t i = 0; i < lengths.size(); ++i) {
+            const double per = 0.5 + 0.5 * std::pow(p, lengths[i]);
+            double model = 1.0;
+            for (int q = 0; q < n_qubits; ++q) model *= per;
+            const double d = model - joint[i];
+            res += d * d;
+        }
+        if (res < best_res) { best_res = res; best_p = p; }
+    }
+    return best_p;
+}
+
+// Crosstalk from simultaneous RB, against a null model.
+//
+// Two independently decaying qubits give a joint survival that is the product
+// of the two single-qubit survivals, so the joint curve always falls faster
+// than either one alone even when there is no crosstalk at all.  Comparing the
+// two fitted p values directly therefore reports crosstalk where none exists:
+// at zero crosstalk the joint p came back 0.9985 against an isolated 0.9989.
+//
+// The null model is the product curve measured from the same Clifford
+// sequences, and shared_decay_shift is the excess error of the joint curve.
+// Zero crosstalk gives zero, to within the sampling noise of null_residual.
+struct CrosstalkEstimate {
+    // What this actually measures: the shift c in the model
+    //   joint(m) = (1/2 + 1/2 (p1 - 2c)^m) (1/2 + 1/2 (p2 - 2c)^m)
+    // It is NOT a universal physical crosstalk rate.  Coherent interactions,
+    // correlated errors and correlated SPAM produce joint curves this model
+    // cannot represent; `model_rms` and `inconclusive` exist so that a bad fit
+    // is visible instead of being reported as a coupling strength.
+    double shared_decay_shift = 0.0;
+    double joint_p = 0.0;       // implied per-qubit decay of the joint curve
+    double null_p = 0.0;        // fitted decay of the product of the isolated curves
+    double null_residual = 0.0; // rms of (joint - product) before any fitting
+    double model_rms = 0.0;     // rms of (shared-shift model - joint)
+    bool inconclusive = false;  // model_rms exceeded the tolerance
+    bool valid = false;
+};
+
+// The arithmetic behind CrosstalkEstimate, kept separate from the simulation so
+// that it can be tested on synthetic curves with a known amount of crosstalk.
+inline CrosstalkEstimate crosstalk_from_curves(
+    const std::vector<int>& lengths, const std::vector<double>& joint,
+    const std::vector<std::vector<double>>& iso, double dim,
+    double model_tolerance = 1e-4) {
+    CrosstalkEstimate out;
+    if (lengths.empty() || joint.size() != lengths.size() || iso.empty())
+        return out;
+    for (const auto& curve : iso)
+        if (curve.size() != lengths.size()) return out;
+
+    std::vector<double> null_curve(lengths.size(), 1.0);
+    for (std::size_t li = 0; li < lengths.size(); ++li)
+        for (const auto& curve : iso) null_curve[li] *= curve[li];
+    double sumsq = 0.0;
+    for (std::size_t li = 0; li < lengths.size(); ++li) {
+        const double d = joint[li] - null_curve[li];
+        sumsq += d * d;
+    }
+
+    int n_qubits = 1;
+    while (n_qubits < 16 && (std::size_t{1} << n_qubits) <
+           static_cast<std::size_t>(dim + 0.5)) ++n_qubits;
+
+    // the isolated curves are single-qubit, so their base is 1/2.  Fit each
+    // one: assuming they are equal is what produced false crosstalk above.
+    const RbResult i1 = fit_rb_decay(lengths, iso[0], 2.0, 0.5, 0.99999, 20000);
+    const double p1 = i1.p;
+    double p2 = p1;
+    if (iso.size() > 1)
+        p2 = fit_rb_decay(lengths, iso[1], 2.0, 0.5, 0.99999, 20000).p;
+    const RbResult n = fit_rb_decay(lengths, null_curve, dim, 0.5, 0.99999, 20000);
+
+    // the shift is the crosstalk; the joint decay is what the shift implies
+    out.shared_decay_shift = fit_crosstalk_shift(lengths, joint, p1, p2);
+    out.joint_p = 0.5 * (p1 + p2) - 2.0 * out.shared_decay_shift;
+    out.null_p = n.p;
+    (void)n_qubits;
+
+    // How well the shared-shift model describes the data at all.  A curve
+    // built from a correlated interaction, a different asymptotic base or an
+    // extra decay component cannot be represented by it, and the fitted shift
+    // then means nothing.
+    {
+        const double q1 = p1 - 2.0 * out.shared_decay_shift;
+        const double q2 = p2 - 2.0 * out.shared_decay_shift;
+        double ss = 0.0;
+        for (std::size_t i = 0; i < lengths.size(); ++i) {
+            const double m1 = 0.5 + 0.5 * std::pow(q1, lengths[i]);
+            const double m2 = 0.5 + 0.5 * std::pow(q2, lengths[i]);
+            const double d = m1 * m2 - joint[i];
+            ss += d * d;
+        }
+        out.model_rms = std::sqrt(ss / static_cast<double>(lengths.size()));
+        out.inconclusive = out.model_rms > model_tolerance;
+    }
+    out.null_residual = std::sqrt(sumsq / lengths.size());
+    // `j` used to be the joint single-exponential fit.  The shift fit replaced
+    // it, so validity now comes from the isolated fit and the null fit.
+    out.valid = i1.valid && n.valid;
+    return out;
+}
+
 // Append the gates implementing a 1-qubit unitary.  Delegates to the
 // transpiler's emit_1q, which already handles the reversed circuit order
 // (U = RZ(phi) RY(theta) RZ(lambda) means emitting lambda first).  An earlier
@@ -349,37 +569,7 @@ inline RbResult randomized_benchmarking(const std::vector<int>& lengths,
     }
     for (double& v : mean) v /= sequences;
 
-    // fit P(m) = A p^m + B by a grid search over p with A, B solved exactly
-    RbResult best;
-    double best_res = 1e300;
-    for (int k = 1; k <= 2000; ++k) {
-        const double p = 0.800 + 0.1999 * k / 2000.0;
-        // linear least squares in (A, B) with basis [p^m, 1]
-        double s00 = 0, s01 = 0, s11 = 0, b0 = 0, b1 = 0;
-        for (std::size_t i = 0; i < lengths.size(); ++i) {
-            const double x = std::pow(p, lengths[i]);
-            s00 += x * x; s01 += x; s11 += 1.0;
-            b0 += x * mean[i]; b1 += mean[i];
-        }
-        const double det = s00 * s11 - s01 * s01;
-        if (std::abs(det) < 1e-14) continue;
-        const double A = (b0 * s11 - b1 * s01) / det;
-        const double B = (s00 * b1 - s01 * b0) / det;
-        double res = 0.0;
-        for (std::size_t i = 0; i < lengths.size(); ++i) {
-            const double model = A * std::pow(p, lengths[i]) + B;
-            res += (model - mean[i]) * (model - mean[i]);
-        }
-        if (res < best_res) {
-            best_res = res;
-            best.p = p;
-            best.amplitude = A;
-            best.offset = B;
-            best.valid = true;
-        }
-    }
-    if (best.valid) best.error_per_clifford = (1.0 - best.p) / 2.0;
-    return best;
+    return fit_rb_decay(lengths, mean, 2.0, 0.5, 0.99999, 20000);
 }
 
 // ---------------------------------------------------------------------------
@@ -474,9 +664,12 @@ inline Mat tomography_density(
     return rho;
 }
 
-// Fidelity between two density matrices: (tr sqrt(sqrt(A) B sqrt(A)))^2.
-// For the common case where one side is pure, this reduces to <psi|rho|psi>.
-inline double state_fidelity(const Mat& a, const Mat& b) {
+// Overlap tr(A B).  This equals the Uhlmann fidelity ONLY when one of the two
+// states is pure; for two mixed states the fidelity is
+// (tr sqrt(sqrt(A) B sqrt(A)))^2, which is not what this computes.  It is
+// named for what it does rather than for what it is often assumed to do, and
+// every call site here compares against a pure target.
+inline double state_overlap(const Mat& a, const Mat& b) {
     const Mat ab = a * b;
     double tr = 0.0;
     for (std::size_t i = 0; i < ab.r; ++i) tr += std::real(ab(i, i));
@@ -491,7 +684,9 @@ inline double state_fidelity(const Mat& a, const Mat& b) {
 inline std::map<std::string, double> readout_correct_matrix(
     const std::map<std::string, int>& counts, const Mat& assignment, int n) {
     const std::size_t dim = std::size_t{1} << n;
-    const Mat inv = invert(assignment);
+    // see readout_correct: the assignment matrix maps prepared -> measured,
+    // so the correction inverts its transpose
+    const Mat inv = invert(transpose(assignment));
     std::vector<double> measured(dim, 0.0);
     int total = 0;
     for (const auto& kv : counts) {
@@ -634,7 +829,8 @@ inline Mat tomography_ml(
 // isolated single-qubit RB exposes crosstalk between the qubits.
 inline RbResult simultaneous_rb(const std::vector<int>& lengths, int sequences,
                                 int n_qubits, double depol_per_gate,
-                                std::uint64_t seed) {
+                                std::uint64_t seed,
+                                CrosstalkEstimate* crosstalk = nullptr) {
     const std::vector<Mat> cliff = clifford_group_1q();
     if (cliff.empty() || lengths.empty()) return {};
     std::mt19937_64 rng(seed);
@@ -644,6 +840,10 @@ inline RbResult simultaneous_rb(const std::vector<int>& lengths, int sequences,
     DensityMatrixBackend backend{nm};
 
     std::vector<double> mean(lengths.size(), 0.0);
+    // Per-qubit curves for the null model, measured on the same sequences.
+    std::vector<std::vector<double>> iso(
+        crosstalk ? static_cast<std::size_t>(n_qubits) : 0,
+        std::vector<double>(lengths.size(), 0.0));
     for (int s = 0; s < sequences; ++s) {
         for (std::size_t li = 0; li < lengths.size(); ++li) {
             const int m = lengths[li];
@@ -671,35 +871,36 @@ inline RbResult simultaneous_rb(const std::vector<int>& lengths, int sequences,
             const Result r = backend.run(c, 800, seed + static_cast<std::uint64_t>(s));
             std::string zeros(static_cast<std::size_t>(n_qubits), '0');
             mean[li] += r.probability(zeros);
+            if (!crosstalk) continue;
+            // the same Clifford sequence on its own, one qubit at a time
+            for (int q = 0; q < n_qubits; ++q) {
+                Circuit c1(1, 1);
+                Mat prod = identity2();
+                for (int i = 0; i < m; ++i) {
+                    const Mat& g = cliff[chosen[static_cast<std::size_t>(q)][static_cast<std::size_t>(i)]];
+                    prod = g * prod;
+                    append_1q(c1, g, 0);
+                }
+                Mat inv(2, 2);
+                for (std::size_t i = 0; i < 2; ++i)
+                    for (std::size_t j = 0; j < 2; ++j)
+                        inv(i, j) = std::conj(prod(j, i));
+                append_1q(c1, inv, 0);
+                c1.measure(0, 0);
+                iso[static_cast<std::size_t>(q)][li] +=
+                    backend.run(c1, 800, seed + static_cast<std::uint64_t>(s))
+                        .probability("0");
+            }
         }
     }
     for (double& v : mean) v /= sequences;
+    for (auto& curve : iso)
+        for (double& v : curve) v /= sequences;
 
-    RbResult best;
-    double best_res = 1e300;
-    for (int k = 1; k <= 2000; ++k) {
-        const double p = 0.700 + 0.2999 * k / 2000.0;
-        double s00 = 0, s01 = 0, s11 = 0, b0 = 0, b1 = 0;
-        for (std::size_t i = 0; i < lengths.size(); ++i) {
-            const double x = std::pow(p, lengths[i]);
-            s00 += x * x; s01 += x; s11 += 1.0;
-            b0 += x * mean[i]; b1 += mean[i];
-        }
-        const double det = s00 * s11 - s01 * s01;
-        if (std::abs(det) < 1e-14) continue;
-        const double A = (b0 * s11 - b1 * s01) / det;
-        const double B = (s00 * b1 - s01 * b0) / det;
-        double res = 0.0;
-        for (std::size_t i = 0; i < lengths.size(); ++i) {
-            const double model = A * std::pow(p, lengths[i]) + B;
-            res += (model - mean[i]) * (model - mean[i]);
-        }
-        if (res < best_res) {
-            best_res = res;
-            best.p = p; best.amplitude = A; best.offset = B; best.valid = true;
-        }
-    }
-    if (best.valid) best.error_per_clifford = (1.0 - best.p) / 2.0;
+    // d = 2^n: the joint survival flattens at 1/4 for two qubits, not 1/2.
+    const double dim = std::pow(2.0, n_qubits);
+    const RbResult best = fit_rb_decay(lengths, mean, dim, 0.5, 0.99999, 20000);
+    if (crosstalk) *crosstalk = crosstalk_from_curves(lengths, mean, iso, dim);
     return best;
 }
 
@@ -835,6 +1036,43 @@ inline const std::vector<Clifford2>& clifford_group_2q() {
         frontier = next;
     }
     return group;
+}
+
+// Two-qubit randomized benchmarking over the full Clifford group.
+inline RbResult two_qubit_rb(const std::vector<int>& lengths, int sequences,
+                             double depol_per_gate, std::uint64_t seed) {
+    const std::vector<Clifford2>& cliff = clifford_group_2q();
+    if (cliff.empty() || lengths.empty()) return {};
+    std::mt19937_64 rng(seed);
+    std::uniform_int_distribution<std::size_t> pick(0, cliff.size() - 1);
+    NoiseModel nm;
+    nm.depol1 = depol_per_gate;
+    nm.depol2 = depol_per_gate;
+    DensityMatrixBackend backend{nm};
+
+    std::vector<double> mean(lengths.size(), 0.0);
+    for (int s = 0; s < sequences; ++s) {
+        std::vector<std::size_t> chosen(static_cast<std::size_t>(lengths.back()), 0);
+        for (auto& v : chosen) v = pick(rng);
+        for (std::size_t li = 0; li < lengths.size(); ++li) {
+            const int m = lengths[li];
+            Circuit c(2, 2);
+            for (int i = 0; i < m; ++i)
+                for (int g : cliff[chosen[static_cast<std::size_t>(i)]].word)
+                    append_generator(c, g);
+            for (int i = m - 1; i >= 0; --i) {
+                const auto& w = cliff[chosen[static_cast<std::size_t>(i)]].word;
+                for (auto it = w.rbegin(); it != w.rend(); ++it)
+                    append_generator_inverse(c, *it);
+            }
+            c.measure_all();
+            const Result r = backend.run(c, 400, seed + static_cast<std::uint64_t>(s));
+            mean[li] += r.probability("00");
+        }
+    }
+    for (double& v : mean) v /= sequences;
+
+    return fit_rb_decay(lengths, mean, 4.0, 0.5, 0.99999, 20000);
 }
 
 }  // namespace qhal

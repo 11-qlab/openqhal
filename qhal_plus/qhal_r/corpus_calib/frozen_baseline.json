@@ -1,0 +1,146 @@
+{
+ "frozen_baseline": {
+  "version": "4.21.0",
+  "note": "The simulation baseline. Any change to the physics should be evaluated against these numbers.",
+  "ensembles": [
+   {
+    "seed": 2024,
+    "count": 30,
+    "fingerprint": "fc5019a21e6ffb19"
+   },
+   {
+    "seed": 7777,
+    "count": 30,
+    "fingerprint": "934e38f8512859f1"
+   },
+   {
+    "seed": 101,
+    "count": 30,
+    "fingerprint": "4b516b721566b176"
+   },
+   {
+    "seed": 202,
+    "count": 30,
+    "fingerprint": "1461e9dde7162e5a"
+   },
+   {
+    "seed": 303,
+    "count": 30,
+    "fingerprint": "ccb49970d51d0974"
+   },
+   {
+    "seed": 1000,
+    "count": 30,
+    "fingerprint": "5982056cdb027e41"
+   },
+   {
+    "seed": 1001,
+    "count": 30,
+    "fingerprint": "a18d05c124f37af0"
+   },
+   {
+    "seed": 1002,
+    "count": 30,
+    "fingerprint": "2314b6492974f42b"
+   },
+   {
+    "seed": 1003,
+    "count": 30,
+    "fingerprint": "c36e37dab8bb9f70"
+   },
+   {
+    "seed": 1004,
+    "count": 30,
+    "fingerprint": "148d281e842623de"
+   },
+   {
+    "seed": 1005,
+    "count": 30,
+    "fingerprint": "ea626d25bf384611"
+   },
+   {
+    "seed": 1006,
+    "count": 30,
+    "fingerprint": "a040395d3cf3e160"
+   },
+   {
+    "seed": 1007,
+    "count": 30,
+    "fingerprint": "3c33ac8cbe89fbef"
+   },
+   {
+    "seed": 1008,
+    "count": 30,
+    "fingerprint": "4411de90ffe76da5"
+   },
+   {
+    "seed": 1009,
+    "count": 30,
+    "fingerprint": "6c324df09f5abbc8"
+   },
+   {
+    "seed": 1010,
+    "count": 30,
+    "fingerprint": "5beb4bf201dfeec0"
+   },
+   {
+    "seed": 1011,
+    "count": 30,
+    "fingerprint": "733d6f6fe7256109"
+   },
+   {
+    "seed": 1012,
+    "count": 30,
+    "fingerprint": "d70673b5579f454c"
+   },
+   {
+    "seed": 1013,
+    "count": 30,
+    "fingerprint": "0128247f485873d2"
+   },
+   {
+    "seed": 1014,
+    "count": 30,
+    "fingerprint": "2278df5e53250ddc"
+   },
+   {
+    "seed": 1015,
+    "count": 30,
+    "fingerprint": "2742b347d9893cc7"
+   },
+   {
+    "seed": 1016,
+    "count": 30,
+    "fingerprint": "6c5f166fe4997e5c"
+   },
+   {
+    "seed": 1017,
+    "count": 30,
+    "fingerprint": "4e58c83e7709ef41"
+   },
+   {
+    "seed": 1018,
+    "count": 30,
+    "fingerprint": "47b0141f954431eb"
+   },
+   {
+    "seed": 1019,
+    "count": 30,
+    "fingerprint": "5480d5c6d4cdc705"
+   }
+  ],
+  "headline": {
+   "coherent_operational_infidelity": 0.0145,
+   "leakage": 0.0131,
+   "decohered_T1_2000": 0.0294,
+   "conditional_at_T1_2000": 0.9841,
+   "shots_for_sigma_A_1e-3": 980000.0,
+   "calibration_median_no_calibration": 0.194,
+   "calibration_median_measured_parameters": 0.0462,
+   "calibration_median_true_parameter_baseline": 0.0357,
+   "significance_calibration_gain": 7.9,
+   "significance_hybrid_vs_baseline": 6.2,
+   "significance_gap_to_baseline_paired": 3.8
+  }
+ }
+}
