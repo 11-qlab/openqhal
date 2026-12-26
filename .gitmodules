@@ -1,0 +1,3 @@
+[submodule "qhal_plus/qhal_r/pulsma/tokamind-base-v2"]
+	path = qhal_plus/qhal_r/pulsma/tokamind-base-v2
+	url = https://huggingface.co/UKAEA-IBM-STFC/tokamind-base-v2
